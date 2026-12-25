@@ -1,6 +1,6 @@
 using Json2SharpApp.Handlers;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models.LanguageOptions;
+using Json2SharpLib.Models;
 
 namespace Json2SharpTests.CliTests;
 
@@ -9,10 +9,10 @@ public sealed class ConfigHandlerTests
     [Fact]
     public void DefaultOptions()
     {
-        var result = ConfigHandler.Handle([], out var options, out var exception);
+        var result = ConfigHandler.Handle([], out var options, out var errors);
 
         Assert.True(result);
-        Assert.Null(exception);
+        Assert.Empty(errors);
         Assert.NotNull(options);
         Assert.Equal(Language.CSharp, options.TargetLanguage);
         Assert.Equal(CSharpObjectType.Record, options.CSharpOptions.TargetType);
@@ -21,6 +21,8 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("cs", Language.CSharp)]
+    [InlineData("csharp", Language.CSharp)]
     [InlineData("py", Language.Python)]
     [InlineData("python", Language.Python)]
     [InlineData("java", Language.Java)]
@@ -102,7 +104,6 @@ public sealed class ConfigHandlerTests
     [InlineData("rust pub", RustVisibility.Public)]
     [InlineData("rust crate", RustVisibility.Crate)]
     [InlineData("rust private", RustVisibility.Private)]
-    [InlineData("rust unknown", RustVisibility.Public)]
     public void RustVisibilityParsing(string args, RustVisibility expectedVisibility)
     {
         var result = ConfigHandler.Handle(args.Split(' '), out var options, out _);
@@ -136,15 +137,16 @@ public sealed class ConfigHandlerTests
     [InlineData("deserialize")]
     public void RustUnknownDeriveParsing(string traitName)
     {
-        var result = ConfigHandler.Handle(["rust", $"derive:debug,{traitName}"], out var options, out var exception);
+        var result = ConfigHandler.Handle(["rust", $"derive:debug,{traitName}"], out var options, out var errors);
 
         Assert.False(result);
         Assert.Null(options);
-        Assert.NotNull(exception);
-        Assert.Contains($"\"{traitName}\"", exception.Message);
+
+        var error = Assert.Single(errors);
+        Assert.Contains($"\"{traitName}\"", error);
 
         foreach (var validName in new[] { "debug", "clone", "partialeq", "eq", "hash", "default" })
-            Assert.Contains(validName, exception.Message);
+            Assert.Contains(validName, error);
     }
 
     [Fact]
@@ -159,16 +161,348 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
-    [InlineData("cs")]
-    [InlineData("py")]
-    [InlineData("java")]
-    [InlineData("kotlin")]
-    public void RustOptionsAreIgnoredByOtherLanguages(string language)
+    [InlineData("record", CSharpObjectType.Record)]
+    [InlineData("class", CSharpObjectType.Class)]
+    [InlineData("struct", CSharpObjectType.Struct)]
+    [InlineData("public", CSharpAccessibilityLevel.Public)]
+    [InlineData("internal", CSharpAccessibilityLevel.Internal)]
+    [InlineData("protected", CSharpAccessibilityLevel.Protected)]
+    [InlineData("private", CSharpAccessibilityLevel.Private)]
+    [InlineData("protectedinternal", CSharpAccessibilityLevel.ProtectedInternal)]
+    [InlineData("privateprotected", CSharpAccessibilityLevel.PrivateProtected)]
+    [InlineData("stj", CSharpSerializationAttribute.SystemTextJson)]
+    [InlineData("systemtextjson", CSharpSerializationAttribute.SystemTextJson)]
+    [InlineData("ntj", CSharpSerializationAttribute.NewtonsoftJson)]
+    [InlineData("newtonsoft", CSharpSerializationAttribute.NewtonsoftJson)]
+    [InlineData("newtonsoftjson", CSharpSerializationAttribute.NewtonsoftJson)]
+    [InlineData("noatt", CSharpSerializationAttribute.NoAttribute)]
+    [InlineData("noattribute", CSharpSerializationAttribute.NoAttribute)]
+    [InlineData("init", CSharpSetterType.Init)]
+    [InlineData("set", CSharpSetterType.Set)]
+    public void CSharpTokenParsing(string token, object expected)
     {
-        var result = ConfigHandler.Handle([language, "crate", "derive:invalid"], out var options, out _);
+        var options = ParseValid($"cs {token}").CSharpOptions;
 
+        Assert.Contains(expected, new object[] { options.TargetType, options.AccessibilityLevel, options.SerializationAttribute, options.SetterType });
+    }
+
+    [Theory]
+    [InlineData("cs required", true, true)]
+    [InlineData("cs class notrequired", false, true)]
+    [InlineData("cs sealed", true, true)]
+    [InlineData("cs notsealed", true, false)]
+    public void CSharpFlagParsing(string args, bool expectedRequired, bool expectedSealed)
+    {
+        var options = ParseValid(args).CSharpOptions;
+
+        Assert.Equal((expectedRequired, expectedSealed), (options.IsPropertyRequired, options.IsSealed));
+    }
+
+    [Theory]
+    [InlineData("jackson", JavaSerializationAnnotation.Jackson)]
+    [InlineData("gson", JavaSerializationAnnotation.Gson)]
+    [InlineData("moshi", JavaSerializationAnnotation.Moshi)]
+    [InlineData("noann", JavaSerializationAnnotation.NoAnnotation)]
+    [InlineData("noannotation", JavaSerializationAnnotation.NoAnnotation)]
+    [InlineData("nonull", JavaNullabilityAnnotation.NoAnnotation)]
+    [InlineData("nonullability", JavaNullabilityAnnotation.NoAnnotation)]
+    [InlineData("jakarta", JavaNullabilityAnnotation.Jakarta)]
+    [InlineData("jspecify", JavaNullabilityAnnotation.JSpecify)]
+    [InlineData("jetbrains", JavaNullabilityAnnotation.JetBrains)]
+    [InlineData("lombok", JavaNullabilityAnnotation.Lombok)]
+    [InlineData("findbugs", JavaNullabilityAnnotation.FindBugs)]
+    [InlineData("record", true)]
+    [InlineData("class", false)]
+    public void JavaTokenParsing(string token, object expected)
+    {
+        var options = ParseValid($"java {token}").JavaOptions;
+
+        Assert.Contains(expected, new object[] { options.SerializationAnnotation, options.NullabilityAnnotation, options.UseRecord });
+    }
+
+    [Theory]
+    [InlineData("kotlinx", KotlinSerializationAnnotation.Kotlinx)]
+    [InlineData("jackson", KotlinSerializationAnnotation.Jackson)]
+    [InlineData("gson", KotlinSerializationAnnotation.Gson)]
+    [InlineData("moshi", KotlinSerializationAnnotation.Moshi)]
+    [InlineData("noann", KotlinSerializationAnnotation.NoAnnotation)]
+    [InlineData("noannotation", KotlinSerializationAnnotation.NoAnnotation)]
+    public void KotlinTokenParsing(string token, KotlinSerializationAnnotation expected)
+        => Assert.Equal(expected, ParseValid($"kt {token}").KotlinOptions.SerializationAnnotation);
+
+    [Theory]
+    [InlineData("dc", PythonObjectType.DataClass, true, false)]
+    [InlineData("dataclass", PythonObjectType.DataClass, true, false)]
+    [InlineData("pyd", PythonObjectType.Pydantic, true, false)]
+    [InlineData("pydantic", PythonObjectType.Pydantic, true, false)]
+    [InlineData("class", PythonObjectType.Class, true, false)]
+    [InlineData("nopt", PythonObjectType.DataClass, true, false)]
+    [InlineData("nooptional", PythonObjectType.DataClass, true, false)]
+    [InlineData("opt", PythonObjectType.DataClass, true, true)]
+    [InlineData("optional", PythonObjectType.DataClass, true, true)]
+    [InlineData("th", PythonObjectType.DataClass, true, false)]
+    [InlineData("typehints", PythonObjectType.DataClass, true, false)]
+    [InlineData("nth", PythonObjectType.DataClass, false, false)]
+    [InlineData("notypehints", PythonObjectType.DataClass, false, false)]
+    public void PythonTokenParsing(string token, PythonObjectType expectedType, bool expectedTypeHints, bool expectedOptional)
+    {
+        var options = ParseValid($"py {token}").PythonOptions;
+
+        Assert.Equal((expectedType, expectedTypeHints, expectedOptional), (options.TargetType, options.AddTypeHints, options.UseOptional));
+    }
+
+    [Theory]
+    [InlineData("cs")]
+    [InlineData("java")]
+    [InlineData("kt")]
+    [InlineData("py")]
+    [InlineData("rs")]
+    public void SharedTokenParsing(string language)
+    {
+        Assert.Equal((4, IndentationCharacterType.Space), GetIndentation(ParseValid(language)));
+        Assert.Equal((4, IndentationCharacterType.Space), GetIndentation(ParseValid($"{language} space")));
+        Assert.Equal((4, IndentationCharacterType.Tab), GetIndentation(ParseValid($"{language} tab")));
+        Assert.Equal((0, IndentationCharacterType.Space), GetIndentation(ParseValid($"{language} ind:0")));
+        Assert.Equal((2, IndentationCharacterType.Tab), GetIndentation(ParseValid($"TAB {language} IND:2")));
+    }
+
+    [Theory]
+    [InlineData("cs")]
+    [InlineData("java")]
+    [InlineData("kt")]
+    [InlineData("py")]
+    [InlineData("rs")]
+    public void DefaultsMatchLibraryDefaults(string language)
+    {
+        var options = ParseValid(language);
+        var expected = new Json2SharpOptions();
+
+        Assert.Equal(expected.CSharpOptions with { TypeNameHandler = options.CSharpOptions.TypeNameHandler }, options.CSharpOptions);
+        Assert.Equal(expected.JavaOptions with { TypeNameHandler = options.JavaOptions.TypeNameHandler }, options.JavaOptions);
+        Assert.Equal(expected.KotlinOptions with { TypeNameHandler = options.KotlinOptions.TypeNameHandler }, options.KotlinOptions);
+        Assert.Equal(expected.PythonOptions with { TypeNameHandler = options.PythonOptions.TypeNameHandler }, options.PythonOptions);
+        Assert.Equal(expected.RustOptions with { TypeNameHandler = options.RustOptions.TypeNameHandler }, options.RustOptions);
+    }
+
+    [Theory]
+    [InlineData("class class")]
+    [InlineData("class CLASS")]
+    [InlineData("cs csharp")]
+    [InlineData("ntj newtonsoft")]
+    [InlineData("py python")]
+    [InlineData("ind:2 ind:2")]
+    [InlineData("rs derive:eq,hash derive:hash,eq,")]
+    [InlineData("rs derive: derive:,")]
+    [InlineData("py nth")]
+    [InlineData("py nth class")]
+    [InlineData("py nth nopt")]
+    [InlineData("py nth nooptional")]
+    [InlineData("required")]
+    [InlineData("record init required")]
+    [InlineData("struct set")]
+    [InlineData("struct notrequired")]
+    [InlineData("record set")]
+    [InlineData("record set notrequired")]
+    [InlineData("set csharp ntj internal class")]
+    public void ValidCombinations(string args)
+        => ParseValid(args);
+
+    [Theory]
+    [InlineData("Bogus", "C#")]
+    [InlineData("java Bogus", "Java")]
+    [InlineData("kt Bogus", "Kotlin")]
+    [InlineData("py Bogus", "Python")]
+    [InlineData("rust Bogus", "Rust")]
+    public void UnknownToken(string args, string languageName)
+    {
+        var errors = ParseInvalid(args);
+
+        Assert.Equal("Error: unknown option \"Bogus\".", errors[0]);
+        Assert.Equal($"Valid options for {languageName}:", errors[1]);
+        Assert.DoesNotContain(errors.Skip(1), x => x.StartsWith("Error:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void WikiMisspelling()
+        => Assert.Contains("\"nopotional\"", ParseInvalid("py nopotional")[0]);
+
+    [Fact]
+    public void ValidOptionsAreListedOnce()
+    {
+        var errors = ParseInvalid("rs bogus other struct");
+
+        Assert.Equal(3, errors.Count(x => x.StartsWith("Error:", StringComparison.Ordinal)));
+        Assert.Single(errors, x => x.StartsWith("Valid options", StringComparison.Ordinal));
+        Assert.Contains("  Visibility: pub (default); crate; private", errors);
+        Assert.Contains("  Derives: derive: followed by comma-separated traits: debug, clone, partialeq, eq, hash, default (default: derive:debug,clone,partialeq)", errors);
+        Assert.Contains("  Indentation amount: ind: followed by a number (default: ind:4)", errors);
+    }
+
+    [Theory]
+    [InlineData("pydantic", "pydantic", "C#", "Python")]
+    [InlineData("cs crate", "crate", "C#", "Rust")]
+    [InlineData("cs derive:invalid", "derive:invalid", "C#", "Rust")]
+    [InlineData("cs noann", "noann", "C#", "Java, Kotlin")]
+    [InlineData("java struct", "struct", "Java", "C#")]
+    [InlineData("java private", "private", "Java", "C#, Rust")]
+    [InlineData("kt class", "class", "Kotlin", "C#, Java, Python")]
+    [InlineData("kt record", "record", "Kotlin", "C#, Java")]
+    [InlineData("py jackson", "jackson", "Python", "Java, Kotlin")]
+    [InlineData("rs kotlinx", "kotlinx", "Rust", "Kotlin")]
+    [InlineData("rs lombok", "lombok", "Rust", "Java")]
+    public void ForeignToken(string args, string token, string languageName, string acceptedBy)
+    {
+        var errors = ParseInvalid(args);
+
+        Assert.Equal($"Error: the option \"{token}\" is not valid for {languageName}. It is only valid for: {acceptedBy}.", errors[0]);
+        Assert.Equal($"Valid options for {languageName}:", errors[1]);
+    }
+
+    [Theory]
+    [InlineData("py java", "py", "java")]
+    [InlineData("record class struct", "record", "class", "struct")]
+    [InlineData("public private", "public", "private")]
+    [InlineData("stj ntj newtonsoft", "stj", "ntj", "newtonsoft")]
+    [InlineData("class required notrequired", "required", "notrequired")]
+    [InlineData("init set", "init", "set")]
+    [InlineData("init set notrequired", "init", "set")]
+    [InlineData("sealed notsealed", "sealed", "notsealed")]
+    [InlineData("struct sealed notsealed", "sealed", "notsealed")]
+    [InlineData("class struct sealed", "class", "struct")]
+    [InlineData("class record notrequired", "class", "record")]
+    [InlineData("java record class", "record", "class")]
+    [InlineData("java jackson gson", "jackson", "gson")]
+    [InlineData("java nonull lombok", "nonull", "lombok")]
+    [InlineData("kt kotlinx moshi", "kotlinx", "moshi")]
+    [InlineData("py dc class", "dc", "class")]
+    [InlineData("py dc pyd nth", "dc", "pyd")]
+    [InlineData("py opt nopt", "opt", "nopt")]
+    [InlineData("py th nth", "th", "nth")]
+    [InlineData("py th nth pyd opt", "th", "nth")]
+    [InlineData("rs pub crate", "pub", "crate")]
+    [InlineData("rs derive:eq derive:hash", "derive:eq", "derive:hash")]
+    [InlineData("tab space", "tab", "space")]
+    [InlineData("ind:2 ind:8", "ind:2", "ind:8")]
+    public void GroupConflict(string args, params string[] expectedTokens)
+    {
+        var error = Assert.Single(ParseInvalid(args));
+
+        Assert.StartsWith("Error: conflicting options for ", error);
+        Assert.Contains(": " + string.Join(", ", expectedTokens.Select(x => $"\"{x}\"")) + ".", error);
+    }
+
+    [Theory]
+    [InlineData("ind:")]
+    [InlineData("ind:abc")]
+    [InlineData("ind:-1")]
+    [InlineData("ind:+2")]
+    [InlineData("ind:2.5")]
+    [InlineData("ind:2147483648")]
+    [InlineData("rs IND:Abc")]
+    [InlineData("ind:2 ind:x")]
+    public void MalformedIndentation(string args)
+        => Assert.StartsWith($"Error: invalid indentation \"{args.Split(' ')[^1]}\".", Assert.Single(ParseInvalid(args)));
+
+    [Theory]
+    [InlineData("struct sealed", "struct", "sealed")]
+    [InlineData("struct notsealed", "struct", "notsealed")]
+    [InlineData("py nth pyd", "nth", "pyd")]
+    [InlineData("py notypehints pydantic", "notypehints", "pydantic")]
+    [InlineData("py nth dc", "nth", "dc")]
+    [InlineData("py nth dataclass", "nth", "dataclass")]
+    [InlineData("py nth opt", "nth", "opt")]
+    [InlineData("py nth class optional", "nth", "optional")]
+    [InlineData("notrequired", "notrequired", "class", "struct", "set")]
+    [InlineData("record notrequired", "notrequired", "class", "struct", "set")]
+    [InlineData("record init notrequired", "notrequired", "class", "struct", "set")]
+    public void CombinationWithoutEffect(string args, params string[] expectedTokens)
+    {
+        var error = Assert.Single(ParseInvalid(args));
+
+        Assert.All(expectedTokens, x => Assert.Contains($"\"{x}\"", error));
+    }
+
+    [Fact]
+    public void AllCombinationsAreReported()
+    {
+        var errors = ParseInvalid("py nth pydantic optional");
+
+        Assert.Equal(2, errors.Count);
+        Assert.Contains(errors, x => x.Contains("\"pydantic\""));
+        Assert.Contains(errors, x => x.Contains("\"optional\""));
+    }
+
+    [Fact]
+    public void SeveralLanguages()
+    {
+        var errors = ParseInvalid("py java struct bogus ind:x tab space derive:invalid");
+
+        Assert.Equal(3, errors.Count);
+        Assert.Contains("\"py\", \"java\"", errors[0]);
+        Assert.Contains("\"bogus\"", errors[1]);
+        Assert.Contains("\"ind:x\"", errors[2]);
+    }
+
+    [Fact]
+    public void UnrelatedProblemsAreReportedTogether()
+    {
+        var errors = ParseInvalid("rust bogus struct ind:x derive:copy,serialize pub crate")
+            .Where(x => x.StartsWith("Error:", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.Equal(6, errors.Length);
+
+        foreach (var value in new[] { "bogus", "struct", "ind:x", "copy", "serialize", "crate" })
+            Assert.Contains(errors, x => x.Contains($"\"{value}\""));
+    }
+
+    /// <summary>
+    /// Parses options that are expected to be valid.
+    /// </summary>
+    /// <param name="args">The options, separated by a space.</param>
+    /// <returns>The parsed options.</returns>
+    private static Json2SharpOptions ParseValid(string args)
+    {
+        var result = ConfigHandler.Handle(args.Split(' '), out var options, out var errors);
+
+        Assert.Empty(errors);
         Assert.True(result);
         Assert.NotNull(options);
-        Assert.Equal(new(), options.RustOptions with { TypeNameHandler = new Json2SharpRustOptions().TypeNameHandler });
+
+        return options;
+    }
+
+    /// <summary>
+    /// Parses options that are expected to be invalid.
+    /// </summary>
+    /// <param name="args">The options, separated by a space.</param>
+    /// <returns>The error messages.</returns>
+    private static IReadOnlyList<string> ParseInvalid(string args)
+    {
+        var result = ConfigHandler.Handle(args.Split(' '), out var options, out var errors);
+
+        Assert.False(result);
+        Assert.Null(options);
+        Assert.NotEmpty(errors);
+
+        return errors;
+    }
+
+    /// <summary>
+    /// Gets the indentation of the target language.
+    /// </summary>
+    /// <param name="options">The parsed options.</param>
+    /// <returns>The amount of indentation characters and the character.</returns>
+    private static (int Amount, IndentationCharacterType Character) GetIndentation(Json2SharpOptions options)
+    {
+        return options.TargetLanguage switch
+        {
+            // Java and Kotlin hide the properties of the base type.
+            Language.Java => (options.JavaOptions.IndentationCharacterAmount, options.JavaOptions.IndentationPaddingCharacter),
+            Language.Kotlin => (options.KotlinOptions.IndentationCharacterAmount, options.KotlinOptions.IndentationPaddingCharacter),
+            Language.Python => (options.PythonOptions.IndentationCharacterAmount, options.PythonOptions.IndentationPaddingCharacter),
+            Language.Rust => (options.RustOptions.IndentationCharacterAmount, options.RustOptions.IndentationPaddingCharacter),
+            _ => (options.CSharpOptions.IndentationCharacterAmount, options.CSharpOptions.IndentationPaddingCharacter)
+        };
     }
 }

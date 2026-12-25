@@ -1,5 +1,5 @@
+using Json2SharpApp.Models;
 using Json2SharpLib.Enums;
-using System.Collections.Frozen;
 
 namespace Json2SharpApp.Common;
 
@@ -9,28 +9,40 @@ namespace Json2SharpApp.Common;
 internal static class JavaStatics
 {
     /// <summary>
+    /// Defines CLI options for whether records should be used instead of classes.
+    /// </summary>
+    public static ChoiceGroup<bool> RecordTypes { get; } = new(
+        "Structure",
+        (true, ["record"]),
+        (false, ["class"])
+    );
+
+    /// <summary>
     /// Defines CLI options for serialization annotations.
     /// </summary>
-    public static FrozenDictionary<string, JavaSerializationAnnotation> SerializationAnnotations { get; } = new Dictionary<string, JavaSerializationAnnotation>()
-    {
-        ["jackson"] = JavaSerializationAnnotation.Jackson,
-        ["gson"] = JavaSerializationAnnotation.Gson,
-        ["moshi"] = JavaSerializationAnnotation.Moshi,
-        ["noann"] = JavaSerializationAnnotation.NoAnnotation,
-        ["noannotation"] = JavaSerializationAnnotation.NoAnnotation,
-    }.ToFrozenDictionary();
+    public static ChoiceGroup<JavaSerializationAnnotation> SerializationAnnotations { get; } = new(
+        "Serialization",
+        (JavaSerializationAnnotation.Jackson, ["jackson"]),
+        (JavaSerializationAnnotation.Gson, ["gson"]),
+        (JavaSerializationAnnotation.Moshi, ["moshi"]),
+        (JavaSerializationAnnotation.NoAnnotation, ["noann", "noannotation"])
+    );
 
     /// <summary>
     /// Defines CLI options for nullability annotations.
     /// </summary>
-    public static FrozenDictionary<string, JavaNullabilityAnnotation> NullabilityAnnotations { get; } = new Dictionary<string, JavaNullabilityAnnotation>()
-    {
-        ["jakarta"] = JavaNullabilityAnnotation.Jakarta,
-        ["jspecify"] = JavaNullabilityAnnotation.JSpecify,
-        ["jetbrains"] = JavaNullabilityAnnotation.JetBrains,
-        ["lombok"] = JavaNullabilityAnnotation.Lombok,
-        ["findbugs"] = JavaNullabilityAnnotation.FindBugs,
-        ["nonull"] = JavaNullabilityAnnotation.NoAnnotation,
-        ["nonullability"] = JavaNullabilityAnnotation.NoAnnotation,
-    }.ToFrozenDictionary();
+    public static ChoiceGroup<JavaNullabilityAnnotation> NullabilityAnnotations { get; } = new(
+        "Nullability",
+        (JavaNullabilityAnnotation.NoAnnotation, ["nonull", "nonullability"]),
+        (JavaNullabilityAnnotation.Jakarta, ["jakarta"]),
+        (JavaNullabilityAnnotation.JSpecify, ["jspecify"]),
+        (JavaNullabilityAnnotation.JetBrains, ["jetbrains"]),
+        (JavaNullabilityAnnotation.Lombok, ["lombok"]),
+        (JavaNullabilityAnnotation.FindBugs, ["findbugs"])
+    );
+
+    /// <summary>
+    /// Defines all option groups that are specific to Java.
+    /// </summary>
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [RecordTypes, SerializationAnnotations, NullabilityAnnotations];
 }

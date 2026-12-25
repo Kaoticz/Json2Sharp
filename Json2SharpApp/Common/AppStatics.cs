@@ -1,5 +1,5 @@
+using Json2SharpApp.Models;
 using Json2SharpLib.Enums;
-using System.Collections.Frozen;
 
 namespace Json2SharpApp.Common;
 
@@ -11,37 +11,65 @@ internal static class CSharpStatics
     /// <summary>
     /// Defines CLI options for object types.
     /// </summary>
-    public static FrozenDictionary<string, CSharpObjectType> ObjectTypes { get; } = new Dictionary<string, CSharpObjectType>()
-    {
-        ["record"] = CSharpObjectType.Record,
-        ["class"] = CSharpObjectType.Class,
-        ["struct"] = CSharpObjectType.Struct
-    }.ToFrozenDictionary();
+    public static ChoiceGroup<CSharpObjectType> ObjectTypes { get; } = new(
+        "Structure",
+        (CSharpObjectType.Record, ["record"]),
+        (CSharpObjectType.Class, ["class"]),
+        (CSharpObjectType.Struct, ["struct"])
+    );
 
     /// <summary>
     /// Defines CLI options for accessibility levels.
     /// </summary>
-    public static FrozenDictionary<string, CSharpAccessibilityLevel> AccessibilityLevels { get; } = new Dictionary<string, CSharpAccessibilityLevel>()
-    {
-        ["public"] = CSharpAccessibilityLevel.Public,
-        ["internal"] = CSharpAccessibilityLevel.Internal,
-        ["protected"] = CSharpAccessibilityLevel.Protected,
-        ["protectedinternal"] = CSharpAccessibilityLevel.ProtectedInternal,
-        ["privateprotected"] = CSharpAccessibilityLevel.PrivateProtected,
-        ["private"] = CSharpAccessibilityLevel.Private
-    }.ToFrozenDictionary();
+    public static ChoiceGroup<CSharpAccessibilityLevel> AccessibilityLevels { get; } = new(
+        "Visibility",
+        (CSharpAccessibilityLevel.Public, ["public"]),
+        (CSharpAccessibilityLevel.Internal, ["internal"]),
+        (CSharpAccessibilityLevel.Protected, ["protected"]),
+        (CSharpAccessibilityLevel.Private, ["private"]),
+        (CSharpAccessibilityLevel.ProtectedInternal, ["protectedinternal"]),
+        (CSharpAccessibilityLevel.PrivateProtected, ["privateprotected"])
+    );
 
     /// <summary>
     /// Defines CLI options for serialization attributes.
     /// </summary>
-    public static FrozenDictionary<string, CSharpSerializationAttribute> SerializationAttributes { get; } = new Dictionary<string, CSharpSerializationAttribute>()
-    {
-        ["stj"] = CSharpSerializationAttribute.SystemTextJson,
-        ["systemtextjson"] = CSharpSerializationAttribute.SystemTextJson,
-        ["ntj"] = CSharpSerializationAttribute.NewtonsoftJson,
-        ["newtonsoft"] = CSharpSerializationAttribute.NewtonsoftJson,
-        ["newtonsoftjson"] = CSharpSerializationAttribute.NewtonsoftJson,
-        ["noatt"] = CSharpSerializationAttribute.NoAttribute,
-        ["noattribute"] = CSharpSerializationAttribute.NoAttribute
-    }.ToFrozenDictionary();
+    public static ChoiceGroup<CSharpSerializationAttribute> SerializationAttributes { get; } = new(
+        "Serialization",
+        (CSharpSerializationAttribute.SystemTextJson, ["stj", "systemtextjson"]),
+        (CSharpSerializationAttribute.NewtonsoftJson, ["ntj", "newtonsoft", "newtonsoftjson"]),
+        (CSharpSerializationAttribute.NoAttribute, ["noatt", "noattribute"])
+    );
+
+    /// <summary>
+    /// Defines CLI options for whether properties are required.
+    /// </summary>
+    public static ChoiceGroup<bool> RequiredProperties { get; } = new(
+        "Required property",
+        (true, ["required"]),
+        (false, ["notrequired"])
+    );
+
+    /// <summary>
+    /// Defines CLI options for property setters.
+    /// </summary>
+    public static ChoiceGroup<CSharpSetterType> SetterTypes { get; } = new(
+        "Setter",
+        (CSharpSetterType.Init, ["init"]),
+        (CSharpSetterType.Set, ["set"])
+    );
+
+    /// <summary>
+    /// Defines CLI options for whether types are sealed.
+    /// </summary>
+    public static ChoiceGroup<bool> SealedTypes { get; } = new(
+        "Sealed",
+        (true, ["sealed"]),
+        (false, ["notsealed"])
+    );
+
+    /// <summary>
+    /// Defines all option groups that are specific to C#.
+    /// </summary>
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [ObjectTypes, AccessibilityLevels, SerializationAttributes, RequiredProperties, SetterTypes, SealedTypes];
 }

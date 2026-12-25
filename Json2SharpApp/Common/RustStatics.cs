@@ -1,3 +1,4 @@
+using Json2SharpApp.Models;
 using Json2SharpLib.Enums;
 using System.Collections.Frozen;
 
@@ -11,23 +12,31 @@ internal static class RustStatics
     /// <summary>
     /// Defines CLI options for struct visibility.
     /// </summary>
-    public static FrozenDictionary<string, RustVisibility> Visibilities { get; } = new Dictionary<string, RustVisibility>()
-    {
-        ["pub"] = RustVisibility.Public,
-        ["crate"] = RustVisibility.Crate,
-        ["private"] = RustVisibility.Private
-    }.ToFrozenDictionary();
+    public static ChoiceGroup<RustVisibility> Visibilities { get; } = new(
+        "Visibility",
+        (RustVisibility.Public, ["pub"]),
+        (RustVisibility.Crate, ["crate"]),
+        (RustVisibility.Private, ["private"])
+    );
 
     /// <summary>
     /// Defines CLI options for the traits structs can derive.
     /// </summary>
-    public static FrozenDictionary<string, RustDerives> Derives { get; } = new Dictionary<string, RustDerives>()
-    {
-        ["debug"] = RustDerives.Debug,
-        ["clone"] = RustDerives.Clone,
-        ["partialeq"] = RustDerives.PartialEq,
-        ["eq"] = RustDerives.Eq,
-        ["hash"] = RustDerives.Hash,
-        ["default"] = RustDerives.Default
-    }.ToFrozenDictionary();
+    public static DerivesGroup Derives { get; } = new(
+        new Dictionary<string, RustDerives>()
+        {
+            ["debug"] = RustDerives.Debug,
+            ["clone"] = RustDerives.Clone,
+            ["partialeq"] = RustDerives.PartialEq,
+            ["eq"] = RustDerives.Eq,
+            ["hash"] = RustDerives.Hash,
+            ["default"] = RustDerives.Default
+        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
+        RustDerives.Debug | RustDerives.Clone | RustDerives.PartialEq
+    );
+
+    /// <summary>
+    /// Defines all option groups that are specific to Rust.
+    /// </summary>
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [Visibilities, Derives];
 }

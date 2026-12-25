@@ -149,6 +149,36 @@ public sealed class CliProcessTests : IDisposable
     }
 
     [Theory]
+    [InlineData("Bogus", "Error: unknown option \"Bogus\".")]
+    [InlineData("pydantic", "Error: the option \"pydantic\" is not valid for C#. It is only valid for: Python.")]
+    [InlineData("class struct", "Error: conflicting options for \"Structure\": \"class\", \"struct\".")]
+    [InlineData("ind:-1", "Error: invalid indentation \"ind:-1\".")]
+    [InlineData("rust derive:Copy", "Error: unknown Rust trait \"Copy\".")]
+    [InlineData("struct sealed", "Error: \"sealed\" has no effect with \"struct\"")]
+    internal async Task InvalidConfigTestAsync(string config, string expectedMessage)
+    {
+        // The input is not valid, but the options must be checked first.
+        var (exitCode, stdout, stderr) = await RunAsync(null, "-j", "{bad", "-c", config, "-o", Path.Combine(_directory, "folder", "Thing"));
+
+        Assert.Equal(3, exitCode);
+        Assert.Empty(stdout);
+        Assert.StartsWith(expectedMessage, stderr);
+        Assert.DoesNotContain("--help", stderr);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(_directory));
+    }
+
+    [Fact]
+    internal async Task ConfigSpacingAndCasingTestAsync()
+    {
+        var expected = await RunAsync(null, "-j", """{"a":1}""", "-c", "csharp class internal ntj set");
+        var actual = await RunAsync(null, "-j", """{"a":1}""", "-c", "  SET  ntj Class   internal CSharp ");
+
+        Assert.Equal((0, string.Empty), (expected.ExitCode, expected.Stderr));
+        Assert.Contains("internal sealed class Root", expected.Stdout);
+        Assert.Equal(expected, actual);
+    }
+
+    [Theory]
     [InlineData("Folder.cs", "Error: the output path \"{0}\" is a folder.")]
     [InlineData("Folder", "Error: the output path \"{0}\" is a folder.")]
     [InlineData("File.cs/Thing.cs", "Error: could not write to the output path \"{0}\".")]

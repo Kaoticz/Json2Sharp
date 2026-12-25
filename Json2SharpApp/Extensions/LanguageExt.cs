@@ -26,4 +26,12 @@ internal static class LanguageExt
             _ => throw new UnreachableException($"Extension for language {language} has not been implemented."),
         };
     }
+
+    /// <summary>
+    /// Gets the name of this <paramref name="language"/>, as it should be shown to the user.
+    /// </summary>
+    /// <param name="language">This language.</param>
+    /// <returns>The name of this <paramref name="language"/>.</returns>
+    public static string GetDisplayName(this Language language)
+        => (language is Language.CSharp) ? "C#" : language.ToString();
 }

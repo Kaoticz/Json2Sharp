@@ -58,11 +58,11 @@ internal sealed class Program
     private static async Task RootHandlerAsync(RootCommand rootCommand, FileInfo? inputFile, string? outputPath, string? rootObjectName, string? jsonString, string? configOptions)
     {
         rootObjectName ??= Path.GetFileNameWithoutExtension(outputPath ?? inputFile?.Name) ?? "Root";
-        var rawOptions = configOptions?.ToLowerInvariant().Split(' ', StringSplitOptions.TrimEntries) ?? [];
+        var rawOptions = configOptions?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];
 
-        if (!ConfigHandler.Handle(rawOptions, out var options, out var optionsException))
+        if (!ConfigHandler.Handle(rawOptions, out var options, out var optionErrors))
         {
-            await OutputHandler.StderrWriteAsync(optionsException.Message, ConsoleColor.Red);
+            await OutputHandler.StderrWriteAsync(string.Join(Environment.NewLine, optionErrors), ConsoleColor.Red);
             Environment.Exit((int)ExitCode.OptionError);
         }
 

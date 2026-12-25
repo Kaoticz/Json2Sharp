@@ -1,5 +1,5 @@
+using Json2SharpApp.Models;
 using Json2SharpLib.Enums;
-using System.Collections.Frozen;
 
 namespace Json2SharpApp.Common;
 
@@ -11,13 +11,17 @@ internal static class KotlinStatics
     /// <summary>
     /// Defines CLI options for serialization annotations.
     /// </summary>
-    public static FrozenDictionary<string, KotlinSerializationAnnotation> SerializationAnnotations { get; } = new Dictionary<string, KotlinSerializationAnnotation>()
-    {
-        ["kotlinx"] = KotlinSerializationAnnotation.Kotlinx,
-        ["jackson"] = KotlinSerializationAnnotation.Jackson,
-        ["gson"] = KotlinSerializationAnnotation.Gson,
-        ["moshi"] = KotlinSerializationAnnotation.Moshi,
-        ["noann"] = KotlinSerializationAnnotation.NoAnnotation,
-        ["noannotation"] = KotlinSerializationAnnotation.NoAnnotation,
-    }.ToFrozenDictionary();
+    public static ChoiceGroup<KotlinSerializationAnnotation> SerializationAnnotations { get; } = new(
+        "Serialization",
+        (KotlinSerializationAnnotation.Kotlinx, ["kotlinx"]),
+        (KotlinSerializationAnnotation.Jackson, ["jackson"]),
+        (KotlinSerializationAnnotation.Gson, ["gson"]),
+        (KotlinSerializationAnnotation.Moshi, ["moshi"]),
+        (KotlinSerializationAnnotation.NoAnnotation, ["noann", "noannotation"])
+    );
+
+    /// <summary>
+    /// Defines all option groups that are specific to Kotlin.
+    /// </summary>
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [SerializationAnnotations];
 }

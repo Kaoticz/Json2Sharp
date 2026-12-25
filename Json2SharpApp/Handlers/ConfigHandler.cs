@@ -1,4 +1,5 @@
 using Json2SharpApp.Common;
+using Json2SharpApp.Extensions;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models;
 using Json2SharpLib.Models.LanguageOptions;
@@ -14,225 +15,274 @@ internal sealed class ConfigHandler
     /// <summary>
     /// Parses configuration options into a <see cref="Json2SharpOptions"/>.
     /// </summary>
-    /// <param name="options">The command-line configuration options.</param>
+    /// <param name="options">The command-line configuration options, as they were typed.</param>
     /// <param name="result">The parsed options or <see langword="null"/> if parsing failed.</param>
-    /// <param name="exception">The exception thrown during parsing or <see langword="null"/> if parsing was successfull.</param>
+    /// <param name="errors">
+    /// The lines that describe all problems found in the options or an empty collection if parsing was successful.
+    /// </param>
     /// <returns><see langword="true"/> if the options were parsed successfully, <see langword="false"/> otherwise.</returns>
-    public static bool Handle(IReadOnlyList<string> options, [MaybeNullWhen(false)] out Json2SharpOptions result, [MaybeNullWhen(true)] out Exception exception)
+    public static bool Handle(IReadOnlyList<string> options, [NotNullWhen(true)] out Json2SharpOptions? result, out IReadOnlyList<string> errors)
     {
-        try
-        {
-            var targetLanguage = ParseLanguage(options);
-            exception = null;
-            result = (options.Count is 0)
-                ? new Json2SharpOptions()
-                : new Json2SharpOptions()
-                {
-                    TargetLanguage = targetLanguage,
-                    CSharpOptions = (targetLanguage is Language.CSharp) ? ParseCSharpOptions(options) : new(),
-                    PythonOptions = (targetLanguage is Language.Python) ? ParsePythonOptions(options) : new(),
-                    JavaOptions = (targetLanguage is Language.Java) ? ParseJavaOptions(options) : new(),
-                    KotlinOptions = (targetLanguage is Language.Kotlin) ? ParseKotlinOptions(options) : new(),
-                    RustOptions = (targetLanguage is Language.Rust) ? ParseRustOptions(options) : new(),
-                };
+        // Repeated options are allowed.
+        var tokens = options.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
-            return true;
-        }
-        catch (Exception ex)
-        {
-            exception = ex;
-            result = null;
-            return false;
-        }
+        errors = (SharedStatics.Languages.TryGetValue(tokens, out var language))
+            ? GetErrors(tokens, language)
+            : GetLanguageConflictErrors(tokens);
+
+        result = (errors.Count is not 0)
+            ? null
+            : new Json2SharpOptions()
+            {
+                TargetLanguage = language,
+                CSharpOptions = (language is Language.CSharp) ? ParseCSharpOptions(tokens) : new(),
+                PythonOptions = (language is Language.Python) ? ParsePythonOptions(tokens) : new(),
+                JavaOptions = (language is Language.Java) ? ParseJavaOptions(tokens) : new(),
+                KotlinOptions = (language is Language.Kotlin) ? ParseKotlinOptions(tokens) : new(),
+                RustOptions = (language is Language.Rust) ? ParseRustOptions(tokens) : new(),
+            };
+
+        return result is not null;
     }
 
     /// <summary>
-    /// Parse the language to convert to.
+    /// Gets all problems in the options of the specified language.
     /// </summary>
-    /// <param name="configOptions">The command-line configuration options.</param>
-    /// <returns>The language to convert to.</returns>
-    private static Language ParseLanguage(IReadOnlyList<string> configOptions)
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <param name="language">The selected language.</param>
+    /// <returns>The error messages, followed by the valid options if there are options the language does not accept.</returns>
+    private static List<string> GetErrors(IReadOnlyList<string> tokens, Language language)
     {
-        return configOptions.Any(x => x is "py" or "python") ? Language.Python
-            : configOptions.Any(x => x is "java") ? Language.Java
-            : configOptions.Any(x => x is "kt" or "kotlin") ? Language.Kotlin
-            : configOptions.Any(x => x is "rs" or "rust") ? Language.Rust
-            : Language.CSharp;
+        var errors = new List<string>();
+        var groups = SharedStatics.LanguageGroups[language];
+        var hasInvalidToken = false;
+
+        foreach (var token in tokens)
+        {
+            if (groups.FirstOrDefault(x => x.Contains(token)) is { } group)
+            {
+                errors.AddRange(group.GetTokenErrors(token));
+                continue;
+            }
+
+            var acceptedBy = GetLanguagesThatAccept(token);
+            hasInvalidToken = true;
+
+            errors.Add(
+                (acceptedBy.Count is 0)
+                    ? CreateUnknownTokenError(token)
+                    : $"Error: the option \"{token}\" is not valid for {language.GetDisplayName()}. It is only valid for: {string.Join(", ", acceptedBy.Select(x => x.GetDisplayName()))}."
+            );
+        }
+
+        errors.AddRange(
+            groups.Select(x => (x.Name, Conflicts: x.GetConflicts(tokens)))
+                .Where(x => x.Conflicts.Count is not 0)
+                .Select(x => CreateConflictError(x.Name, x.Conflicts))
+        );
+
+        errors.AddRange(
+            language switch
+            {
+                Language.CSharp => GetCSharpCombinationErrors(tokens),
+                Language.Python => GetPythonCombinationErrors(tokens),
+                _ => []
+            }
+        );
+
+        if (hasInvalidToken)
+        {
+            errors.Add($"Valid options for {language.GetDisplayName()}:");
+            errors.AddRange(groups.Select(x => $"  {x.Name}: {x.Description}"));
+        }
+
+        return errors;
     }
+
+    /// <summary>
+    /// Gets the problems that can be found when more than one language is selected.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The error messages.</returns>
+    private static List<string> GetLanguageConflictErrors(IReadOnlyList<string> tokens)
+    {
+        return
+        [
+            CreateConflictError(SharedStatics.Languages.Name, SharedStatics.Languages.GetConflicts(tokens)),
+            .. tokens.Where(x => GetLanguagesThatAccept(x).Count is 0).Select(CreateUnknownTokenError),
+            .. SharedStatics.IndentationAmount.Find(tokens).SelectMany(SharedStatics.IndentationAmount.GetTokenErrors)
+        ];
+    }
+
+    /// <summary>
+    /// Gets the problems caused by C# options that have no effect when used together.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The error messages.</returns>
+    private static IEnumerable<string> GetCSharpCombinationErrors(IReadOnlyList<string> tokens)
+    {
+        // If the structure is in conflict, there is no way to know what has no effect.
+        if (!CSharpStatics.ObjectTypes.TryGetValue(tokens, out var objectType))
+            yield break;
+
+        if (objectType is CSharpObjectType.Struct
+            && CSharpStatics.SealedTypes.TryGetValue(tokens, out _)
+            && CSharpStatics.SealedTypes.Find(tokens) is { Count: > 0 } sealedTokens)
+            yield return $"Error: {Quote(sealedTokens)} has no effect with {Quote(CSharpStatics.ObjectTypes.Find(tokens))}, because structs cannot be inherited.";
+
+        if (objectType is CSharpObjectType.Record
+            && CSharpStatics.SetterTypes.TryGetValue(tokens, out var setterType)
+            && setterType is CSharpSetterType.Init
+            && CSharpStatics.RequiredProperties.TryGetValue(tokens, out var isRequired)
+            && !isRequired)
+            yield return $"Error: {Quote(CSharpStatics.RequiredProperties.Find(tokens))} has no effect on positional records. It needs \"class\", \"struct\" or \"set\".";
+    }
+
+    /// <summary>
+    /// Gets the problems caused by Python options that have no effect when used together.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The error messages.</returns>
+    private static IEnumerable<string> GetPythonCombinationErrors(IReadOnlyList<string> tokens)
+    {
+        if (!PythonStatics.TypeHints.TryGetValue(tokens, out var addTypeHints) || addTypeHints)
+            yield break;
+
+        var typeHintTokens = Quote(PythonStatics.TypeHints.Find(tokens));
+
+        // Without an explicit structure, removing the type hints generates a regular class.
+        if (PythonStatics.ObjectTypes.TryGetValue(tokens, out var objectType)
+            && objectType is not PythonObjectType.Class
+            && PythonStatics.ObjectTypes.Find(tokens) is { Count: > 0 } objectTypeTokens)
+            yield return $"Error: {typeHintTokens} cannot be used with {Quote(objectTypeTokens)}, because this structure needs type hints.";
+
+        if (PythonStatics.OptionalTypes.TryGetValue(tokens, out var useOptional) && useOptional)
+            yield return $"Error: {Quote(PythonStatics.OptionalTypes.Find(tokens))} has no effect with {typeHintTokens}, because it only changes type hints.";
+    }
+
+    /// <summary>
+    /// Gets the languages that accept the specified token.
+    /// </summary>
+    /// <param name="token">The token to search for.</param>
+    /// <returns>The languages that accept the token, sorted by name.</returns>
+    private static IReadOnlyList<Language> GetLanguagesThatAccept(string token)
+    {
+        return
+        [
+            .. SharedStatics.LanguageGroups
+                .Where(x => x.Value.Any(y => y.Contains(token)))
+                .Select(x => x.Key)
+                .OrderBy(x => x.GetDisplayName(), StringComparer.Ordinal)
+        ];
+    }
+
+    /// <summary>
+    /// Creates the error message for a token that no language accepts.
+    /// </summary>
+    /// <param name="token">The unknown token.</param>
+    /// <returns>The error message.</returns>
+    private static string CreateUnknownTokenError(string token)
+        => $"Error: unknown option \"{token}\".";
+
+    /// <summary>
+    /// Creates the error message for tokens that contradict each other.
+    /// </summary>
+    /// <param name="groupName">The name of the group the tokens belong to.</param>
+    /// <param name="tokens">The conflicting tokens.</param>
+    /// <returns>The error message.</returns>
+    private static string CreateConflictError(string groupName, IReadOnlyList<string> tokens)
+        => $"Error: conflicting options for \"{groupName}\": {Quote(tokens)}. Only one of them can be used.";
+
+    /// <summary>
+    /// Lists tokens within quotation marks.
+    /// </summary>
+    /// <param name="tokens">The tokens to list.</param>
+    /// <returns>The quoted tokens.</returns>
+    private static string Quote(IReadOnlyList<string> tokens)
+        => string.Join(", ", tokens.Select(x => $"\"{x}\""));
 
     /// <summary>
     /// Parse the C# options.
     /// </summary>
-    /// <param name="configOptions">The command-line configuration options.</param>
+    /// <param name="tokens">The command-line configuration options.</param>
     /// <returns>The parsed C# options.</returns>
-    private static Json2SharpCSharpOptions ParseCSharpOptions(IReadOnlyList<string> configOptions)
+    private static Json2SharpCSharpOptions ParseCSharpOptions(IReadOnlyList<string> tokens)
     {
-        var indentationAmountOption = configOptions.FirstOrDefault(x => x.StartsWith("ind:", StringComparison.Ordinal))?[4..];
-
         return new()
         {
-            TargetType = CSharpStatics.ObjectTypes.GetValueOrDefault(
-                configOptions.FirstOrDefault(CSharpStatics.ObjectTypes.ContainsKey) ?? "record"
-            ),
-
-            AccessibilityLevel = CSharpStatics.AccessibilityLevels.GetValueOrDefault(
-                configOptions.FirstOrDefault(CSharpStatics.AccessibilityLevels.ContainsKey) ?? "public"
-            ),
-
-            SerializationAttribute = CSharpStatics.SerializationAttributes.GetValueOrDefault(
-                configOptions.FirstOrDefault(CSharpStatics.SerializationAttributes.ContainsKey) ?? "systemtextjson"
-            ),
-
-            SetterType = (configOptions.Contains("set"))
-                ? CSharpSetterType.Set
-                : CSharpSetterType.Init,
-
-            IndentationCharacterAmount = (int.TryParse(indentationAmountOption, out var indentationAmount))
-                ? indentationAmount
-                : 4,
-
-            IndentationPaddingCharacter = (configOptions.Contains("tab"))
-                ? IndentationCharacterType.Tab
-                : IndentationCharacterType.Space,
-
-            IsSealed = !configOptions.Contains("notsealed"),
-
-            IsPropertyRequired = !configOptions.Contains("notrequired")
+            TargetType = CSharpStatics.ObjectTypes.GetValue(tokens),
+            AccessibilityLevel = CSharpStatics.AccessibilityLevels.GetValue(tokens),
+            SerializationAttribute = CSharpStatics.SerializationAttributes.GetValue(tokens),
+            SetterType = CSharpStatics.SetterTypes.GetValue(tokens),
+            IsSealed = CSharpStatics.SealedTypes.GetValue(tokens),
+            IsPropertyRequired = CSharpStatics.RequiredProperties.GetValue(tokens),
+            IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
+            IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
     }
 
     /// <summary>
     /// Parse the Python options.
     /// </summary>
-    /// <param name="configOptions">The command-line configuration options.</param>
+    /// <param name="tokens">The command-line configuration options.</param>
     /// <returns>The parsed Python options.</returns>
-    private static Json2SharpPythonOptions ParsePythonOptions(IReadOnlyList<string> configOptions)
+    private static Json2SharpPythonOptions ParsePythonOptions(IReadOnlyList<string> tokens)
     {
-        var indentationAmountOption = configOptions.FirstOrDefault(x => x.StartsWith("ind:", StringComparison.Ordinal))?[4..];
-
         return new()
         {
-            AddTypeHints = !configOptions.Any(x => x is "nth" or "notypehints"),
-            TargetType = configOptions.Any(x => x is "pyd" or "pydantic") ? PythonObjectType.Pydantic
-                : configOptions.Any(x => x is "class" ) ? PythonObjectType.Class
-                : PythonObjectType.DataClass,
-            UseOptional = configOptions.Any(x => x is "opt" or "optional"),
-
-            IndentationCharacterAmount = (int.TryParse(indentationAmountOption, out var indentationAmount))
-                ? indentationAmount
-                : 4,
-
-            IndentationPaddingCharacter = (configOptions.Contains("tab"))
-                ? IndentationCharacterType.Tab
-                : IndentationCharacterType.Space,
+            TargetType = PythonStatics.ObjectTypes.GetValue(tokens),
+            AddTypeHints = PythonStatics.TypeHints.GetValue(tokens),
+            UseOptional = PythonStatics.OptionalTypes.GetValue(tokens),
+            IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
+            IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
     }
 
     /// <summary>
     /// Parse the Java options.
     /// </summary>
-    /// <param name="configOptions">The command-line configuration options.</param>
+    /// <param name="tokens">The command-line configuration options.</param>
     /// <returns>The parsed Java options.</returns>
-    private static Json2SharpJavaOptions ParseJavaOptions(IReadOnlyList<string> configOptions)
+    private static Json2SharpJavaOptions ParseJavaOptions(IReadOnlyList<string> tokens)
     {
-        var indentationAmountOption = configOptions.FirstOrDefault(x => x.StartsWith("ind:", StringComparison.Ordinal))?[4..];
-
         return new()
         {
-            SerializationAnnotation = JavaStatics.SerializationAnnotations.GetValueOrDefault(
-                configOptions.FirstOrDefault(JavaStatics.SerializationAnnotations.ContainsKey) ?? "jackson"
-            ),
-
-            NullabilityAnnotation = JavaStatics.NullabilityAnnotations.GetValueOrDefault(
-                configOptions.FirstOrDefault(JavaStatics.NullabilityAnnotations.ContainsKey) ?? "nonullability"
-            ),
-
-            UseRecord = !configOptions.Contains("class"),
-
-            IndentationCharacterAmount = (int.TryParse(indentationAmountOption, out var indentationAmount))
-                ? indentationAmount
-                : 4,
-
-            IndentationPaddingCharacter = (configOptions.Contains("tab"))
-                ? IndentationCharacterType.Tab
-                : IndentationCharacterType.Space,
+            UseRecord = JavaStatics.RecordTypes.GetValue(tokens),
+            SerializationAnnotation = JavaStatics.SerializationAnnotations.GetValue(tokens),
+            NullabilityAnnotation = JavaStatics.NullabilityAnnotations.GetValue(tokens),
+            IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
+            IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
     }
 
     /// <summary>
     /// Parse the Kotlin options.
     /// </summary>
-    /// <param name="configOptions">The command-line configuration options.</param>
+    /// <param name="tokens">The command-line configuration options.</param>
     /// <returns>The parsed Kotlin options.</returns>
-    private static Json2SharpKotlinOptions ParseKotlinOptions(IReadOnlyList<string> configOptions)
+    private static Json2SharpKotlinOptions ParseKotlinOptions(IReadOnlyList<string> tokens)
     {
-        var indentationAmountOption = configOptions.FirstOrDefault(x => x.StartsWith("ind:", StringComparison.Ordinal))?[4..];
-
         return new()
         {
-            SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValueOrDefault(
-                configOptions.FirstOrDefault(KotlinStatics.SerializationAnnotations.ContainsKey) ?? "kotlinx"
-            ),
-
-            IndentationCharacterAmount = (int.TryParse(indentationAmountOption, out var indentationAmount))
-                ? indentationAmount
-                : 4,
-
-            IndentationPaddingCharacter = (configOptions.Contains("tab"))
-                ? IndentationCharacterType.Tab
-                : IndentationCharacterType.Space,
+            SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens),
+            IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
+            IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
     }
 
     /// <summary>
     /// Parse the Rust options.
     /// </summary>
-    /// <param name="configOptions">The command-line configuration options.</param>
+    /// <param name="tokens">The command-line configuration options.</param>
     /// <returns>The parsed Rust options.</returns>
-    /// <exception cref="ArgumentException">Occurs when an unknown trait is requested.</exception>
-    private static Json2SharpRustOptions ParseRustOptions(IReadOnlyList<string> configOptions)
+    private static Json2SharpRustOptions ParseRustOptions(IReadOnlyList<string> tokens)
     {
-        var indentationAmountOption = configOptions.FirstOrDefault(x => x.StartsWith("ind:", StringComparison.Ordinal))?[4..];
-        var derivesOption = configOptions.FirstOrDefault(x => x.StartsWith("derive:", StringComparison.Ordinal))?[7..];
-
         return new()
         {
-            Visibility = RustStatics.Visibilities.GetValueOrDefault(
-                configOptions.FirstOrDefault(RustStatics.Visibilities.ContainsKey) ?? "pub"
-            ),
-
-            Derives = (derivesOption is null)
-                ? new Json2SharpRustOptions().Derives
-                : ParseRustDerives(derivesOption),
-
-            IndentationCharacterAmount = (int.TryParse(indentationAmountOption, out var indentationAmount))
-                ? indentationAmount
-                : 4,
-
-            IndentationPaddingCharacter = (configOptions.Contains("tab"))
-                ? IndentationCharacterType.Tab
-                : IndentationCharacterType.Space,
+            Visibility = RustStatics.Visibilities.GetValue(tokens),
+            Derives = RustStatics.Derives.GetValue(tokens),
+            IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
+            IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
-    }
-
-    /// <summary>
-    /// Parse the traits Rust structs should derive.
-    /// </summary>
-    /// <param name="traitNames">The comma-separated names of the traits.</param>
-    /// <returns>The parsed traits.</returns>
-    /// <exception cref="ArgumentException">Occurs when <paramref name="traitNames"/> contains an unknown trait.</exception>
-    private static RustDerives ParseRustDerives(string traitNames)
-    {
-        var result = RustDerives.None;
-
-        foreach (var traitName in traitNames.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            if (!RustStatics.Derives.TryGetValue(traitName, out var derive))
-                throw new ArgumentException($"Unknown Rust trait \"{traitName}\". Valid traits are: {string.Join(", ", RustStatics.Derives.Keys.Order())}.");
-
-            result |= derive;
-        }
-
-        return result;
     }
 }
