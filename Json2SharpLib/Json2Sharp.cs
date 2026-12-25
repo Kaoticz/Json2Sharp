@@ -596,9 +596,9 @@ public static class Json2Sharp
 
         using var arrayElements = jsonDocument.RootElement.EnumerateArray();
         toParse = arrayElements.FirstOrDefault();
-        var elementCopy = toParse;
 
-        return toParse.ValueKind is JsonValueKind.Object && arrayElements.Skip(1).All(x => x.SameTypeAs(elementCopy));
+        // An empty array results in an "Undefined" Json object.
+        return toParse.ValueKind is JsonValueKind.Object && arrayElements.All(x => x.ValueKind is JsonValueKind.Object);
     }
 
     /// <summary>

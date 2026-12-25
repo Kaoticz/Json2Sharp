@@ -1,0 +1,112 @@
+using Json2SharpLib;
+using Json2SharpLib.Emitters.Abstractions;
+using Json2SharpLib.Enums;
+using Json2SharpLib.Models;
+using System.Text.Json;
+
+namespace Json2SharpTests.InferenceTests;
+
+public sealed class RootArrayTests
+{
+    private static readonly Dictionary<string, Json2SharpOptions> _options = new()
+    {
+        ["C# record"] = new() { CSharpOptions = new() { SerializationAttribute = CSharpSerializationAttribute.NoAttribute } },
+        ["C# class"] = new() { CSharpOptions = new() { SerializationAttribute = CSharpSerializationAttribute.NoAttribute, TargetType = CSharpObjectType.Class } },
+        ["C# struct"] = new() { CSharpOptions = new() { SerializationAttribute = CSharpSerializationAttribute.NoAttribute, TargetType = CSharpObjectType.Struct } },
+        ["Java record"] = new() { TargetLanguage = Language.Java, JavaOptions = new() { NullabilityAnnotation = JavaNullabilityAnnotation.JSpecify } },
+        ["Java class"] = new() { TargetLanguage = Language.Java, JavaOptions = new() { SerializationAnnotation = JavaSerializationAnnotation.NoAnnotation, UseRecord = false } },
+        ["Kotlin"] = new() { TargetLanguage = Language.Kotlin },
+        ["Python class"] = new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Class } },
+        ["Python data class"] = new() { TargetLanguage = Language.Python },
+        ["Pydantic"] = new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Pydantic } },
+        ["Rust"] = new() { TargetLanguage = Language.Rust }
+    };
+
+    public static TheoryData<string> Targets
+        => new(_options.Keys);
+
+    [Theory]
+    [InlineData("C# record", "int Id", "bool? Extra")]
+    [InlineData("C# class", "public required int Id", "public bool? Extra")]
+    [InlineData("C# struct", "public required int Id", "public bool? Extra")]
+    [InlineData("Java record", "@NonNull Integer id", "@Nullable Boolean extra")]
+    [InlineData("Java class", "private Integer id;", "private Boolean extra;")]
+    [InlineData("Kotlin", "val id: Int", "val extra: Boolean? = null")]
+    [InlineData("Python class", "id: int", "extra: bool | None", "json_dict.get('extra')")]
+    [InlineData("Python data class", "id: int", "extra: bool | None", "json_dict.get('extra')")]
+    [InlineData("Pydantic", "id: Annotated[int, Field(alias='id')]\n", "extra: Annotated[bool | None, Field(alias='extra')] = None")]
+    [InlineData("Rust", "pub id: i32", "pub extra: Option<bool>")]
+    internal void UnevenObjectsTest(string target, params string[] expectedMembers)
+    {
+        var output = Parse("""[{"id":1},{"id":2,"extra":true}]""", target) + '\n';
+        var reversedOutput = Parse("""[{"id":2,"extra":true},{"id":1}]""", target) + '\n';
+
+        Assert.All(expectedMembers, x => Assert.Contains(x, output));
+        Assert.All(expectedMembers, x => Assert.Contains(x, reversedOutput));
+        Assert.Equal(output, reversedOutput);
+    }
+
+    [Theory]
+    // All values of a key are taken into account
+    [InlineData("C# record", "string[] A", "float N", "uint M", "string? V")]
+    [InlineData("C# class", "string[] A", "float N", "uint M", "string? V")]
+    [InlineData("C# struct", "string[] A", "float N", "uint M", "string? V")]
+    [InlineData("Java record", "@NonNull List<String> a", "@NonNull Float n", "@NonNull Long m", "@Nullable String v")]
+    [InlineData("Java class", "List<String> a", "Float n", "Long m", "String v")]
+    [InlineData("Kotlin", "a: List<String>", "n: Float", "m: Long", "v: String?")]
+    [InlineData("Python class", "a: list[str]", "n: float", "m: int", "v: str | None")]
+    [InlineData("Python data class", "a: list[str]", "n: float", "m: int", "v: str | None")]
+    [InlineData("Pydantic", "a: Annotated[list[str],", "n: Annotated[float,", "m: Annotated[int,", "v: Annotated[str | None,")]
+    [InlineData("Rust", "a: Vec<String>", "n: f32", "m: u32", "v: Option<String>")]
+    internal void MergedValuesTest(string target, params string[] expectedMembers)
+    {
+        const string first = """{"a":["6c33ac26-953b-46bf-8a5d-a34e1b99e5df"],"n":1,"m":1,"v":null}""";
+        const string second = """{"a":["text"],"n":2.5,"m":3000000000,"v":"x"}""";
+
+        var output = Parse($"[{first},{second}]", target);
+
+        Assert.All(expectedMembers, x => Assert.Contains(x, output));
+        Assert.Equal(output, Parse($"[{second},{first}]", target));
+    }
+
+    [Theory]
+    [MemberData(nameof(Targets))]
+    internal void EmptyObjectsTest(string target)
+    {
+        Assert.Equal(string.Empty, Parse("{}", target));
+        Assert.Equal(string.Empty, Parse("[{}]", target));
+        Assert.Equal(string.Empty, Parse("[{},{}]", target));
+        Assert.Equal(Parse("""[{"a":1},{}]""", target), Parse("""[{},{"a":1}]""", target));
+        Assert.NotEqual(string.Empty, Parse("""[{},{"a":1}]""", target));
+    }
+
+    [Theory]
+    [MemberData(nameof(Targets))]
+    internal void InvalidRootTest(string target)
+    {
+        foreach (var input in new[] { "1", "null", "[]", "[1,2]", "[null]", """[{"id":1},null]""", """[null,{"id":1}]""", """[{"id":1},1]""", """[{"id":1},[{"id":1}]]""" })
+        {
+            var exception = Assert.Throws<InvalidOperationException>(() => Parse(input, target));
+            Assert.Equal("Input must contain a JSON object or a single-type JSON array.", exception.Message);
+        }
+    }
+
+    [Theory]
+    [InlineData("""[{"id":1},{"id":2}]""")]
+    [InlineData("""[{"id":1},{"id":2,"extra":true}]""")]
+    [InlineData("""[{"id":1},{"name":"a"}]""")]
+    internal void CustomEmitterReceivesFirstObjectTest(string input)
+        => Assert.Equal("""Root: {"id":1}""", Json2Sharp.Parse(input, new RawTextEmitter()));
+
+    /// <summary>
+    /// Converts JSON data to the specified target, with normalized line endings.
+    /// </summary>
+    private static string Parse(string input, string target)
+        => Json2Sharp.Parse(input, _options[target]).ReplaceLineEndings("\n");
+
+    private sealed class RawTextEmitter : ICodeEmitter
+    {
+        public string Parse(string objectName, JsonElement jsonElement)
+            => $"{objectName}: {jsonElement.GetRawText()}";
+    }
+}

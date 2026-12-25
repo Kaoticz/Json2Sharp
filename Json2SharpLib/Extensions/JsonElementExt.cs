@@ -27,36 +27,6 @@ internal static class JsonElementExt
     }
 
     /// <summary>
-    /// Checks if the current Json element is the same type as the <paramref name="target"/> Json element.
-    /// </summary>
-    /// <param name="source">This Json element.</param>
-    /// <param name="target">The target Json element.</param>
-    /// <returns><see langword="true"/> if the elements are of the same type, <see langword="false"/> otherwise.</returns>
-    public static bool SameTypeAs(this JsonElement source, JsonElement target)
-    {
-        if (source.ValueKind != target.ValueKind)
-            return false;
-        else if (source.ValueKind is JsonValueKind.Object)
-        {
-            using var sourceEnumerator = source.EnumerateObject();
-            using var targetEnumerator = target.EnumerateObject();
-
-            return sourceEnumerator
-                .Select(x => x.Name)
-                .All(x => targetEnumerator.Select(y => y.Name).Contains(x));
-        }
-        else if (source.ValueKind is JsonValueKind.Array)
-        {
-            using var sourceEnumerator = source.EnumerateArray();
-            using var targetEnumerator = target.EnumerateArray();
-
-            return sourceEnumerator.All(x => targetEnumerator.Any(y => y.SameTypeAs(x)));
-        }
-
-        return true;
-    }
-
-    /// <summary>
     /// Checks if the number stored in this <paramref name="jsonElement"/> fits in a single-precision floating point number.
     /// </summary>
     /// <param name="jsonElement">This JSON element.</param>

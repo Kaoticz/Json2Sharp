@@ -1,8 +1,6 @@
 using Json2SharpLib;
-using Json2SharpLib.Emitters.Abstractions;
 using System.Buffers;
 using System.Text;
-using System.Text.Json;
 
 namespace Json2SharpTests.RustTests;
 
@@ -198,15 +196,5 @@ public sealed class RustInferenceTests
         RustTestUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(input.AsMemory(), options));
         RustTestUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(new ReadOnlyMemory<byte>(bytes), options));
         RustTestUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(new ReadOnlySequence<byte>(bytes), options));
-    }
-
-    [Fact]
-    internal void CustomEmitterReceivesFirstObjectTest()
-        => Assert.Equal("""Root: {"id":1}""", Json2Sharp.Parse("""[{"id":1},{"id":2}]""", new RawTextEmitter()));
-
-    private sealed class RawTextEmitter : ICodeEmitter
-    {
-        public string Parse(string objectName, JsonElement jsonElement)
-            => $"{objectName}: {jsonElement.GetRawText()}";
     }
 }

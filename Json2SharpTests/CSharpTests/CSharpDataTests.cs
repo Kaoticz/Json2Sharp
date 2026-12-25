@@ -164,8 +164,15 @@ public sealed class CSharpDataTests
     [Theory]
     [InlineData(ArrayRoot.BadInput1)]
     [InlineData(ArrayRoot.BadInput2)]
-    [InlineData(ArrayRoot.BadInput3)]
-    [InlineData(ArrayRoot.BadInput4)]
     internal void FailTest(string input)
         => Assert.Throws<InvalidOperationException>(() => Json2Sharp.Parse("Root", input));
+
+    [Theory]
+    [InlineData(ArrayRoot.UnevenInput1, "int? Id", "int? Number")]
+    [InlineData(ArrayRoot.UnevenInput2, "int? Id", "string? Name")]
+    internal void UnevenRootTest(string input, params string[] expectedParameters)
+    {
+        var output = Json2Sharp.Parse("Root", input);
+        Assert.All(expectedParameters, x => Assert.Contains(x, output));
+    }
 }

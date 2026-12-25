@@ -125,7 +125,6 @@ public sealed class RustDataTests
     [InlineData("1")]
     [InlineData("[]")]
     [InlineData("[1, 2]")]
-    [InlineData("""[{"id":1},{"id":2,"extra":true}]""")]
     internal void InvalidRootTest(string input)
     {
         var expectedException = Assert.Throws<InvalidOperationException>(() => Json2Sharp.Parse(input, Language.Kotlin));

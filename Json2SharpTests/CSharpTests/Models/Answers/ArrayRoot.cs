@@ -12,28 +12,28 @@ internal static class ArrayRoot
         ]
         """;
 
-    public const string BadInput1 = """
+    public const string UnevenInput1 = """
         [
             { "id": 1 },
             { "number": 1 }
         ]
         """;
 
-    public const string BadInput2 = """
+    public const string UnevenInput2 = """
         [
             { "id": 1 },
             { "name": "blep" }
         ]
         """;
 
-    public const string BadInput3 = """
+    public const string BadInput1 = """
         [
             { "id": 1 },
             null
         ]
         """;
 
-    public const string BadInput4 = "[]";
+    public const string BadInput2 = "[]";
 
     public const string RecordPrimaryCtorOutput = """
         using Newtonsoft.Json;
