@@ -155,7 +155,7 @@ internal static class TypeAliases
         [typeof(ushort)] = "Integer",
         [typeof(long)] = "Long",
         [typeof(uint)] = "Long",
-        [typeof(ulong)] = "Long",
+        [typeof(ulong)] = "BigInteger",
         [typeof(float)] = "Float",
         [typeof(double)] = "Double",
         [typeof(decimal)] = "Double",

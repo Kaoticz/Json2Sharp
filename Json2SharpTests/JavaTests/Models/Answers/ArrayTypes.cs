@@ -57,9 +57,9 @@ internal static class ArrayTypes
 
             private List<Object> nullArray = new ArrayList<>();
 
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -157,19 +157,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -195,6 +195,50 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            private String text;
+
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            private String text;
+
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -243,10 +287,10 @@ internal static class ArrayTypes
             private List<Object> nullArray = new ArrayList<>();
 
             @JsonProperty("objects_array")
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @JsonProperty("nullable_objects_array")
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -344,19 +388,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -384,6 +428,54 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @JsonProperty("text")
+            private String text;
+
+            @JsonProperty("id")
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @JsonProperty("text")
+            private String text;
+
+            @JsonProperty("id")
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -446,11 +538,11 @@ internal static class ArrayTypes
 
             @JsonProperty("objects_array")
             @NotNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @JsonProperty("nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -548,19 +640,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -590,6 +682,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @JsonProperty("text")
+            @Nullable
+            private String text;
+
+            @JsonProperty("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @JsonProperty("text")
+            @Nullable
+            private String text;
+
+            @JsonProperty("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -652,11 +796,11 @@ internal static class ArrayTypes
 
             @JsonProperty("objects_array")
             @NonNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @JsonProperty("nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -754,19 +898,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -796,6 +940,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @JsonProperty("text")
+            @Nullable
+            private String text;
+
+            @JsonProperty("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @JsonProperty("text")
+            @Nullable
+            private String text;
+
+            @JsonProperty("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -858,11 +1054,11 @@ internal static class ArrayTypes
 
             @JsonProperty("objects_array")
             @NotNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @JsonProperty("nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -960,19 +1156,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -1002,6 +1198,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @JsonProperty("text")
+            @Nullable
+            private String text;
+
+            @JsonProperty("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @JsonProperty("text")
+            @Nullable
+            private String text;
+
+            @JsonProperty("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -1059,10 +1307,10 @@ internal static class ArrayTypes
 
             @JsonProperty("objects_array")
             @NonNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @JsonProperty("nullable_objects_array")
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
         }
 
         @Data
@@ -1077,6 +1325,24 @@ internal static class ArrayTypes
             @JsonProperty("text")
             @NonNull
             private String text;
+        }
+
+        @Data
+        public class ObjectsArray {
+            @JsonProperty("text")
+            private String text;
+
+            @JsonProperty("id")
+            private Integer id;
+        }
+
+        @Data
+        public class NullableObjectsArray {
+            @JsonProperty("text")
+            private String text;
+
+            @JsonProperty("id")
+            private Integer id;
         }
         """;
 
@@ -1138,11 +1404,11 @@ internal static class ArrayTypes
 
             @JsonProperty("objects_array")
             @Nonnull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @JsonProperty("nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -1240,19 +1506,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -1282,6 +1548,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @JsonProperty("text")
+            @Nullable
+            private String text;
+
+            @JsonProperty("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @JsonProperty("text")
+            @Nullable
+            private String text;
+
+            @JsonProperty("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -1329,10 +1647,10 @@ internal static class ArrayTypes
             private List<Object> nullArray = new ArrayList<>();
 
             @SerializedName("objects_array")
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @SerializedName("nullable_objects_array")
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -1430,19 +1748,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -1470,6 +1788,54 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @SerializedName("text")
+            private String text;
+
+            @SerializedName("id")
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @SerializedName("text")
+            private String text;
+
+            @SerializedName("id")
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -1532,11 +1898,11 @@ internal static class ArrayTypes
 
             @SerializedName("objects_array")
             @NotNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @SerializedName("nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -1634,19 +2000,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -1676,6 +2042,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @SerializedName("text")
+            @Nullable
+            private String text;
+
+            @SerializedName("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @SerializedName("text")
+            @Nullable
+            private String text;
+
+            @SerializedName("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -1738,11 +2156,11 @@ internal static class ArrayTypes
 
             @SerializedName("objects_array")
             @NonNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @SerializedName("nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -1840,19 +2258,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -1882,6 +2300,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @SerializedName("text")
+            @Nullable
+            private String text;
+
+            @SerializedName("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @SerializedName("text")
+            @Nullable
+            private String text;
+
+            @SerializedName("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -1944,11 +2414,11 @@ internal static class ArrayTypes
 
             @SerializedName("objects_array")
             @NotNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @SerializedName("nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -2046,19 +2516,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -2088,6 +2558,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @SerializedName("text")
+            @Nullable
+            private String text;
+
+            @SerializedName("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @SerializedName("text")
+            @Nullable
+            private String text;
+
+            @SerializedName("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -2145,10 +2667,10 @@ internal static class ArrayTypes
 
             @SerializedName("objects_array")
             @NonNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @SerializedName("nullable_objects_array")
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
         }
 
         @Data
@@ -2163,6 +2685,24 @@ internal static class ArrayTypes
             @SerializedName("text")
             @NonNull
             private String text;
+        }
+
+        @Data
+        public class ObjectsArray {
+            @SerializedName("text")
+            private String text;
+
+            @SerializedName("id")
+            private Integer id;
+        }
+
+        @Data
+        public class NullableObjectsArray {
+            @SerializedName("text")
+            private String text;
+
+            @SerializedName("id")
+            private Integer id;
         }
         """;
 
@@ -2224,11 +2764,11 @@ internal static class ArrayTypes
 
             @SerializedName("objects_array")
             @Nonnull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @SerializedName("nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -2326,19 +2866,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -2368,6 +2908,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @SerializedName("text")
+            @Nullable
+            private String text;
+
+            @SerializedName("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @SerializedName("text")
+            @Nullable
+            private String text;
+
+            @SerializedName("id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -2415,10 +3007,10 @@ internal static class ArrayTypes
             private List<Object> nullArray = new ArrayList<>();
 
             @Json(name = "objects_array")
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @Json(name = "nullable_objects_array")
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -2516,19 +3108,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -2556,6 +3148,54 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @Json(name = "text")
+            private String text;
+
+            @Json(name = "id")
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @Json(name = "text")
+            private String text;
+
+            @Json(name = "id")
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -2618,11 +3258,11 @@ internal static class ArrayTypes
 
             @Json(name = "objects_array")
             @NotNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @Json(name = "nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -2720,19 +3360,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -2762,6 +3402,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @Json(name = "text")
+            @Nullable
+            private String text;
+
+            @Json(name = "id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @Json(name = "text")
+            @Nullable
+            private String text;
+
+            @Json(name = "id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -2824,11 +3516,11 @@ internal static class ArrayTypes
 
             @Json(name = "objects_array")
             @NonNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @Json(name = "nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -2926,19 +3618,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -2968,6 +3660,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @Json(name = "text")
+            @Nullable
+            private String text;
+
+            @Json(name = "id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @Json(name = "text")
+            @Nullable
+            private String text;
+
+            @Json(name = "id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -3030,11 +3774,11 @@ internal static class ArrayTypes
 
             @Json(name = "objects_array")
             @NotNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @Json(name = "nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -3132,19 +3876,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -3174,6 +3918,58 @@ internal static class ArrayTypes
 
             public void setText(String text) {
                 this.text = text;
+            }
+        }
+
+        public class ObjectsArray {
+            @Json(name = "text")
+            @Nullable
+            private String text;
+
+            @Json(name = "id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @Json(name = "text")
+            @Nullable
+            private String text;
+
+            @Json(name = "id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
             }
         }
         """;
@@ -3231,10 +4027,10 @@ internal static class ArrayTypes
 
             @Json(name = "objects_array")
             @NonNull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @Json(name = "nullable_objects_array")
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
         }
 
         @Data
@@ -3249,6 +4045,24 @@ internal static class ArrayTypes
             @Json(name = "text")
             @NonNull
             private String text;
+        }
+
+        @Data
+        public class ObjectsArray {
+            @Json(name = "text")
+            private String text;
+
+            @Json(name = "id")
+            private Integer id;
+        }
+
+        @Data
+        public class NullableObjectsArray {
+            @Json(name = "text")
+            private String text;
+
+            @Json(name = "id")
+            private Integer id;
         }
         """;
 
@@ -3310,11 +4124,11 @@ internal static class ArrayTypes
 
             @Json(name = "objects_array")
             @Nonnull
-            private List<Object> objectsArray = new ArrayList<>();
+            private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @Json(name = "nullable_objects_array")
             @Nullable
-            private List<Object> nullableObjectsArray = new ArrayList<>();
+            private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
 
             public List<Object> getEmptyArray() {
                 return emptyArray;
@@ -3412,19 +4226,19 @@ internal static class ArrayTypes
                 this.nullArray = nullArray;
             }
 
-            public List<Object> getObjectsArray() {
+            public List<ObjectsArray> getObjectsArray() {
                 return objectsArray;
             }
 
-            public void setObjectsArray(List<Object> objectsArray) {
+            public void setObjectsArray(List<ObjectsArray> objectsArray) {
                 this.objectsArray = objectsArray;
             }
 
-            public List<Object> getNullableObjectsArray() {
+            public List<NullableObjectsArray> getNullableObjectsArray() {
                 return nullableObjectsArray;
             }
 
-            public void setNullableObjectsArray(List<Object> nullableObjectsArray) {
+            public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
                 this.nullableObjectsArray = nullableObjectsArray;
             }
         }
@@ -3456,6 +4270,58 @@ internal static class ArrayTypes
                 this.text = text;
             }
         }
+
+        public class ObjectsArray {
+            @Json(name = "text")
+            @Nullable
+            private String text;
+
+            @Json(name = "id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
+
+        public class NullableObjectsArray {
+            @Json(name = "text")
+            @Nullable
+            private String text;
+
+            @Json(name = "id")
+            @Nullable
+            private Integer id;
+
+            public String getText() {
+                return text;
+            }
+
+            public void setText(String text) {
+                this.text = text;
+            }
+
+            public Integer getId() {
+                return id;
+            }
+
+            public void setId(Integer id) {
+                this.id = id;
+            }
+        }
         """;
 
     // Record variations
@@ -3475,8 +4341,8 @@ internal static class ArrayTypes
             List<ThingArray> thingArray,
             List<NullableThingArray> nullableThingArray,
             List<Object> nullArray,
-            List<Object> objectsArray,
-            List<Object> nullableObjectsArray
+            List<ObjectsArray> objectsArray,
+            List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3485,6 +4351,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             String text
+        ) {}
+
+        public record ObjectsArray(
+            String text,
+            Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            String text,
+            Integer id
         ) {}
         """;
 
@@ -3505,8 +4381,8 @@ internal static class ArrayTypes
             @JsonProperty("thing_array") List<ThingArray> thingArray,
             @JsonProperty("nullable_thing_array") List<NullableThingArray> nullableThingArray,
             @JsonProperty("null_array") List<Object> nullArray,
-            @JsonProperty("objects_array") List<Object> objectsArray,
-            @JsonProperty("nullable_objects_array") List<Object> nullableObjectsArray
+            @JsonProperty("objects_array") List<ObjectsArray> objectsArray,
+            @JsonProperty("nullable_objects_array") List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3515,6 +4391,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @JsonProperty("text") String text
+        ) {}
+
+        public record ObjectsArray(
+            @JsonProperty("text") String text,
+            @JsonProperty("id") Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @JsonProperty("text") String text,
+            @JsonProperty("id") Integer id
         ) {}
         """;
 
@@ -3537,8 +4423,8 @@ internal static class ArrayTypes
             @JsonProperty("thing_array") @NotNull List<ThingArray> thingArray,
             @JsonProperty("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @JsonProperty("null_array") @Nullable List<Object> nullArray,
-            @JsonProperty("objects_array") @NotNull List<Object> objectsArray,
-            @JsonProperty("nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @JsonProperty("objects_array") @NotNull List<ObjectsArray> objectsArray,
+            @JsonProperty("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3547,6 +4433,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @JsonProperty("text") @NotNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @JsonProperty("text") @Nullable String text,
+            @JsonProperty("id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @JsonProperty("text") @Nullable String text,
+            @JsonProperty("id") @Nullable Integer id
         ) {}
         """;
 
@@ -3569,8 +4465,8 @@ internal static class ArrayTypes
             @JsonProperty("thing_array") @NonNull List<ThingArray> thingArray,
             @JsonProperty("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @JsonProperty("null_array") @Nullable List<Object> nullArray,
-            @JsonProperty("objects_array") @NonNull List<Object> objectsArray,
-            @JsonProperty("nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @JsonProperty("objects_array") @NonNull List<ObjectsArray> objectsArray,
+            @JsonProperty("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3579,6 +4475,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @JsonProperty("text") @NonNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @JsonProperty("text") @Nullable String text,
+            @JsonProperty("id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @JsonProperty("text") @Nullable String text,
+            @JsonProperty("id") @Nullable Integer id
         ) {}
         """;
 
@@ -3601,8 +4507,8 @@ internal static class ArrayTypes
             @JsonProperty("thing_array") @NotNull List<ThingArray> thingArray,
             @JsonProperty("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @JsonProperty("null_array") @Nullable List<Object> nullArray,
-            @JsonProperty("objects_array") @NotNull List<Object> objectsArray,
-            @JsonProperty("nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @JsonProperty("objects_array") @NotNull List<ObjectsArray> objectsArray,
+            @JsonProperty("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3611,6 +4517,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @JsonProperty("text") @NotNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @JsonProperty("text") @Nullable String text,
+            @JsonProperty("id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @JsonProperty("text") @Nullable String text,
+            @JsonProperty("id") @Nullable Integer id
         ) {}
         """;
 
@@ -3632,8 +4548,8 @@ internal static class ArrayTypes
             @JsonProperty("thing_array") @NonNull List<ThingArray> thingArray,
             @JsonProperty("nullable_thing_array") List<NullableThingArray> nullableThingArray,
             @JsonProperty("null_array") List<Object> nullArray,
-            @JsonProperty("objects_array") @NonNull List<Object> objectsArray,
-            @JsonProperty("nullable_objects_array") List<Object> nullableObjectsArray
+            @JsonProperty("objects_array") @NonNull List<ObjectsArray> objectsArray,
+            @JsonProperty("nullable_objects_array") List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3642,6 +4558,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @JsonProperty("text") @NonNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @JsonProperty("text") String text,
+            @JsonProperty("id") Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @JsonProperty("text") String text,
+            @JsonProperty("id") Integer id
         ) {}
         """;
 
@@ -3664,8 +4590,8 @@ internal static class ArrayTypes
             @JsonProperty("thing_array") @Nonnull List<ThingArray> thingArray,
             @JsonProperty("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @JsonProperty("null_array") @Nullable List<Object> nullArray,
-            @JsonProperty("objects_array") @Nonnull List<Object> objectsArray,
-            @JsonProperty("nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @JsonProperty("objects_array") @Nonnull List<ObjectsArray> objectsArray,
+            @JsonProperty("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3674,6 +4600,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @JsonProperty("text") @Nonnull String text
+        ) {}
+
+        public record ObjectsArray(
+            @JsonProperty("text") @Nullable String text,
+            @JsonProperty("id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @JsonProperty("text") @Nullable String text,
+            @JsonProperty("id") @Nullable Integer id
         ) {}
         """;
 
@@ -3694,8 +4630,8 @@ internal static class ArrayTypes
             @SerializedName("thing_array") List<ThingArray> thingArray,
             @SerializedName("nullable_thing_array") List<NullableThingArray> nullableThingArray,
             @SerializedName("null_array") List<Object> nullArray,
-            @SerializedName("objects_array") List<Object> objectsArray,
-            @SerializedName("nullable_objects_array") List<Object> nullableObjectsArray
+            @SerializedName("objects_array") List<ObjectsArray> objectsArray,
+            @SerializedName("nullable_objects_array") List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3704,6 +4640,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @SerializedName("text") String text
+        ) {}
+
+        public record ObjectsArray(
+            @SerializedName("text") String text,
+            @SerializedName("id") Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @SerializedName("text") String text,
+            @SerializedName("id") Integer id
         ) {}
         """;
 
@@ -3726,8 +4672,8 @@ internal static class ArrayTypes
             @SerializedName("thing_array") @NotNull List<ThingArray> thingArray,
             @SerializedName("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @SerializedName("null_array") @Nullable List<Object> nullArray,
-            @SerializedName("objects_array") @NotNull List<Object> objectsArray,
-            @SerializedName("nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @SerializedName("objects_array") @NotNull List<ObjectsArray> objectsArray,
+            @SerializedName("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3736,6 +4682,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @SerializedName("text") @NotNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @SerializedName("text") @Nullable String text,
+            @SerializedName("id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @SerializedName("text") @Nullable String text,
+            @SerializedName("id") @Nullable Integer id
         ) {}
         """;
 
@@ -3758,8 +4714,8 @@ internal static class ArrayTypes
             @SerializedName("thing_array") @NonNull List<ThingArray> thingArray,
             @SerializedName("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @SerializedName("null_array") @Nullable List<Object> nullArray,
-            @SerializedName("objects_array") @NonNull List<Object> objectsArray,
-            @SerializedName("nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @SerializedName("objects_array") @NonNull List<ObjectsArray> objectsArray,
+            @SerializedName("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3768,6 +4724,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @SerializedName("text") @NonNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @SerializedName("text") @Nullable String text,
+            @SerializedName("id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @SerializedName("text") @Nullable String text,
+            @SerializedName("id") @Nullable Integer id
         ) {}
         """;
 
@@ -3790,8 +4756,8 @@ internal static class ArrayTypes
             @SerializedName("thing_array") @NotNull List<ThingArray> thingArray,
             @SerializedName("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @SerializedName("null_array") @Nullable List<Object> nullArray,
-            @SerializedName("objects_array") @NotNull List<Object> objectsArray,
-            @SerializedName("nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @SerializedName("objects_array") @NotNull List<ObjectsArray> objectsArray,
+            @SerializedName("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3800,6 +4766,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @SerializedName("text") @NotNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @SerializedName("text") @Nullable String text,
+            @SerializedName("id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @SerializedName("text") @Nullable String text,
+            @SerializedName("id") @Nullable Integer id
         ) {}
         """;
 
@@ -3821,8 +4797,8 @@ internal static class ArrayTypes
             @SerializedName("thing_array") @NonNull List<ThingArray> thingArray,
             @SerializedName("nullable_thing_array") List<NullableThingArray> nullableThingArray,
             @SerializedName("null_array") List<Object> nullArray,
-            @SerializedName("objects_array") @NonNull List<Object> objectsArray,
-            @SerializedName("nullable_objects_array") List<Object> nullableObjectsArray
+            @SerializedName("objects_array") @NonNull List<ObjectsArray> objectsArray,
+            @SerializedName("nullable_objects_array") List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3831,6 +4807,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @SerializedName("text") @NonNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @SerializedName("text") String text,
+            @SerializedName("id") Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @SerializedName("text") String text,
+            @SerializedName("id") Integer id
         ) {}
         """;
 
@@ -3853,8 +4839,8 @@ internal static class ArrayTypes
             @SerializedName("thing_array") @Nonnull List<ThingArray> thingArray,
             @SerializedName("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @SerializedName("null_array") @Nullable List<Object> nullArray,
-            @SerializedName("objects_array") @Nonnull List<Object> objectsArray,
-            @SerializedName("nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @SerializedName("objects_array") @Nonnull List<ObjectsArray> objectsArray,
+            @SerializedName("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3863,6 +4849,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @SerializedName("text") @Nonnull String text
+        ) {}
+
+        public record ObjectsArray(
+            @SerializedName("text") @Nullable String text,
+            @SerializedName("id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @SerializedName("text") @Nullable String text,
+            @SerializedName("id") @Nullable Integer id
         ) {}
         """;
 
@@ -3883,8 +4879,8 @@ internal static class ArrayTypes
             @Json(name = "thing_array") List<ThingArray> thingArray,
             @Json(name = "nullable_thing_array") List<NullableThingArray> nullableThingArray,
             @Json(name = "null_array") List<Object> nullArray,
-            @Json(name = "objects_array") List<Object> objectsArray,
-            @Json(name = "nullable_objects_array") List<Object> nullableObjectsArray
+            @Json(name = "objects_array") List<ObjectsArray> objectsArray,
+            @Json(name = "nullable_objects_array") List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3893,6 +4889,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @Json(name = "text") String text
+        ) {}
+
+        public record ObjectsArray(
+            @Json(name = "text") String text,
+            @Json(name = "id") Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @Json(name = "text") String text,
+            @Json(name = "id") Integer id
         ) {}
         """;
 
@@ -3915,8 +4921,8 @@ internal static class ArrayTypes
             @Json(name = "thing_array") @NotNull List<ThingArray> thingArray,
             @Json(name = "nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @Json(name = "null_array") @Nullable List<Object> nullArray,
-            @Json(name = "objects_array") @NotNull List<Object> objectsArray,
-            @Json(name = "nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @Json(name = "objects_array") @NotNull List<ObjectsArray> objectsArray,
+            @Json(name = "nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3925,6 +4931,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @Json(name = "text") @NotNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @Json(name = "text") @Nullable String text,
+            @Json(name = "id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @Json(name = "text") @Nullable String text,
+            @Json(name = "id") @Nullable Integer id
         ) {}
         """;
 
@@ -3947,8 +4963,8 @@ internal static class ArrayTypes
             @Json(name = "thing_array") @NonNull List<ThingArray> thingArray,
             @Json(name = "nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @Json(name = "null_array") @Nullable List<Object> nullArray,
-            @Json(name = "objects_array") @NonNull List<Object> objectsArray,
-            @Json(name = "nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @Json(name = "objects_array") @NonNull List<ObjectsArray> objectsArray,
+            @Json(name = "nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3957,6 +4973,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @Json(name = "text") @NonNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @Json(name = "text") @Nullable String text,
+            @Json(name = "id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @Json(name = "text") @Nullable String text,
+            @Json(name = "id") @Nullable Integer id
         ) {}
         """;
 
@@ -3979,8 +5005,8 @@ internal static class ArrayTypes
             @Json(name = "thing_array") @NotNull List<ThingArray> thingArray,
             @Json(name = "nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @Json(name = "null_array") @Nullable List<Object> nullArray,
-            @Json(name = "objects_array") @NotNull List<Object> objectsArray,
-            @Json(name = "nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @Json(name = "objects_array") @NotNull List<ObjectsArray> objectsArray,
+            @Json(name = "nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -3989,6 +5015,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @Json(name = "text") @NotNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @Json(name = "text") @Nullable String text,
+            @Json(name = "id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @Json(name = "text") @Nullable String text,
+            @Json(name = "id") @Nullable Integer id
         ) {}
         """;
 
@@ -4010,8 +5046,8 @@ internal static class ArrayTypes
             @Json(name = "thing_array") @NonNull List<ThingArray> thingArray,
             @Json(name = "nullable_thing_array") List<NullableThingArray> nullableThingArray,
             @Json(name = "null_array") List<Object> nullArray,
-            @Json(name = "objects_array") @NonNull List<Object> objectsArray,
-            @Json(name = "nullable_objects_array") List<Object> nullableObjectsArray
+            @Json(name = "objects_array") @NonNull List<ObjectsArray> objectsArray,
+            @Json(name = "nullable_objects_array") List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -4020,6 +5056,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @Json(name = "text") @NonNull String text
+        ) {}
+
+        public record ObjectsArray(
+            @Json(name = "text") String text,
+            @Json(name = "id") Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @Json(name = "text") String text,
+            @Json(name = "id") Integer id
         ) {}
         """;
 
@@ -4042,8 +5088,8 @@ internal static class ArrayTypes
             @Json(name = "thing_array") @Nonnull List<ThingArray> thingArray,
             @Json(name = "nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @Json(name = "null_array") @Nullable List<Object> nullArray,
-            @Json(name = "objects_array") @Nonnull List<Object> objectsArray,
-            @Json(name = "nullable_objects_array") @Nullable List<Object> nullableObjectsArray
+            @Json(name = "objects_array") @Nonnull List<ObjectsArray> objectsArray,
+            @Json(name = "nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
@@ -4052,6 +5098,16 @@ internal static class ArrayTypes
 
         public record NullableThingArray(
             @Json(name = "text") @Nonnull String text
+        ) {}
+
+        public record ObjectsArray(
+            @Json(name = "text") @Nullable String text,
+            @Json(name = "id") @Nullable Integer id
+        ) {}
+
+        public record NullableObjectsArray(
+            @Json(name = "text") @Nullable String text,
+            @Json(name = "id") @Nullable Integer id
         ) {}
         """;
 }
