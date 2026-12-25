@@ -66,6 +66,15 @@ internal static class JsonElementExt
         => jsonElement.TryGetSingle(out var floatValue) && !float.IsInfinity(floatValue) && !HasDecimalPrecisionOver(jsonElement, 7);
 
     /// <summary>
+    /// Checks if the number stored in this <paramref name="jsonElement"/> has neither a fraction nor an exponent.
+    /// </summary>
+    /// <param name="jsonElement">This JSON element.</param>
+    /// <returns><see langword="true"/> if the number is an integer, <see langword="false"/> otherwise.</returns>
+    /// <exception cref="InvalidOperationException">Occurs when <paramref name="jsonElement"/> is not a number.</exception>
+    public static bool IsInteger(this JsonElement jsonElement)
+        => jsonElement.GetRawText().AsSpan().IndexOfAny('.', 'e', 'E') is -1;
+
+    /// <summary>
     /// Gets the C# BCL array type that represents the specified <paramref name="jsonElement"/>.
     /// </summary>
     /// <param name="jsonElement">The JSON element to be processed.</param>
@@ -108,7 +117,7 @@ internal static class JsonElementExt
     /// </summary>
     /// <param name="jsonElement">The JSON element to be processed.</param>
     /// <returns>The BCL type that represents the <paramref name="jsonElement"/>.</returns>
-    /// <exception cref="ArgumentException">Occurs when <paramref name="jsonElement"/> is not a number type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when <paramref name="jsonElement"/> is not a number.</exception>
     private static Type GetNumberType(JsonElement jsonElement)
     {
         if (jsonElement.TryGetInt32(out _))
@@ -123,12 +132,10 @@ internal static class JsonElementExt
             return typeof(BigInteger);
         else if (jsonElement.IsSinglePrecision())
             return typeof(float);
-        else if (jsonElement.TryGetDouble(out _) && !HasDecimalPrecisionOver(jsonElement, 16))
-            return typeof(double);
-        else if (jsonElement.TryGetDecimal(out _))
+        else if (HasDecimalPrecisionOver(jsonElement, 16) && jsonElement.TryGetDecimal(out _))
             return typeof(decimal);
         else
-            throw new ArgumentException("Value is not a valid number type.", nameof(jsonElement));
+            return typeof(double);
     }
 
     /// <summary>

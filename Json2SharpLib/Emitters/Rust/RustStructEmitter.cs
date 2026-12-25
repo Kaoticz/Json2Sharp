@@ -1,16 +1,16 @@
 using Json2SharpLib.Emitters.Abstractions;
+using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models.LanguageOptions;
 using System.Text;
-using System.Text.Json;
 
 namespace Json2SharpLib.Emitters.Rust;
 
 /// <summary>
 /// Parses JSON data into Rust structs.
 /// </summary>
-internal sealed class RustStructEmitter : IMultiSampleCodeEmitter
+internal sealed class RustStructEmitter : MultiSampleCodeEmitter
 {
     /// <summary>
     /// The optional traits, in the order they should be emitted.
@@ -25,7 +25,6 @@ internal sealed class RustStructEmitter : IMultiSampleCodeEmitter
         RustDerives.Default
     ];
 
-    private readonly Func<string, string> _typeNameHandler;
     private readonly RustDerives _derives;
     private readonly string _visibility;
     private readonly string _indentationPadding;
@@ -34,9 +33,8 @@ internal sealed class RustStructEmitter : IMultiSampleCodeEmitter
     /// Parses JSON data into Rust structs.
     /// </summary>
     /// <param name="options">The parsing options.</param>
-    internal RustStructEmitter(Json2SharpRustOptions options)
+    internal RustStructEmitter(Json2SharpRustOptions options) : base(new RustRules(options.TypeNameHandler))
     {
-        _typeNameHandler = options.TypeNameHandler;
         _derives = options.Derives;
         _visibility = options.Visibility.ToCodePrefix();
         _indentationPadding = new string(
@@ -46,31 +44,16 @@ internal sealed class RustStructEmitter : IMultiSampleCodeEmitter
     }
 
     /// <inheritdoc />
-    public string Parse(string objectName, JsonElement jsonElement)
-        => Parse(objectName, [jsonElement]);
-
-    /// <inheritdoc />
-    public string Parse(string objectName, IEnumerable<JsonElement> samples)
+    protected override string Emit(IReadOnlyList<InferredObject> types)
     {
-        var shape = new RustShape();
-
-        foreach (var sample in samples)
-            shape.Add(sample);
-
-        var root = shape.ToStruct(objectName, _typeNameHandler);
-
-        if (root is null)
-            return string.Empty;
-
-        var structs = RustNaming.AssignStructNames(root);
         var stringBuilder = new StringBuilder();
 
-        AppendImports(stringBuilder, structs);
+        AppendImports(stringBuilder, types);
 
-        foreach (var rustStruct in structs)
+        foreach (var type in types)
         {
             stringBuilder.AppendLine();
-            AppendStruct(stringBuilder, rustStruct);
+            AppendStruct(stringBuilder, type);
         }
 
         // Remove the last line break
@@ -84,22 +67,22 @@ internal sealed class RustStructEmitter : IMultiSampleCodeEmitter
     /// </summary>
     /// <param name="stringBuilder">The string builder to append the imports to.</param>
     /// <param name="structs">The structs that will be emitted.</param>
-    private static void AppendImports(StringBuilder stringBuilder, IReadOnlyList<RustStruct> structs)
+    private static void AppendImports(StringBuilder stringBuilder, IReadOnlyList<InferredObject> structs)
     {
         var scalars = structs
-            .SelectMany(x => x.Fields)
-            .Select(x => x.Type.Scalar)
+            .SelectMany(x => x.Members)
+            .Select(x => x.Type.Innermost.Scalar)
             .ToHashSet();
 
         var chronoTypes = new List<string>();
 
-        if (scalars.Contains(RustType.DateTime))
+        if (scalars.Contains(RustRules.DateTime))
             chronoTypes.AddRange(["DateTime", "FixedOffset"]);
 
-        if (scalars.Contains(RustType.NaiveDate))
+        if (scalars.Contains(RustRules.NaiveDate))
             chronoTypes.Add("NaiveDate");
 
-        if (scalars.Contains(RustType.NaiveDateTime))
+        if (scalars.Contains(RustRules.NaiveDateTime))
             chronoTypes.Add("NaiveDateTime");
 
         if (chronoTypes.Count is 1)
@@ -109,7 +92,7 @@ internal sealed class RustStructEmitter : IMultiSampleCodeEmitter
 
         stringBuilder.AppendLine("use serde::{Deserialize, Serialize};");
 
-        if (scalars.Contains(RustType.Uuid))
+        if (scalars.Contains(RustRules.Uuid))
             stringBuilder.AppendLine("use uuid::Uuid;");
     }
 
@@ -118,22 +101,17 @@ internal sealed class RustStructEmitter : IMultiSampleCodeEmitter
     /// </summary>
     /// <param name="stringBuilder">The string builder to append the struct to.</param>
     /// <param name="rustStruct">The struct to be appended.</param>
-    private void AppendStruct(StringBuilder stringBuilder, RustStruct rustStruct)
+    private void AppendStruct(StringBuilder stringBuilder, InferredObject rustStruct)
     {
-        var fieldNames = RustNaming.GetFieldNames(rustStruct.Fields);
-
         stringBuilder.AppendLine($"#[derive({string.Join(", ", GetDerives(rustStruct))})]");
         stringBuilder.AppendLine($"{_visibility}struct {rustStruct.Name} {{");
 
-        for (var index = 0; index < fieldNames.Count; index++)
+        foreach (var (field, identifier) in GetMembers(rustStruct))
         {
-            var field = rustStruct.Fields[index];
-            var fieldName = fieldNames[index];
+            if (!RustRules.GetSerializedName(identifier).Equals(field.JsonName, StringComparison.Ordinal))
+                stringBuilder.AppendIndentedLine($"#[serde(rename = \"{Rules.EscapeString(field.JsonName)}\")]", _indentationPadding, 1);
 
-            if (!fieldName.Equals(field.JsonName, StringComparison.Ordinal))
-                stringBuilder.AppendIndentedLine($"#[serde(rename = \"{RustNaming.EscapeString(field.JsonName)}\")]", _indentationPadding, 1);
-
-            stringBuilder.AppendIndentedLine($"pub {RustNaming.ToIdentifier(fieldName)}: {field.Type.ToCode()},", _indentationPadding, 1);
+            stringBuilder.AppendIndentedLine($"pub {identifier}: {Rules.GetTypeCode(field.Type)},", _indentationPadding, 1);
         }
 
         stringBuilder.AppendLine("}");
@@ -144,10 +122,10 @@ internal sealed class RustStructEmitter : IMultiSampleCodeEmitter
     /// </summary>
     /// <param name="rustStruct">The struct.</param>
     /// <returns>The names of the traits, in order.</returns>
-    private IEnumerable<string> GetDerives(RustStruct rustStruct)
+    private IEnumerable<string> GetDerives(InferredObject rustStruct)
     {
         // Floating point numbers don't implement Eq and Hash.
-        var derives = (rustStruct.HasFloat)
+        var derives = (HasFloat(rustStruct))
             ? _derives & ~(RustDerives.Eq | RustDerives.Hash)
             : _derives;
 
@@ -160,5 +138,16 @@ internal sealed class RustStructEmitter : IMultiSampleCodeEmitter
             .Select(x => x.ToString())
             .Append("Serialize")
             .Append("Deserialize");
+    }
+
+    /// <summary>
+    /// Checks if the specified struct contains a floating point number at any depth.
+    /// </summary>
+    /// <param name="rustStruct">The struct.</param>
+    /// <returns><see langword="true"/> if there is a floating point number, <see langword="false"/> otherwise.</returns>
+    private static bool HasFloat(InferredObject rustStruct)
+    {
+        return rustStruct.Members.Any(x => x.Type.Innermost.Scalar is RustRules.Float32 or RustRules.Float64)
+            || rustStruct.Dependencies.Any(HasFloat);
     }
 }

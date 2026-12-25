@@ -1,0 +1,192 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+
+namespace Json2SharpLib.Emitters.Inference;
+
+/// <summary>
+/// Defines how a language represents inferred types and names.
+/// </summary>
+/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
+internal abstract class LanguageRules(Func<string, string> typeNameHandler)
+{
+    /// <summary>
+    /// Converts a JSON key into the requested name of a generated type.
+    /// </summary>
+    protected Func<string, string> TypeNameHandler { get; } = typeNameHandler;
+
+    /// <summary>
+    /// The name of the boolean type.
+    /// </summary>
+    public abstract string BoolType { get; }
+
+    /// <summary>
+    /// The name of the type that fits any text.
+    /// </summary>
+    public abstract string TextType { get; }
+
+    /// <summary>
+    /// The name of the type that fits any value.
+    /// </summary>
+    public abstract string UnknownType { get; }
+
+    /// <summary>
+    /// The name of members whose JSON key has no meaningful characters.
+    /// </summary>
+    protected virtual string BlankMemberName
+        => "field";
+
+    /// <summary>
+    /// Gets the most specific type that fits the specified JSON string.
+    /// </summary>
+    /// <param name="jsonElement">The JSON string.</param>
+    /// <returns>The name of the type.</returns>
+    public abstract string GetTextType(JsonElement jsonElement);
+
+    /// <summary>
+    /// Gets the type that fits all specified numbers.
+    /// </summary>
+    /// <param name="numbers">The numbers.</param>
+    /// <returns>The name of the type.</returns>
+    public abstract string GetNumberType(NumberSamples numbers);
+
+    /// <summary>
+    /// Checks if a generated type cannot have the specified name.
+    /// </summary>
+    /// <param name="typeName">The name of the type.</param>
+    /// <returns><see langword="true"/> if the name is a keyword or hides something used by the generated code, <see langword="false"/> otherwise.</returns>
+    public abstract bool IsReservedTypeName(string typeName);
+
+    /// <summary>
+    /// Escapes text so it can be placed inside a string literal.
+    /// </summary>
+    /// <param name="text">The text to be escaped.</param>
+    /// <returns>The escaped text.</returns>
+    public abstract string EscapeString(string text);
+
+    /// <summary>
+    /// Converts a JSON key that has meaningful characters into the name of a member.
+    /// </summary>
+    /// <param name="jsonName">The JSON key.</param>
+    /// <returns>The name of the member or a blank name if none of the characters can be used.</returns>
+    protected abstract string ConvertMemberName(string jsonName);
+
+    /// <summary>
+    /// Gets the code of the specified type.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <param name="innermostName">The name of the type left after removing all arrays.</param>
+    /// <returns>The code of the type.</returns>
+    protected abstract string GetTypeCode(InferredType type, string innermostName);
+
+    /// <summary>
+    /// Gets the code of the specified type. Generated types must have been named beforehand.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns>The code of the type.</returns>
+    public string GetTypeCode(InferredType type)
+        => GetTypeCode(type, type.Innermost.Object?.Name ?? type.Innermost.Scalar!);
+
+    /// <summary>
+    /// Gets text that is equal for members whose generated code only differs in their names.
+    /// </summary>
+    /// <param name="member">The member.</param>
+    /// <returns>The signature of the member.</returns>
+    public virtual string GetMemberSignature(InferredMember member)
+        => GetTypeCode(member.Type, member.Type.Innermost.Object?.Signature ?? member.Type.Innermost.Scalar!);
+
+    /// <summary>
+    /// Gets the name a generated type should have if there are no clashes.
+    /// </summary>
+    /// <param name="jsonName">The JSON key.</param>
+    /// <param name="isArrayElement">Whether the type is used by the elements of an array.</param>
+    /// <returns>The requested name.</returns>
+    public virtual string GetRequestedTypeName(string jsonName, bool isArrayElement)
+        => TypeNameHandler(jsonName);
+
+    /// <summary>
+    /// Converts a type name to the form the language uses to compare identifiers.
+    /// </summary>
+    /// <param name="typeName">The name of the type.</param>
+    /// <returns>The normalized name.</returns>
+    public virtual string NormalizeTypeName(string typeName)
+        => typeName;
+
+    /// <summary>
+    /// Gets the name of a member, without taking other members into account.
+    /// </summary>
+    /// <param name="jsonName">The JSON key.</param>
+    /// <returns>The name of the member.</returns>
+    public string GetMemberName(string jsonName)
+    {
+        var name = ConvertMemberName(jsonName);
+        return (TypeNaming.IsBlank(name)) ? BlankMemberName : name;
+    }
+
+    /// <summary>
+    /// Gets the text that comes before the number of a member whose name is not available.
+    /// </summary>
+    /// <param name="memberName">The name of the member.</param>
+    /// <returns>The text before the number.</returns>
+    public virtual string GetNumberedMemberPrefix(string memberName)
+        => memberName;
+
+    /// <summary>
+    /// Gets a function that checks if a member of the specified type can have a certain name, regardless of the other members.
+    /// </summary>
+    /// <param name="parent">The type that contains the members. It must have been named beforehand.</param>
+    /// <returns>The function.</returns>
+    public virtual Func<InferredMember, string, bool> GetMemberNameValidator(InferredObject parent)
+        => static (_, _) => true;
+
+    /// <summary>
+    /// Gets the identifier that represents the specified member name in code.
+    /// </summary>
+    /// <param name="memberName">The name of the member.</param>
+    /// <returns>The identifier.</returns>
+    public virtual string ToIdentifier(string memberName)
+        => memberName;
+
+    /// <summary>
+    /// Escapes text so it can be placed inside a string literal.
+    /// </summary>
+    /// <param name="text">The text to be escaped.</param>
+    /// <param name="specialCharacters">The printable characters that must be preceded by a backslash, besides the backslash.</param>
+    /// <param name="unicodeEscaper">Gets the escape sequence of an invisible character.</param>
+    /// <returns>The escaped text.</returns>
+    protected static string EscapeString(string text, string specialCharacters, Func<char, string> unicodeEscaper)
+    {
+        var stringBuilder = new StringBuilder(text.Length);
+
+        foreach (var character in text)
+        {
+            _ = character switch
+            {
+                '\\' => stringBuilder.Append(@"\\"),
+                '\n' => stringBuilder.Append(@"\n"),
+                '\r' => stringBuilder.Append(@"\r"),
+                '\t' => stringBuilder.Append(@"\t"),
+                _ when specialCharacters.Contains(character) => stringBuilder.Append('\\').Append(character),
+                _ when IsInvisible(character) => stringBuilder.Append(unicodeEscaper(character)),
+                _ => stringBuilder.Append(character)
+            };
+        }
+
+        return stringBuilder.ToString();
+    }
+
+    /// <summary>
+    /// Checks if a character is a control, formatting, or line separator character. <br />
+    /// Some languages reject them in string literals.
+    /// </summary>
+    /// <param name="character">The character to be checked.</param>
+    /// <returns><see langword="true"/> if the character is invisible, <see langword="false"/> otherwise.</returns>
+    private static bool IsInvisible(char character)
+    {
+        return char.GetUnicodeCategory(character)
+            is UnicodeCategory.Control
+            or UnicodeCategory.Format
+            or UnicodeCategory.LineSeparator
+            or UnicodeCategory.ParagraphSeparator;
+    }
+}
