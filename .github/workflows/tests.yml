@@ -1,0 +1,89 @@
+name: "Tests"
+
+# Runs directly on pull requests. The publish workflows call it before publishing anything.
+on:
+  pull_request:
+    branches: [ main ]
+    types: [ opened, synchronize, reopened, ready_for_review ]
+  workflow_call:
+
+# New pushes to a pull request cancel its older runs. All other runs get a unique group.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # The job names below are read by the badge workflows (dotnet.yml and codeql.yml).
+  test:
+    name: ${{ matrix.name }}
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: "Windows"
+            os: windows-latest
+          - name: "Linux"
+            os: ubuntu-latest
+          - name: "macOS"
+            os: macos-latest
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: |
+            10.x
+            11.x
+
+      - name: "Restore dependencies"
+        run: dotnet restore
+
+      - name: "Build"
+        run: dotnet build --no-restore -c Release
+
+      - name: "Test"
+        run: dotnet test --no-build -c Release --verbosity normal
+
+  codeql:
+    name: "CodeQL"
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: "11.x"
+
+      - name: "Initialize CodeQL"
+        uses: "github/codeql-action/init@v4"
+        with:
+          languages: csharp
+
+      - name: "Autobuild"
+        uses: "github/codeql-action/autobuild@v4"
+
+      # The explicit category keeps results comparable across the workflows that call this one.
+      - name: "Perform CodeQL Analysis"
+        uses: "github/codeql-action/analyze@v4"
+        with:
+          category: "/language:csharp"

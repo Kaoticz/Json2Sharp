@@ -1,69 +1,26 @@
-name: .NET
+name: ".NET"
 
+# Provides the README badge. The tests themselves are in tests.yml: this only mirrors
+# the result they had in the latest "Publish Nightly" run, without running them again.
 on:
-  push:
-    branches: [ main ]
-  pull_request:
+  workflow_run:
+    workflows: [ "Publish Nightly" ]
+    types: [ completed ]
     branches: [ main ]
 
-env:
-  DOTNET_VERSIONS: |
-    10.x
-    11.x
-  DOTNET_NOLOGO: true
-  DOTNET_CLI_TELEMETRY_OPTOUT: true
+permissions:
+  actions: read
 
 jobs:
-  windows_build:
-
-    runs-on: windows-latest
-    if: github.event.pull_request.draft == false || github.event_name == 'push'
-
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSIONS }}
-      - name: Restore dependencies
-        run: dotnet restore
-      - name: Build
-        run: dotnet build --no-restore
-      - name: Test
-        run: dotnet test --no-build --verbosity normal
-
-  linux_build:
-
+  report:
+    name: "Report Result"
     runs-on: ubuntu-latest
-    if: github.event.pull_request.draft == false || github.event_name == 'push'
-
     steps:
-      - uses: actions/checkout@v4
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSIONS }}
-      - name: Restore dependencies
-        run: dotnet restore
-      - name: Build
-        run: dotnet build --no-restore
-      - name: Test
-        run: dotnet test --no-build --verbosity normal
-
-  osx_build:
-
-    runs-on: macos-latest
-    if: github.event.pull_request.draft == false || github.event_name == 'push'
-
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSIONS }}
-      - name: Restore dependencies
-        run: dotnet restore
-      - name: Build
-        run: dotnet build --no-restore
-      - name: Test
-        run: dotnet test --no-build --verbosity normal
+      - name: "Read the test results"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOBS_URL: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs
+        run: |
+          results=$(gh api --paginate "$JOBS_URL" --jq '.jobs[] | select(.name | test("^Tests / (Windows|Linux|macOS)$")) | "\(.name): \(.conclusion)"')
+          echo "$results"
+          [[ "$(grep -c ': success$' <<< "$results")" -eq 3 ]]
