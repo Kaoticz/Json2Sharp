@@ -33,6 +33,7 @@ internal sealed class ConfigHandler
                     PythonOptions = (targetLanguage is Language.Python) ? ParsePythonOptions(options) : new(),
                     JavaOptions = (targetLanguage is Language.Java) ? ParseJavaOptions(options) : new(),
                     KotlinOptions = (targetLanguage is Language.Kotlin) ? ParseKotlinOptions(options) : new(),
+                    RustOptions = (targetLanguage is Language.Rust) ? ParseRustOptions(options) : new(),
                 };
 
             return true;
@@ -55,6 +56,7 @@ internal sealed class ConfigHandler
         return configOptions.Any(x => x is "py" or "python") ? Language.Python
             : configOptions.Any(x => x is "java") ? Language.Java
             : configOptions.Any(x => x is "kt" or "kotlin") ? Language.Kotlin
+            : configOptions.Any(x => x is "rs" or "rust") ? Language.Rust
             : Language.CSharp;
     }
 
@@ -180,5 +182,57 @@ internal sealed class ConfigHandler
                 ? IndentationCharacterType.Tab
                 : IndentationCharacterType.Space,
         };
+    }
+
+    /// <summary>
+    /// Parse the Rust options.
+    /// </summary>
+    /// <param name="configOptions">The command-line configuration options.</param>
+    /// <returns>The parsed Rust options.</returns>
+    /// <exception cref="ArgumentException">Occurs when an unknown trait is requested.</exception>
+    private static Json2SharpRustOptions ParseRustOptions(IReadOnlyList<string> configOptions)
+    {
+        var indentationAmountOption = configOptions.FirstOrDefault(x => x.StartsWith("ind:", StringComparison.Ordinal))?[4..];
+        var derivesOption = configOptions.FirstOrDefault(x => x.StartsWith("derive:", StringComparison.Ordinal))?[7..];
+
+        return new()
+        {
+            Visibility = RustStatics.Visibilities.GetValueOrDefault(
+                configOptions.FirstOrDefault(RustStatics.Visibilities.ContainsKey) ?? "pub"
+            ),
+
+            Derives = (derivesOption is null)
+                ? new Json2SharpRustOptions().Derives
+                : ParseRustDerives(derivesOption),
+
+            IndentationCharacterAmount = (int.TryParse(indentationAmountOption, out var indentationAmount))
+                ? indentationAmount
+                : 4,
+
+            IndentationPaddingCharacter = (configOptions.Contains("tab"))
+                ? IndentationCharacterType.Tab
+                : IndentationCharacterType.Space,
+        };
+    }
+
+    /// <summary>
+    /// Parse the traits Rust structs should derive.
+    /// </summary>
+    /// <param name="traitNames">The comma-separated names of the traits.</param>
+    /// <returns>The parsed traits.</returns>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="traitNames"/> contains an unknown trait.</exception>
+    private static RustDerives ParseRustDerives(string traitNames)
+    {
+        var result = RustDerives.None;
+
+        foreach (var traitName in traitNames.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (!RustStatics.Derives.TryGetValue(traitName, out var derive))
+                throw new ArgumentException($"Unknown Rust trait \"{traitName}\". Valid traits are: {string.Join(", ", RustStatics.Derives.Keys.Order())}.");
+
+            result |= derive;
+        }
+
+        return result;
     }
 }

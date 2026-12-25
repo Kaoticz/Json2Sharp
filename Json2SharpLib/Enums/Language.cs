@@ -23,5 +23,10 @@ public enum Language : byte
     /// <summary>
     /// The Kotlin language.
     /// </summary>
-    Kotlin
+    Kotlin,
+
+    /// <summary>
+    /// The Rust language.
+    /// </summary>
+    Rust
 }

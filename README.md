@@ -25,7 +25,7 @@ Json2Sharp is a CLI application that converts a JSON object to a class definitio
     </tr>
     <tr>
       <td>Java</td>
-      <td></td>
+      <td>Rust</td>
       <td></td>
     </tr>
   </tbody>

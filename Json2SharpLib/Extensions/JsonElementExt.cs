@@ -57,6 +57,15 @@ internal static class JsonElementExt
     }
 
     /// <summary>
+    /// Checks if the number stored in this <paramref name="jsonElement"/> fits in a single-precision floating point number.
+    /// </summary>
+    /// <param name="jsonElement">This JSON element.</param>
+    /// <returns><see langword="true"/> if single precision is enough, <see langword="false"/> otherwise.</returns>
+    /// <exception cref="InvalidOperationException">Occurs when <paramref name="jsonElement"/> is not a number.</exception>
+    public static bool IsSinglePrecision(this JsonElement jsonElement)
+        => jsonElement.TryGetSingle(out var floatValue) && !float.IsInfinity(floatValue) && !HasDecimalPrecisionOver(jsonElement, 7);
+
+    /// <summary>
     /// Gets the C# BCL array type that represents the specified <paramref name="jsonElement"/>.
     /// </summary>
     /// <param name="jsonElement">The JSON element to be processed.</param>
@@ -112,7 +121,7 @@ internal static class JsonElementExt
             return typeof(ulong);
         else if (jsonElement.GetRawText().All(char.IsDigit))
             return typeof(BigInteger);
-        else if (jsonElement.TryGetSingle(out var floatValue) && !float.IsInfinity(floatValue) && !HasDecimalPrecisionOver(jsonElement, 7))
+        else if (jsonElement.IsSinglePrecision())
             return typeof(float);
         else if (jsonElement.TryGetDouble(out _) && !HasDecimalPrecisionOver(jsonElement, 16))
             return typeof(double);

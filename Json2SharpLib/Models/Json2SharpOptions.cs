@@ -33,4 +33,9 @@ public sealed record Json2SharpOptions
     /// Parsing options for the Kotlin language.
     /// </summary>
     public Json2SharpKotlinOptions KotlinOptions { get; init; } = new();
+
+    /// <summary>
+    /// Parsing options for the Rust language.
+    /// </summary>
+    public Json2SharpRustOptions RustOptions { get; init; } = new();
 }

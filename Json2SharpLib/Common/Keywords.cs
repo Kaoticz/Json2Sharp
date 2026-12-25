@@ -59,4 +59,15 @@ internal static class Keywords
         "internal", "lateinit", "noinline", "open", "out", "override", "private", "protected", "public",
         "reified", "sealed", "suspend", "tailrec", "vararg"
     }.ToFrozenSet();
+
+    /// <summary>
+    /// The collection of strict and reserved Rust keywords, up to the 2024 edition.
+    /// </summary>
+    public static FrozenSet<string> Rust { get; } = new[]
+    {
+        "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern", "false", "fn",
+        "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return", "self", "Self",
+        "static", "struct", "super", "trait", "true", "type", "unsafe", "use", "where", "while", "abstract", "become",
+        "box", "do", "final", "gen", "macro", "override", "priv", "try", "typeof", "unsized", "virtual", "yield"
+    }.ToFrozenSet();
 }

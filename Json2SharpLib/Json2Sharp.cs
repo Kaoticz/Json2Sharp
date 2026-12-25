@@ -3,6 +3,7 @@ using Json2SharpLib.Emitters.CSharp;
 using Json2SharpLib.Emitters.Python;
 using Json2SharpLib.Emitters.Java;
 using Json2SharpLib.Emitters.Kotlin;
+using Json2SharpLib.Emitters.Rust;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models;
@@ -117,9 +118,7 @@ public static class Json2Sharp
     public static string Parse(string objectName, string rawJson, ICodeEmitter emitter)
     {
         using var jsonDocument = JsonDocument.Parse(rawJson, _jsonOptions);
-        return (IsJsonValid(jsonDocument, out var jsonElement))
-            ? emitter.Parse(objectName, jsonElement)
-            : throw new InvalidOperationException(_parsingErrorMessage);
+        return Emit(objectName, jsonDocument, emitter);
     }
 
     #endregion
@@ -216,9 +215,7 @@ public static class Json2Sharp
     public static string Parse(string objectName, Stream utf8Json, ICodeEmitter emitter)
     {
         using var jsonDocument = JsonDocument.Parse(utf8Json, _jsonOptions);
-        return (IsJsonValid(jsonDocument, out var jsonElement))
-            ? emitter.Parse(objectName, jsonElement)
-            : throw new InvalidOperationException(_parsingErrorMessage);
+        return Emit(objectName, jsonDocument, emitter);
     }
 
     #endregion
@@ -315,9 +312,7 @@ public static class Json2Sharp
     public static string Parse(string objectName, ReadOnlyMemory<char> rawJson, ICodeEmitter emitter)
     {
         using var jsonDocument = JsonDocument.Parse(rawJson, _jsonOptions);
-        return (IsJsonValid(jsonDocument, out var jsonElement))
-            ? emitter.Parse(objectName, jsonElement)
-            : throw new InvalidOperationException(_parsingErrorMessage);
+        return Emit(objectName, jsonDocument, emitter);
     }
 
     #endregion
@@ -414,9 +409,7 @@ public static class Json2Sharp
     public static string Parse(string objectName, ReadOnlyMemory<byte> utf8Json, ICodeEmitter emitter)
     {
         using var jsonDocument = JsonDocument.Parse(utf8Json, _jsonOptions);
-        return (IsJsonValid(jsonDocument, out var jsonElement))
-            ? emitter.Parse(objectName, jsonElement)
-            : throw new InvalidOperationException(_parsingErrorMessage);
+        return Emit(objectName, jsonDocument, emitter);
     }
 
     #endregion
@@ -513,9 +506,7 @@ public static class Json2Sharp
     public static string Parse(string objectName, ReadOnlySequence<byte> utf8Json, ICodeEmitter emitter)
     {
         using var jsonDocument = JsonDocument.Parse(utf8Json, _jsonOptions);
-        return (IsJsonValid(jsonDocument, out var jsonElement))
-            ? emitter.Parse(objectName, jsonElement)
-            : throw new InvalidOperationException(_parsingErrorMessage);
+        return Emit(objectName, jsonDocument, emitter);
     }
 
     #endregion
@@ -563,6 +554,24 @@ public static class Json2Sharp
         }
 
         return Array.Empty<ParsedJsonProperty>();
+    }
+
+    /// <summary>
+    /// Converts a JSON document into a type declaration.
+    /// </summary>
+    /// <param name="objectName">The name of the type.</param>
+    /// <param name="jsonDocument">The JSON document.</param>
+    /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
+    /// <returns>A type declaration.</returns>
+    /// <exception cref="InvalidOperationException">Occurs when the document doesn't contain a valid Json type.</exception>
+    private static string Emit(string objectName, JsonDocument jsonDocument, ICodeEmitter emitter)
+    {
+        if (!IsJsonValid(jsonDocument, out var jsonElement))
+            throw new InvalidOperationException(_parsingErrorMessage);
+
+        return (emitter is IMultiSampleCodeEmitter multiSampleEmitter && jsonDocument.RootElement.ValueKind is JsonValueKind.Array)
+            ? multiSampleEmitter.Parse(objectName, jsonDocument.RootElement.EnumerateArray())
+            : emitter.Parse(objectName, jsonElement);
     }
 
     /// <summary>
@@ -614,6 +623,7 @@ public static class Json2Sharp
                 => new JavaRecordEmitter(options.JavaOptions),
             Language.Java => new JavaClassEmitter(options.JavaOptions),
             Language.Kotlin => new KotlinDataClassEmitter(options.KotlinOptions),
+            Language.Rust => new RustStructEmitter(options.RustOptions),
             _ => throw new UnreachableException($"Emitter for language {options.TargetLanguage} was not implemented."),
         };
     }

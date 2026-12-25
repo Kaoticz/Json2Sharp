@@ -22,6 +22,7 @@ internal static class LanguageExt
             Language.Python => ".py",
             Language.Java => ".java",
             Language.Kotlin => ".kt",
+            Language.Rust => ".rs",
             _ => throw new UnreachableException($"Extension for language {language} has not been implemented."),
         };
     }
