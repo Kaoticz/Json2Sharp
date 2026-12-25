@@ -55,6 +55,7 @@ public sealed class ConfigHandlerTests
     [Theory]
     [InlineData("ind:2", 2)]
     [InlineData("ind:8", 8)]
+    [InlineData("ind:16", 16)]
     public void IndentationAmountParsing(string indArg, int expectedAmount)
     {
         var result = ConfigHandler.Handle([indArg], out var options, out _);
@@ -335,7 +336,7 @@ public sealed class ConfigHandlerTests
         Assert.Single(errors, x => x.StartsWith("Valid options", StringComparison.Ordinal));
         Assert.Contains("  Visibility: pub (default); crate; private", errors);
         Assert.Contains("  Derives: derive: followed by comma-separated traits: debug, clone, partialeq, eq, hash, default (default: derive:debug,clone,partialeq)", errors);
-        Assert.Contains("  Indentation amount: ind: followed by a number (default: ind:4)", errors);
+        Assert.Contains("  Indentation amount: ind: followed by a number from 0 to 16 (default: ind:4)", errors);
     }
 
     [Theory]
@@ -397,11 +398,25 @@ public sealed class ConfigHandlerTests
     [InlineData("ind:-1")]
     [InlineData("ind:+2")]
     [InlineData("ind:2.5")]
+    [InlineData("ind:17")]
+    [InlineData("ind:2147483647")]
     [InlineData("ind:2147483648")]
     [InlineData("rs IND:Abc")]
     [InlineData("ind:2 ind:x")]
     public void MalformedIndentation(string args)
         => Assert.StartsWith($"Error: invalid indentation \"{args.Split(' ')[^1]}\".", Assert.Single(ParseInvalid(args)));
+
+    [Theory]
+    [InlineData("cs")]
+    [InlineData("java")]
+    [InlineData("kt")]
+    [InlineData("py")]
+    [InlineData("rs")]
+    public void IndentationLimit(string language)
+    {
+        Assert.Equal((16, IndentationCharacterType.Space), GetIndentation(ParseValid($"{language} ind:16")));
+        Assert.Equal("Error: invalid indentation \"ind:17\". The amount must be a whole number from 0 to 16.", Assert.Single(ParseInvalid($"{language} ind:17")));
+    }
 
     [Theory]
     [InlineData("struct sealed", "struct", "sealed")]

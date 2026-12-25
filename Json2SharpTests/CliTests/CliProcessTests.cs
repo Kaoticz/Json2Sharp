@@ -259,6 +259,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("pydantic", "Error: the option \"pydantic\" is not valid for C#. It is only valid for: Python.")]
     [InlineData("class struct", "Error: conflicting options for \"Structure\": \"class\", \"struct\".")]
     [InlineData("ind:-1", "Error: invalid indentation \"ind:-1\".")]
+    [InlineData("ind:17", "Error: invalid indentation \"ind:17\". The amount must be a whole number from 0 to 16.")]
     [InlineData("rust derive:Copy", "Error: unknown Rust trait \"Copy\".")]
     [InlineData("struct sealed", "Error: \"sealed\" has no effect with \"struct\"")]
     internal async Task InvalidConfigTestAsync(string config, string expectedMessage)
