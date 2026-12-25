@@ -88,7 +88,7 @@ internal static class WeirdNameTypes
             @SerialName("snake.dot") val snakeDot: Int,
             @SerialName("snake@at") val snakeAt: Int,
             @SerialName("snake#hash") val snakeHash: Int,
-            @SerialName("snake$dollar") val snakeDollar: Int,
+            @SerialName("snake\$dollar") val snakeDollar: Int,
             @SerialName("snake%percentage") val snakePercentage: Int,
             @SerialName("snake&ampersand") val snakeAmpersand: Int,
             @SerialName("snake*asterisk") val snakeAsterisk: Int
@@ -123,7 +123,7 @@ internal static class WeirdNameTypes
             @JsonProperty("snake.dot") val snakeDot: Int,
             @JsonProperty("snake@at") val snakeAt: Int,
             @JsonProperty("snake#hash") val snakeHash: Int,
-            @JsonProperty("snake$dollar") val snakeDollar: Int,
+            @JsonProperty("snake\$dollar") val snakeDollar: Int,
             @JsonProperty("snake%percentage") val snakePercentage: Int,
             @JsonProperty("snake&ampersand") val snakeAmpersand: Int,
             @JsonProperty("snake*asterisk") val snakeAsterisk: Int
@@ -157,7 +157,7 @@ internal static class WeirdNameTypes
             @SerializedName("snake.dot") val snakeDot: Int,
             @SerializedName("snake@at") val snakeAt: Int,
             @SerializedName("snake#hash") val snakeHash: Int,
-            @SerializedName("snake$dollar") val snakeDollar: Int,
+            @SerializedName("snake\$dollar") val snakeDollar: Int,
             @SerializedName("snake%percentage") val snakePercentage: Int,
             @SerializedName("snake&ampersand") val snakeAmpersand: Int,
             @SerializedName("snake*asterisk") val snakeAsterisk: Int
@@ -193,7 +193,7 @@ internal static class WeirdNameTypes
             @Json(name = "snake.dot") val snakeDot: Int,
             @Json(name = "snake@at") val snakeAt: Int,
             @Json(name = "snake#hash") val snakeHash: Int,
-            @Json(name = "snake$dollar") val snakeDollar: Int,
+            @Json(name = "snake\$dollar") val snakeDollar: Int,
             @Json(name = "snake%percentage") val snakePercentage: Int,
             @Json(name = "snake&ampersand") val snakeAmpersand: Int,
             @Json(name = "snake*asterisk") val snakeAsterisk: Int

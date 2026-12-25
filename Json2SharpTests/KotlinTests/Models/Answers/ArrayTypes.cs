@@ -42,8 +42,8 @@ internal static class ArrayTypes
             val thingArray: List<ThingArray>,
             val nullableThingArray: List<NullableThingArray?>,
             val nullArray: List<Any?>,
-            val objectsArray: List<Any>,
-            val nullableObjectsArray: List<Any?>
+            val objectsArray: List<ObjectsArray>,
+            val nullableObjectsArray: List<NullableObjectsArray?>
         )
 
         data class ThingArray(
@@ -52,6 +52,16 @@ internal static class ArrayTypes
 
         data class NullableThingArray(
             val text: String
+        )
+
+        data class ObjectsArray(
+            val text: String? = null,
+            val id: Int? = null
+        )
+
+        data class NullableObjectsArray(
+            val text: String? = null,
+            val id: Int? = null
         )
         """;
 
@@ -73,8 +83,8 @@ internal static class ArrayTypes
             @SerialName("thing_array") val thingArray: List<ThingArray>,
             @SerialName("nullable_thing_array") val nullableThingArray: List<NullableThingArray?>,
             @SerialName("null_array") val nullArray: List<Any?>,
-            @SerialName("objects_array") val objectsArray: List<Any>,
-            @SerialName("nullable_objects_array") val nullableObjectsArray: List<Any?>
+            @SerialName("objects_array") val objectsArray: List<ObjectsArray>,
+            @SerialName("nullable_objects_array") val nullableObjectsArray: List<NullableObjectsArray?>
         )
 
         @Serializable
@@ -85,6 +95,18 @@ internal static class ArrayTypes
         @Serializable
         data class NullableThingArray(
             @SerialName("text") val text: String
+        )
+
+        @Serializable
+        data class ObjectsArray(
+            @SerialName("text") val text: String? = null,
+            @SerialName("id") val id: Int? = null
+        )
+
+        @Serializable
+        data class NullableObjectsArray(
+            @SerialName("text") val text: String? = null,
+            @SerialName("id") val id: Int? = null
         )
         """;
 
@@ -104,8 +126,8 @@ internal static class ArrayTypes
             @JsonProperty("thing_array") val thingArray: List<ThingArray>,
             @JsonProperty("nullable_thing_array") val nullableThingArray: List<NullableThingArray?>,
             @JsonProperty("null_array") val nullArray: List<Any?>,
-            @JsonProperty("objects_array") val objectsArray: List<Any>,
-            @JsonProperty("nullable_objects_array") val nullableObjectsArray: List<Any?>
+            @JsonProperty("objects_array") val objectsArray: List<ObjectsArray>,
+            @JsonProperty("nullable_objects_array") val nullableObjectsArray: List<NullableObjectsArray?>
         )
 
         data class ThingArray(
@@ -114,6 +136,16 @@ internal static class ArrayTypes
 
         data class NullableThingArray(
             @JsonProperty("text") val text: String
+        )
+
+        data class ObjectsArray(
+            @JsonProperty("text") val text: String? = null,
+            @JsonProperty("id") val id: Int? = null
+        )
+
+        data class NullableObjectsArray(
+            @JsonProperty("text") val text: String? = null,
+            @JsonProperty("id") val id: Int? = null
         )
         """;
 
@@ -133,8 +165,8 @@ internal static class ArrayTypes
             @SerializedName("thing_array") val thingArray: List<ThingArray>,
             @SerializedName("nullable_thing_array") val nullableThingArray: List<NullableThingArray?>,
             @SerializedName("null_array") val nullArray: List<Any?>,
-            @SerializedName("objects_array") val objectsArray: List<Any>,
-            @SerializedName("nullable_objects_array") val nullableObjectsArray: List<Any?>
+            @SerializedName("objects_array") val objectsArray: List<ObjectsArray>,
+            @SerializedName("nullable_objects_array") val nullableObjectsArray: List<NullableObjectsArray?>
         )
 
         data class ThingArray(
@@ -143,6 +175,16 @@ internal static class ArrayTypes
 
         data class NullableThingArray(
             @SerializedName("text") val text: String
+        )
+
+        data class ObjectsArray(
+            @SerializedName("text") val text: String? = null,
+            @SerializedName("id") val id: Int? = null
+        )
+
+        data class NullableObjectsArray(
+            @SerializedName("text") val text: String? = null,
+            @SerializedName("id") val id: Int? = null
         )
         """;
 
@@ -164,8 +206,8 @@ internal static class ArrayTypes
             @Json(name = "thing_array") val thingArray: List<ThingArray>,
             @Json(name = "nullable_thing_array") val nullableThingArray: List<NullableThingArray?>,
             @Json(name = "null_array") val nullArray: List<Any?>,
-            @Json(name = "objects_array") val objectsArray: List<Any>,
-            @Json(name = "nullable_objects_array") val nullableObjectsArray: List<Any?>
+            @Json(name = "objects_array") val objectsArray: List<ObjectsArray>,
+            @Json(name = "nullable_objects_array") val nullableObjectsArray: List<NullableObjectsArray?>
         )
 
         @JsonClass(generateAdapter = true)
@@ -176,6 +218,18 @@ internal static class ArrayTypes
         @JsonClass(generateAdapter = true)
         data class NullableThingArray(
             @Json(name = "text") val text: String
+        )
+
+        @JsonClass(generateAdapter = true)
+        data class ObjectsArray(
+            @Json(name = "text") val text: String? = null,
+            @Json(name = "id") val id: Int? = null
+        )
+
+        @JsonClass(generateAdapter = true)
+        data class NullableObjectsArray(
+            @Json(name = "text") val text: String? = null,
+            @Json(name = "id") val id: Int? = null
         )
         """;
 }

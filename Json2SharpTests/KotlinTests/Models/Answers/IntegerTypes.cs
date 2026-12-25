@@ -19,7 +19,7 @@ internal static class IntegerTypes
             val intNumber: Int,
             val uintNumber: Long,
             val longNumber: Long,
-            val ulongNumber: Long,
+            val ulongNumber: BigInteger,
             val bigInt: BigInteger
         )
         """;
@@ -34,7 +34,7 @@ internal static class IntegerTypes
             @SerialName("int_number") val intNumber: Int,
             @SerialName("uint_number") val uintNumber: Long,
             @SerialName("long_number") val longNumber: Long,
-            @SerialName("ulong_number") val ulongNumber: Long,
+            @SerialName("ulong_number") val ulongNumber: BigInteger,
             @SerialName("big_int") val bigInt: BigInteger
         )
         """;
@@ -47,7 +47,7 @@ internal static class IntegerTypes
             @JsonProperty("int_number") val intNumber: Int,
             @JsonProperty("uint_number") val uintNumber: Long,
             @JsonProperty("long_number") val longNumber: Long,
-            @JsonProperty("ulong_number") val ulongNumber: Long,
+            @JsonProperty("ulong_number") val ulongNumber: BigInteger,
             @JsonProperty("big_int") val bigInt: BigInteger
         )
         """;
@@ -60,7 +60,7 @@ internal static class IntegerTypes
             @SerializedName("int_number") val intNumber: Int,
             @SerializedName("uint_number") val uintNumber: Long,
             @SerializedName("long_number") val longNumber: Long,
-            @SerializedName("ulong_number") val ulongNumber: Long,
+            @SerializedName("ulong_number") val ulongNumber: BigInteger,
             @SerializedName("big_int") val bigInt: BigInteger
         )
         """;
@@ -75,7 +75,7 @@ internal static class IntegerTypes
             @Json(name = "int_number") val intNumber: Int,
             @Json(name = "uint_number") val uintNumber: Long,
             @Json(name = "long_number") val longNumber: Long,
-            @Json(name = "ulong_number") val ulongNumber: Long,
+            @Json(name = "ulong_number") val ulongNumber: BigInteger,
             @Json(name = "big_int") val bigInt: BigInteger
         )
         """;
