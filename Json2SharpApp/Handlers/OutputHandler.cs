@@ -16,18 +16,13 @@ internal sealed class OutputHandler
     /// if the output should be printed to stdout.
     /// </param>
     /// <param name="output">The text to be output.</param>
-    /// <param name="isError">Whether the <paramref name="output"/> is an error or not.</param>
     /// <param name="language">The language the <paramref name="output"/> is in.</param>
     /// <returns><see langword="true"/> if data was successfully output, <see langword="false"/> otherwise.</returns>
-    public static async Task<bool> HandleAsync(string? destinationPath, string output, bool isError, Language language)
+    public static async Task<bool> HandleAsync(string? destinationPath, string output, Language language)
     {
         if (string.IsNullOrWhiteSpace(destinationPath))
         {
-            var printTask = (isError)
-                ? StderrWriteAsync(output, ConsoleColor.Red)
-                : Console.Out.WriteLineAsync(output);
-
-            await printTask;
+            await Console.Out.WriteLineAsync(output);
             return true;
         }
 

@@ -11,7 +11,7 @@ internal enum ExitCode
     Success,
 
     /// <summary>
-    /// The application tried to parse broken Json.
+    /// The application was not given any input or could not convert it.
     /// </summary>
     InvalidInput,
 

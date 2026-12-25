@@ -12,7 +12,7 @@ internal static class InputHandler
     /// <summary>
     /// Converts JSON data into a language type definition specified by <paramref name="options"/>.
     /// </summary>
-    /// <param name="fileInfo">The file that contains the JSON data or <see langword="null"/> if data is being piped instead.</param>
+    /// <param name="fileInfo">The file that contains the JSON data or <see langword="null"/> if it was not provided.</param>
     /// <param name="objectName">The name of the root object.</param>
     /// <param name="jsonString">The raw JSON data or <see langword="null"/> if it was not provided.</param>
     /// <param name="options">The parsing options.</param>
@@ -21,7 +21,9 @@ internal static class InputHandler
     /// an error message if <see langword="false"/>,
     /// or an empty string if <see langword="null"/>.
     /// </param>
-    /// <remarks>Piped data takes precedence over input data.</remarks>
+    /// <remarks>
+    /// The raw JSON data takes precedence over the file. Piped data is only read if neither of them was provided.
+    /// </remarks>
     /// <returns>
     /// <see langword="true"/> if the JSON data was converted successfully,
     /// <see langword="false"/> if conversion failed and
@@ -29,10 +31,11 @@ internal static class InputHandler
     /// </returns>
     public static bool? Handle(FileInfo? fileInfo, string objectName, string? jsonString, Json2SharpOptions options, out string result)
     {
-        var rawJson = (TryGetPipedData(out var pipedData) && !string.IsNullOrWhiteSpace(pipedData)) ? pipedData
-            : (!string.IsNullOrWhiteSpace(jsonString)) ? jsonString
-            : (fileInfo is null) ? null
-            : File.ReadAllText(fileInfo.FullName);
+        // Reading piped data blocks until the pipe is closed, so it must only be done as a last resort.
+        var rawJson = (!string.IsNullOrWhiteSpace(jsonString)) ? jsonString
+            : (fileInfo is not null) ? File.ReadAllText(fileInfo.FullName)
+            : (TryGetPipedData(out var pipedData)) ? pipedData
+            : null;
 
         // If no data was provided, abort.
         if (string.IsNullOrWhiteSpace(rawJson))

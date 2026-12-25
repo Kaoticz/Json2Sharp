@@ -47,7 +47,7 @@ internal sealed class Program
     /// Handles invocation of the root command.
     /// </summary>
     /// <param name="rootCommand">The root command.</param>
-    /// <param name="inputFile">The file that contains the JSON data or <see langword="null"/> if data is being piped.</param>
+    /// <param name="inputFile">The file that contains the JSON data or <see langword="null"/> if it was not provided.</param>
     /// <param name="outputPath">
     /// The path where the file should be created or <see langword="null"/>
     /// if the output should be printed to stdout.
@@ -68,19 +68,23 @@ internal sealed class Program
 
         var inputSuccessful = InputHandler.Handle(inputFile, rootObjectName, jsonString, options, out var typeDefinition);
 
-        if (inputSuccessful is not null)
-        {
-            if (!await OutputHandler.HandleAsync(outputPath, typeDefinition, !inputSuccessful.Value, options.TargetLanguage))
-            {
-                await OutputHandler.StderrWriteAsync("No permission to write to output directory.", ConsoleColor.Red);
-                Environment.Exit((int)ExitCode.NoWritePermission);
-            }
-        }
-        else
+        if (inputSuccessful is null)
         {
             await OutputHandler.StderrWriteAsync("Error: no valid input was provided." + Environment.NewLine, ConsoleColor.Red);
             await rootCommand.Parse("--help").InvokeAsync();
             Environment.Exit((int)ExitCode.InvalidInput);
+        }
+
+        if (!inputSuccessful.Value)
+        {
+            await OutputHandler.StderrWriteAsync(typeDefinition, ConsoleColor.Red);
+            Environment.Exit((int)ExitCode.InvalidInput);
+        }
+
+        if (!await OutputHandler.HandleAsync(outputPath, typeDefinition, options.TargetLanguage))
+        {
+            await OutputHandler.StderrWriteAsync("No permission to write to output directory.", ConsoleColor.Red);
+            Environment.Exit((int)ExitCode.NoWritePermission);
         }
     }
 }
