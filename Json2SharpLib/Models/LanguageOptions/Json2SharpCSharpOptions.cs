@@ -42,6 +42,10 @@ public sealed record Json2SharpCSharpOptions : BaseLanguageOptions
     /// Determines whether the type properties should be required or not. <br />
     /// Default is <see langword="true"/>.
     /// </summary>
+    /// <remarks>
+    /// When a type is inferred from multiple JSON objects, the properties that are missing from at least one of them
+    /// are never required.
+    /// </remarks>
     public bool IsPropertyRequired { get; init; } = true;
 
     /// <inheritdoc />

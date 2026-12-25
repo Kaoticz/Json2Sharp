@@ -37,6 +37,12 @@ internal abstract class LanguageRules(Func<string, string> typeNameHandler)
         => "field";
 
     /// <summary>
+    /// Whether the code of a member whose key can be missing is different from the code of a nullable member.
+    /// </summary>
+    protected virtual bool HasMissingKeySyntax
+        => false;
+
+    /// <summary>
     /// Gets the most specific type that fits the specified JSON string.
     /// </summary>
     /// <param name="jsonElement">The JSON string.</param>
@@ -93,7 +99,13 @@ internal abstract class LanguageRules(Func<string, string> typeNameHandler)
     /// <param name="member">The member.</param>
     /// <returns>The signature of the member.</returns>
     public virtual string GetMemberSignature(InferredMember member)
-        => GetTypeCode(member.Type, member.Type.Innermost.Object?.Signature ?? member.Type.Innermost.Scalar!);
+    {
+        var typeSignature = GetTypeCode(member.Type, member.Type.Innermost.Object?.Signature ?? member.Type.Innermost.Scalar!);
+
+        return (HasMissingKeySyntax && member.CanBeMissing)
+            ? typeSignature + " missing"
+            : typeSignature;
+    }
 
     /// <summary>
     /// Gets the name a generated type should have if there are no clashes.

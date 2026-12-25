@@ -1,0 +1,67 @@
+using Json2SharpLib.Common;
+using Json2SharpLib.Emitters.Inference;
+using Json2SharpLib.Enums;
+using System.Collections.Frozen;
+
+namespace Json2SharpLib.Emitters.CSharp;
+
+/// <summary>
+/// Defines how C# represents inferred types and names.
+/// </summary>
+/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
+/// <param name="hasMissingKeySyntax">Whether members whose key can be missing are declared differently from nullable members.</param>
+internal sealed class CSharpRules(Func<string, string> typeNameHandler, bool hasMissingKeySyntax) : AliasedLanguageRules(Language.CSharp, typeNameHandler)
+{
+    /// <summary>
+    /// The names that would hide something used by the generated code, common BCL names,
+    /// and the contextual keywords that are not valid type names.
+    /// </summary>
+    private static readonly FrozenSet<string> _reservedTypeNames = new[]
+    {
+        "String", "Object", "DateTime", "DateTimeOffset", "TimeSpan", "Guid", "BigInteger",
+        "JsonPropertyName", "JsonPropertyNameAttribute", "JsonProperty", "JsonPropertyAttribute",
+        "System", "Newtonsoft",
+        "record", "required", "file", "scoped", "extension", "closed", "union"
+    }.ToFrozenSet();
+
+    /// <inheritdoc />
+    protected override bool HasMissingKeySyntax { get; } = hasMissingKeySyntax;
+
+    /// <inheritdoc />
+    protected override string BlankMemberName
+        => "Field";
+
+    /// <inheritdoc />
+    public override bool IsReservedTypeName(string typeName)
+        => _reservedTypeNames.Contains(typeName) || Keywords.CSharp.Contains(typeName);
+
+    /// <inheritdoc />
+    public override Func<InferredMember, string, bool> GetMemberNameValidator(InferredObject parent)
+        => (_, name) => !name.Equals(parent.Name, StringComparison.Ordinal);
+
+    /// <inheritdoc />
+    public override string EscapeString(string text)
+        => EscapeString(text, "\"", static x => $@"\u{(int)x:x4}");
+
+    /// <inheritdoc />
+    protected override string ConvertMemberName(string jsonName)
+    {
+        var name = jsonName.ToPascalCase();
+
+        return (name.Length is not 0 && (Keywords.CSharp.Contains(name) || char.IsDigit(name[0])))
+            ? '_' + name
+            : name;
+    }
+
+    /// <inheritdoc />
+    protected override string GetTypeCode(InferredType type, string innermostName)
+    {
+        var typeCode = (type.Element is null)
+            ? innermostName
+            : GetTypeCode(type.Element, innermostName) + "[]";
+
+        return (type.IsNullable)
+            ? typeCode + '?'
+            : typeCode;
+    }
+}

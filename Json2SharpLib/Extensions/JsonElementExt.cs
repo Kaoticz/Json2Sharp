@@ -128,7 +128,7 @@ internal static class JsonElementExt
             return typeof(long);
         else if (jsonElement.TryGetUInt64(out _))
             return typeof(ulong);
-        else if (jsonElement.GetRawText().All(char.IsDigit))
+        else if (jsonElement.IsInteger())
             return typeof(BigInteger);
         else if (jsonElement.IsSinglePrecision())
             return typeof(float);

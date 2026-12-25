@@ -44,8 +44,8 @@ internal static class ArrayTypes
             [JsonProperty("thing_array")] ThingArray[] ThingArray,
             [JsonProperty("nullable_thing_array")] NullableThingArray?[] NullableThingArray,
             [JsonProperty("null_array")] object?[] NullArray,
-            [JsonProperty("objects_array")] object[] ObjectsArray,
-            [JsonProperty("nullable_objects_array")] object?[] NullableObjectsArray
+            [JsonProperty("objects_array")] ObjectsArray[] ObjectsArray,
+            [JsonProperty("nullable_objects_array")] NullableObjectsArray?[] NullableObjectsArray
         );
 
         public sealed record ThingArray(
@@ -54,6 +54,16 @@ internal static class ArrayTypes
 
         public sealed record NullableThingArray(
             [JsonProperty("text")] string Text
+        );
+
+        public sealed record ObjectsArray(
+            [JsonProperty("text")] string? Text,
+            [JsonProperty("id")] int? Id
+        );
+
+        public sealed record NullableObjectsArray(
+            [JsonProperty("text")] string? Text,
+            [JsonProperty("id")] int? Id
         );
         """;
 
@@ -71,8 +81,8 @@ internal static class ArrayTypes
             ThingArray[] ThingArray,
             NullableThingArray?[] NullableThingArray,
             object?[] NullArray,
-            object[] ObjectsArray,
-            object?[] NullableObjectsArray
+            ObjectsArray[] ObjectsArray,
+            NullableObjectsArray?[] NullableObjectsArray
         );
 
         public sealed record ThingArray(
@@ -81,6 +91,16 @@ internal static class ArrayTypes
 
         public sealed record NullableThingArray(
             string Text
+        );
+
+        public sealed record ObjectsArray(
+            string? Text,
+            int? Id
+        );
+
+        public sealed record NullableObjectsArray(
+            string? Text,
+            int? Id
         );
         """;
 
@@ -100,8 +120,8 @@ internal static class ArrayTypes
             [property: JsonPropertyName("thing_array")] ThingArray[] ThingArray,
             [property: JsonPropertyName("nullable_thing_array")] NullableThingArray?[] NullableThingArray,
             [property: JsonPropertyName("null_array")] object?[] NullArray,
-            [property: JsonPropertyName("objects_array")] object[] ObjectsArray,
-            [property: JsonPropertyName("nullable_objects_array")] object?[] NullableObjectsArray
+            [property: JsonPropertyName("objects_array")] ObjectsArray[] ObjectsArray,
+            [property: JsonPropertyName("nullable_objects_array")] NullableObjectsArray?[] NullableObjectsArray
         );
 
         public sealed record ThingArray(
@@ -110,6 +130,16 @@ internal static class ArrayTypes
 
         public sealed record NullableThingArray(
             [property: JsonPropertyName("text")] string Text
+        );
+
+        public sealed record ObjectsArray(
+            [property: JsonPropertyName("text")] string? Text,
+            [property: JsonPropertyName("id")] int? Id
+        );
+
+        public sealed record NullableObjectsArray(
+            [property: JsonPropertyName("text")] string? Text,
+            [property: JsonPropertyName("id")] int? Id
         );
         """;
 
@@ -155,10 +185,10 @@ internal static class ArrayTypes
             public required object?[] NullArray { get; init; }
 
             [JsonPropertyName("objects_array")]
-            public required object[] ObjectsArray { get; init; }
+            public required ObjectsArray[] ObjectsArray { get; init; }
 
             [JsonPropertyName("nullable_objects_array")]
-            public required object?[] NullableObjectsArray { get; init; }
+            public required NullableObjectsArray?[] NullableObjectsArray { get; init; }
         }
 
         public sealed class ThingArray
@@ -171,6 +201,24 @@ internal static class ArrayTypes
         {
             [JsonPropertyName("text")]
             public required string Text { get; init; }
+        }
+
+        public sealed class ObjectsArray
+        {
+            [JsonPropertyName("text")]
+            public string? Text { get; init; }
+
+            [JsonPropertyName("id")]
+            public int? Id { get; init; }
+        }
+
+        public sealed class NullableObjectsArray
+        {
+            [JsonPropertyName("text")]
+            public string? Text { get; init; }
+
+            [JsonPropertyName("id")]
+            public int? Id { get; init; }
         }
         """;
 
@@ -201,9 +249,9 @@ internal static class ArrayTypes
 
             public required object?[] NullArray { get; init; }
 
-            public required object[] ObjectsArray { get; init; }
+            public required ObjectsArray[] ObjectsArray { get; init; }
 
-            public required object?[] NullableObjectsArray { get; init; }
+            public required NullableObjectsArray?[] NullableObjectsArray { get; init; }
         }
 
         public sealed class ThingArray
@@ -214,6 +262,20 @@ internal static class ArrayTypes
         public sealed class NullableThingArray
         {
             public required string Text { get; init; }
+        }
+
+        public sealed class ObjectsArray
+        {
+            public string? Text { get; init; }
+
+            public int? Id { get; init; }
+        }
+
+        public sealed class NullableObjectsArray
+        {
+            public string? Text { get; init; }
+
+            public int? Id { get; init; }
         }
         """;
 
@@ -259,10 +321,10 @@ internal static class ArrayTypes
             public required object?[] NullArray { get; init; }
 
             [JsonPropertyName("objects_array")]
-            public required object[] ObjectsArray { get; init; }
+            public required ObjectsArray[] ObjectsArray { get; init; }
 
             [JsonPropertyName("nullable_objects_array")]
-            public required object?[] NullableObjectsArray { get; init; }
+            public required NullableObjectsArray?[] NullableObjectsArray { get; init; }
         }
 
         public readonly struct ThingArray
@@ -275,6 +337,24 @@ internal static class ArrayTypes
         {
             [JsonPropertyName("text")]
             public required string Text { get; init; }
+        }
+
+        public readonly struct ObjectsArray
+        {
+            [JsonPropertyName("text")]
+            public string? Text { get; init; }
+
+            [JsonPropertyName("id")]
+            public int? Id { get; init; }
+        }
+
+        public readonly struct NullableObjectsArray
+        {
+            [JsonPropertyName("text")]
+            public string? Text { get; init; }
+
+            [JsonPropertyName("id")]
+            public int? Id { get; init; }
         }
         """;
 }
