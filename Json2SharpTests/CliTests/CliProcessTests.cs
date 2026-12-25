@@ -85,20 +85,18 @@ public sealed class CliProcessTests : IDisposable
     [Theory]
     [InlineData(null)]
     [InlineData("""{"piped":1}""")]
-    internal async Task InputPriorityTestAsync(string? pipedData)
+    internal async Task InputSourceTestAsync(string? pipedData)
     {
         var inputFile = await CreateInputFileAsync("""{"file":1}""");
 
         // If there is no piped data, stdin is left open.
-        var both = await RunAsync(pipedData, "-j", """{"json":1}""", "-i", inputFile);
+        var jsonOnly = await RunAsync(pipedData, "-j", """{"json":1}""");
         var fileOnly = await RunAsync(pipedData, "-i", inputFile);
-        var blankJson = await RunAsync(pipedData, "-j", " ", "-i", inputFile);
 
-        Assert.Equal((0, string.Empty), (both.ExitCode, both.Stderr));
-        Assert.Contains("int Json", both.Stdout);
+        Assert.Equal((0, string.Empty), (jsonOnly.ExitCode, jsonOnly.Stderr));
+        Assert.Contains("int Json", jsonOnly.Stdout);
         Assert.Equal((0, string.Empty), (fileOnly.ExitCode, fileOnly.Stderr));
         Assert.Contains("int File", fileOnly.Stdout);
-        Assert.Equal(fileOnly, blankJson);
     }
 
     [Fact]
@@ -114,14 +112,13 @@ public sealed class CliProcessTests : IDisposable
     internal async Task PipedDataTestAsync()
     {
         var piped = await RunAsync("""{"piped":1}""");
-        var blankJson = await RunAsync("""{"piped":1}""", "-j", " ");
         var blankPipe = await RunAsync(string.Empty);
 
         Assert.Equal(0, piped.ExitCode);
         Assert.Contains("int Piped", piped.Stdout);
-        Assert.Equal(piped, blankJson);
         Assert.Equal(1, blankPipe.ExitCode);
         Assert.Contains("no valid input was provided", blankPipe.Stderr);
+        Assert.Contains("--help", blankPipe.Stdout);
     }
 
     [Theory]
@@ -139,13 +136,122 @@ public sealed class CliProcessTests : IDisposable
         AssertError(1, string.Format(expectedMessage, inputPath), await RunAsync(null, "-i", inputPath));
     }
 
-    [Fact]
-    internal async Task UnreadableInputIsIgnoredTestAsync()
+    [Theory]
+    [InlineData("input.json")]
+    [InlineData("Missing.json")]
+    internal async Task ConflictingInputsTestAsync(string fileName)
     {
-        var (exitCode, stdout, stderr) = await RunAsync(null, "-j", """{"json":1}""", "-i", Path.Combine(_directory, "Missing.json"));
+        await CreateInputFileAsync("""{"file":1}""");
 
-        Assert.Equal((0, string.Empty), (exitCode, stderr));
-        Assert.Contains("int Json", stdout);
+        AssertError(
+            3,
+            "Error: \"--json\" and \"--input\" cannot be used together.",
+            await RunAsync(null, "-j", """{"json":1}""", "-i", Path.Combine(_directory, fileName))
+        );
+    }
+
+    [Theory]
+    [InlineData("--json", "")]
+    [InlineData("--json", " ")]
+    [InlineData("--name", "")]
+    [InlineData("--name", " \t")]
+    [InlineData("--output", "")]
+    [InlineData("--output", " ")]
+    [InlineData("--config", "")]
+    [InlineData("--config", "  ")]
+    internal async Task BlankFlagTestAsync(string flag, string value)
+    {
+        string[] input = (flag is "--json") ? [] : ["-j", """{"a":1}"""];
+
+        AssertError(3, $"Error: the value of \"{flag}\" cannot be blank.", await RunAsync("""{"piped":1}""", [.. input, flag, value]));
+    }
+
+    [Fact]
+    internal async Task BlankInputPathTestAsync()
+    {
+        var empty = await RunAsync(null, "-i", "");
+        var whitespace = await RunAsync(null, "-i", " ");
+
+        Assert.Equal(1, empty.ExitCode);
+        Assert.StartsWith("Cannot parse argument '' for option '--input'", empty.Stderr);
+
+        // Windows does not accept blank paths, so they are rejected while the arguments are parsed.
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Equal(1, whitespace.ExitCode);
+            Assert.StartsWith("Cannot parse argument ' ' for option '--input'", whitespace.Stderr);
+        }
+        else
+            AssertError(3, "Error: the value of \"--input\" cannot be blank.", whitespace);
+    }
+
+    [Theory]
+    [InlineData("Thing.py", ".py", null, "C#")]
+    [InlineData("Thing.JAVA", ".JAVA", "cs", "C#")]
+    [InlineData("Thing.kt", ".kt", "java", "Java")]
+    [InlineData("Thing.rs", ".rs", "kt", "Kotlin")]
+    [InlineData("Thing.Cs", ".Cs", "py", "Python")]
+    [InlineData(".py", ".py", "rs", "Rust")]
+    internal async Task MismatchedExtensionTestAsync(string fileName, string extension, string? config, string languageName)
+    {
+        var outputPath = Path.Combine(_directory, "folder", fileName);
+        string[] configArguments = (config is null) ? [] : ["-c", config];
+
+        AssertError(
+            3,
+            $"Error: the extension \"{extension}\" of the output path \"{outputPath}\" does not match the selected language, {languageName}.",
+            await RunAsync(null, ["-j", """{"a":1}""", "-o", outputPath, .. configArguments])
+        );
+
+        Assert.Empty(Directory.EnumerateFileSystemEntries(_directory));
+    }
+
+    [Theory]
+    [InlineData("My.Model", "My.Model.cs", "cs")]
+    [InlineData("Foo", "Foo.py", "py")]
+    [InlineData("Foo.cs", "Foo.cs", "cs")]
+    [InlineData("Foo.CS", "Foo.CS.cs", "cs")]
+    internal async Task AcceptedExtensionTestAsync(string fileName, string expectedFileName, string config)
+    {
+        var (exitCode, stdout, stderr) = await RunAsync(null, "-j", """{"a":1}""", "-c", config, "-o", Path.Combine(_directory, fileName));
+
+        Assert.Equal((0, string.Empty, string.Empty), (exitCode, stdout, stderr));
+        Assert.Equal(expectedFileName, Path.GetFileName(Assert.Single(Directory.EnumerateFiles(_directory))));
+    }
+
+    [Fact]
+    internal async Task AllProblemsAreReportedTestAsync()
+    {
+        var existingFile = Path.Combine(_directory, "Existing.py");
+        await File.WriteAllTextAsync(existingFile, "original", TestContext.Current.CancellationToken);
+
+        var (exitCode, stdout, stderr) = await RunAsync(null, "-j", "", "-i", "Missing.json", "-n", " ", "-o", existingFile, "-c", "java record class ind:x");
+        var lines = stderr.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Equal((3, string.Empty), (exitCode, stdout));
+        Assert.Collection(
+            lines,
+            x => Assert.Contains("\"--name\"", x),
+            x => Assert.Contains("\"--json\"", x),
+            x => Assert.Contains("\"--json\" and \"--input\"", x),
+            x => Assert.Contains("\".py\"", x),
+            x => Assert.Contains("\"ind:x\"", x),
+            x => Assert.Contains("\"record\", \"class\"", x)
+        );
+        Assert.Equal("original", await File.ReadAllTextAsync(existingFile, TestContext.Current.CancellationToken));
+    }
+
+    [Theory]
+    [InlineData("", "the value of \"--config\" cannot be blank", "does not match the selected language, C#")]
+    [InlineData("py java", "conflicting options for \"Language\"")]
+    internal async Task ExtensionCheckLanguageTestAsync(string config, params string[] expectedErrors)
+    {
+        var (exitCode, stdout, stderr) = await RunAsync(null, "-j", "{}", "-c", config, "-o", Path.Combine(_directory, "Thing.rs"));
+        var lines = stderr.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Equal((3, string.Empty), (exitCode, stdout));
+        Assert.Equal(expectedErrors.Length, lines.Length);
+        Assert.All(expectedErrors.Zip(lines), x => Assert.Contains(x.First, x.Second));
     }
 
     [Theory]

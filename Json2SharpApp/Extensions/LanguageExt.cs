@@ -28,6 +28,27 @@ internal static class LanguageExt
     }
 
     /// <summary>
+    /// Gets the language associated with the specified file extension.
+    /// </summary>
+    /// <param name="fileExtension">The file extension, including the dot. Its casing is ignored.</param>
+    /// <param name="language">The language that uses the file extension. It is only meaningful if one was found.</param>
+    /// <returns><see langword="true"/> if there is a language that uses the file extension, <see langword="false"/> otherwise.</returns>
+    public static bool TryGetLanguage(string fileExtension, out Language language)
+    {
+        foreach (var supportedLanguage in Enum.GetValues<Language>())
+        {
+            if (fileExtension.Equals(supportedLanguage.GetLanguageFileExtension(), StringComparison.OrdinalIgnoreCase))
+            {
+                language = supportedLanguage;
+                return true;
+            }
+        }
+
+        language = default;
+        return false;
+    }
+
+    /// <summary>
     /// Gets the name of this <paramref name="language"/>, as it should be shown to the user.
     /// </summary>
     /// <param name="language">This language.</param>

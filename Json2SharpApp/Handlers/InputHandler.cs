@@ -22,7 +22,7 @@ internal static class InputHandler
     /// or an empty string if <see langword="null"/>.
     /// </param>
     /// <remarks>
-    /// The raw JSON data takes precedence over the file. Piped data is only read if neither of them was provided.
+    /// The raw JSON data and the file are not expected to be provided together. Piped data is only read if neither of them was provided.
     /// </remarks>
     /// <returns>
     /// <see langword="true"/> if the JSON data was converted successfully,
@@ -33,16 +33,18 @@ internal static class InputHandler
     {
         var rawJson = jsonString;
 
-        if (string.IsNullOrWhiteSpace(rawJson))
+        if (fileInfo is not null)
         {
-            // Reading piped data blocks until the pipe is closed, so it must only be done as a last resort.
-            if (fileInfo is null)
-                TryGetPipedData(out rawJson);
-            else if (!TryReadFile(fileInfo, out rawJson, out var errorMessage))
+            if (!TryReadFile(fileInfo, out rawJson, out var errorMessage))
             {
                 result = errorMessage;
                 return false;
             }
+        }
+        else if (rawJson is null)
+        {
+            // Reading piped data blocks until the pipe is closed, so it must only be done if there is no other source.
+            TryGetPipedData(out rawJson);
         }
 
         // If no data was provided, abort.

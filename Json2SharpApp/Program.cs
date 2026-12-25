@@ -1,6 +1,8 @@
+using Json2SharpApp.Common;
 using Json2SharpApp.Enums;
 using Json2SharpApp.Handlers;
 using System.CommandLine;
+using System.CommandLine.Parsing;
 
 namespace Json2SharpApp;
 
@@ -16,7 +18,7 @@ internal sealed class Program
     /// <returns>Exit code.</returns>
     private static async Task<int> Main(string[] args)
     {
-        var inputOption = new Option<FileInfo?>("--input", "-i") { Description = "The relative path to the JSON file in the file system." };
+        var inputOption = new Option<FileInfo?>("--input", "-i") { Description = "The relative path to the JSON file in the file system.", CustomParser = ParseInputFile };
         var outputOption = new Option<string?>("--output", "-o") { Description = "The relative path to the resulting file in the file system." };
         var nameOption = new Option<string?>("--name", "-n") { Description = "The name of the root object." };
         var jsonOption = new Option<string?>("--json", "-j") { Description = "The JSON object to convert." };
@@ -57,14 +59,19 @@ internal sealed class Program
     /// <param name="configOptions">The command-line configuration options.</param>
     private static async Task RootHandlerAsync(RootCommand rootCommand, FileInfo? inputFile, string? outputPath, string? rootObjectName, string? jsonString, string? configOptions)
     {
-        rootObjectName ??= Path.GetFileNameWithoutExtension(outputPath ?? inputFile?.Name) ?? "Root";
         var rawOptions = configOptions?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];
 
-        if (!ConfigHandler.Handle(rawOptions, out var options, out var optionErrors))
+        var isLanguageKnown = SharedStatics.Languages.TryGetValue(rawOptions, out var language);
+        var flagErrors = FlagHandler.GetErrors(inputFile, outputPath, rootObjectName, jsonString, configOptions, (isLanguageKnown) ? language : null);
+
+        // All problems must be reported together, before any input is read.
+        if (!ConfigHandler.Handle(rawOptions, out var options, out var optionErrors) || flagErrors.Count is not 0)
         {
-            await OutputHandler.StderrWriteAsync(string.Join(Environment.NewLine, optionErrors), ConsoleColor.Red);
+            await OutputHandler.StderrWriteAsync(string.Join(Environment.NewLine, flagErrors.Concat(optionErrors)), ConsoleColor.Red);
             Environment.Exit((int)ExitCode.OptionError);
         }
+
+        rootObjectName ??= Path.GetFileNameWithoutExtension(outputPath ?? inputFile?.Name) ?? "Root";
 
         var inputSuccessful = InputHandler.Handle(inputFile, rootObjectName, jsonString, options, out var typeDefinition);
 
@@ -87,6 +94,29 @@ internal sealed class Program
         {
             await OutputHandler.StderrWriteAsync(outputError, ConsoleColor.Red);
             Environment.Exit((int)ExitCode.NoWritePermission);
+        }
+    }
+
+    /// <summary>
+    /// Converts the value of the input flag to a file.
+    /// </summary>
+    /// <param name="result">The result of parsing the flag.</param>
+    /// <returns>The file or <see langword="null"/> if the value is not a valid path.</returns>
+    /// <remarks>
+    /// The default parser of the library does not handle the exceptions thrown by invalid paths, such as blank paths on Windows.
+    /// </remarks>
+    private static FileInfo? ParseInputFile(ArgumentResult result)
+    {
+        var path = result.Tokens[0].Value;
+
+        try
+        {
+            return new(path);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            result.AddError($"Cannot parse argument '{path}' for option '--input' as expected type '{typeof(FileInfo)}'.");
+            return null;
         }
     }
 }

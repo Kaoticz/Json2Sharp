@@ -21,7 +21,7 @@ internal enum ExitCode
     NoWritePermission,
 
     /// <summary>
-    /// The application tried to parse invalid options.
+    /// The application was given invalid conversion options, or flags that are blank or contradict each other.
     /// </summary>
     OptionError
 }
