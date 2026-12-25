@@ -143,6 +143,9 @@ jobs:
 
   publish_nuget:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for NuGet Trusted Publishing
     steps:
       - name: "Checkout"
         uses: "actions/checkout@v4"
@@ -169,8 +172,14 @@ jobs:
           dotnet pack --include-symbols -p:SymbolPackageFormat=snupkg  -p:PackageId=Json2Sharp -p:AssemblyName=Json2Sharp -p:Version='${{ github.event.release.tag_name }}' -c Release -o ../build
           cd ..
 
+      - name: "Login to NuGet"
+        id: nuget_login
+        uses: "NuGet/login@v1"
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: "Publish Nuget Packages"
-        run: "dotnet nuget push \"build/*\" -k ${{ secrets.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json"
+        run: "dotnet nuget push \"build/*\" -k ${{ steps.nuget_login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json"
 
       - name: "Upload Nuget Packages To Github Release"
         uses: "ncipollo/release-action@v1.14.0"
@@ -186,6 +195,9 @@ jobs:
   publish_cli:
     needs: publish_nuget
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for NuGet Trusted Publishing
     steps:
       - name: "Checkout"
         uses: "actions/checkout@v4"
@@ -207,5 +219,11 @@ jobs:
       - name: "Clean output folder"
         run: rm -f build-cli/Json2SharpLib*
   
+      - name: "Login to NuGet"
+        id: nuget_login
+        uses: "NuGet/login@v1"
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: "Upload the tool to NuGet"
-        run: dotnet nuget push "build-cli/*" -k ${{ secrets.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "build-cli/*" -k ${{ steps.nuget_login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json

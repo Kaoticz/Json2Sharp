@@ -7,6 +7,9 @@ on:
 jobs:
   publish_nightly:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for NuGet Trusted Publishing
     if: "!contains(format('{0} {1}', github.event.head_commit.message, github.event.pull_request.title), '[ci-skip]') && !contains(format('{0} {1}', github.event.head_commit.message, github.event.pull_request.title), '[nuget-skip]')"
     steps:
       - name: "Checkout"
@@ -36,5 +39,11 @@ jobs:
           dotnet pack --include-symbols --include-source -p:SymbolPackageFormat=snupkg -p:PackageId=Json2Sharp -p:AssemblyName=Json2Sharp -p:VersionSuffix='nightly-0${{ github.run_number }}' -p:BuildNumber=0$(( ${{ github.run_number }} )) -c Release -o ../build
           cd ..
 
+      - name: "Login to NuGet"
+        id: nuget_login
+        uses: "NuGet/login@v1"
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: "Publish Nightly Nuget Package"
-        run: "dotnet nuget push \"build/*\" -k ${{ secrets.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json" # If the package version does not comply with SemVer, it will be set as a pre-release version automatically.
+        run: "dotnet nuget push \"build/*\" -k ${{ steps.nuget_login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json" # If the package version does not comply with SemVer, it will be set as a pre-release version automatically.
