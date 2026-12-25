@@ -12,8 +12,10 @@ namespace Json2SharpLib.Emitters.Python;
 /// </summary>
 /// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated class.</param>
 /// <param name="useOptional">Whether nullable types should use "Optional".</param>
-/// <param name="hasDefaultValues">Whether members whose key can be missing are class attributes with a default value.</param>
-internal sealed partial class PythonRules(Func<string, string> typeNameHandler, bool useOptional, bool hasDefaultValues) : AliasedLanguageRules(Language.Python, typeNameHandler)
+/// <param name="isPydantic">Whether the members are fields of a Pydantic model.</param>
+/// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
+internal sealed partial class PythonRules(Func<string, string> typeNameHandler, bool useOptional, bool isPydantic, FrozenSet<string> reservedMemberNames)
+    : AliasedLanguageRules(Language.Python, typeNameHandler)
 {
     /// <summary>
     /// The names that would hide something used by the generated code. <br />
@@ -26,7 +28,14 @@ internal sealed partial class PythonRules(Func<string, string> typeNameHandler, 
     }.ToFrozenSet();
 
     private readonly bool _useOptional = useOptional;
-    private readonly bool _hasDefaultValues = hasDefaultValues;
+    private readonly bool _isPydantic = isPydantic;
+    private readonly FrozenSet<string> _reservedMemberNames = reservedMemberNames;
+
+    /// <summary>
+    /// The text that comes before names that start with a digit. <br />
+    /// Pydantic treats names that start with an underscore as private attributes, which are not read from the JSON data.
+    /// </summary>
+    private readonly string _digitPrefix = (isPydantic) ? "field_" : "_";
 
     /// <inheritdoc />
     protected override bool HasMissingKeySyntax
@@ -47,9 +56,10 @@ internal sealed partial class PythonRules(Func<string, string> typeNameHandler, 
     /// <inheritdoc />
     public override Func<InferredMember, string, bool> GetMemberNameValidator(InferredObject parent)
     {
-        if (!_hasDefaultValues)
+        if (!_isPydantic)
             return base.GetMemberNameValidator(parent);
 
+        // Fields whose key can be missing are class attributes with a default value.
         // Class attributes hide the types with the same name in the type hints of the class.
         var typeNames = parent.Members
             .SelectMany(x => IdentifierRegex().Matches(GetTypeCode(x.Type)))
@@ -69,8 +79,8 @@ internal sealed partial class PythonRules(Func<string, string> typeNameHandler, 
         // Python normalizes identifiers, but not the keys used to call the constructor.
         var name = jsonName.ToSnakeCase().Normalize(NormalizationForm.FormKC);
 
-        return (Keywords.Python.Contains(name)) ? name + '_'
-            : (name.Length is not 0 && char.IsDigit(name[0])) ? '_' + name
+        return (Keywords.Python.Contains(name) || _reservedMemberNames.Contains(name)) ? name + '_'
+            : (name.Length is not 0 && char.IsDigit(name[0])) ? _digitPrefix + name
             : name;
     }
 

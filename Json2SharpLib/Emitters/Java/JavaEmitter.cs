@@ -2,6 +2,7 @@ using Json2SharpLib.Emitters.Abstractions;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models.LanguageOptions;
+using System.Collections.Frozen;
 using System.Text;
 
 namespace Json2SharpLib.Emitters.Java;
@@ -10,8 +11,9 @@ namespace Json2SharpLib.Emitters.Java;
 /// Contains the logic shared by all Java emitters.
 /// </summary>
 /// <param name="options">The parsing options.</param>
-internal abstract class JavaEmitter(Json2SharpJavaOptions options)
-    : MultiSampleCodeEmitter(new JavaRules(options.TypeNameHandler, options.NullabilityAnnotation is not JavaNullabilityAnnotation.NoAnnotation))
+/// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
+internal abstract class JavaEmitter(Json2SharpJavaOptions options, FrozenSet<string> reservedMemberNames)
+    : MultiSampleCodeEmitter(new JavaRules(options.TypeNameHandler, options.NullabilityAnnotation is not JavaNullabilityAnnotation.NoAnnotation, reservedMemberNames))
 {
     private readonly JavaSerializationAnnotation _serializationAnnotation = options.SerializationAnnotation;
 

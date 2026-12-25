@@ -3,6 +3,7 @@ using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models.LanguageOptions;
+using System.Collections.Frozen;
 using System.Text;
 
 namespace Json2SharpLib.Emitters.Python;
@@ -11,9 +12,10 @@ namespace Json2SharpLib.Emitters.Python;
 /// Contains the logic shared by all Python emitters.
 /// </summary>
 /// <param name="options">The parsing options.</param>
-/// <param name="hasDefaultValues">Whether members whose key can be missing are class attributes with a default value.</param>
-internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool hasDefaultValues)
-    : MultiSampleCodeEmitter(new PythonRules(options.TypeNameHandler, options.UseOptional, hasDefaultValues))
+/// <param name="isPydantic">Whether the classes are Pydantic models.</param>
+/// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
+internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPydantic, FrozenSet<string> reservedMemberNames)
+    : MultiSampleCodeEmitter(new PythonRules(options.TypeNameHandler, options.UseOptional, isPydantic, reservedMemberNames))
 {
     /// <summary>
     /// The text that comes before member declarations.

@@ -2,6 +2,7 @@ using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models.LanguageOptions;
+using System.Collections.Frozen;
 using System.Text;
 
 namespace Json2SharpLib.Emitters.CSharp;
@@ -11,6 +12,15 @@ namespace Json2SharpLib.Emitters.CSharp;
 /// </summary>
 internal sealed class CSharpRecordEmitter : CSharpEmitter
 {
+    /// <summary>
+    /// The members of records and objects that cannot be hidden by the parameters of a primary constructor.
+    /// </summary>
+    private static readonly FrozenSet<string> _reservedMemberNames = new[]
+    {
+        "Clone", "Deconstruct", "EqualityContract", "Equals", "GetHashCode", "GetType",
+        "MemberwiseClone", "PrintMembers", "ReferenceEquals", "ToString"
+    }.ToFrozenSet();
+
     private readonly string _accessibility;
     private readonly string _serializationAttribute;
 
@@ -18,7 +28,7 @@ internal sealed class CSharpRecordEmitter : CSharpEmitter
     /// Creates an object that parses JSON data into a C# record using a primary constructor.
     /// </summary>
     /// <param name="options">The parsing options.</param>
-    internal CSharpRecordEmitter(Json2SharpCSharpOptions options) : base(options, false)
+    internal CSharpRecordEmitter(Json2SharpCSharpOptions options) : base(options, false, _reservedMemberNames)
     {
         _accessibility = options.AccessibilityLevel.ToCode() + (options.IsSealed ? " sealed" : string.Empty);
         _serializationAttribute = (options.SerializationAttribute is CSharpSerializationAttribute.SystemTextJson)

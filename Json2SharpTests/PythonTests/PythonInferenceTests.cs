@@ -108,6 +108,81 @@ public sealed partial class PythonInferenceTests
     }
 
     [Theory]
+    [InlineData("self", PythonObjectType.Class)]
+    [InlineData("from_json", PythonObjectType.DataClass)]
+    [InlineData("model_config", PythonObjectType.Pydantic)]
+    [InlineData("model_dump", PythonObjectType.Pydantic)]
+    [InlineData("model_dump_json", PythonObjectType.Pydantic)]
+    [InlineData("model_extra", PythonObjectType.Pydantic)]
+    [InlineData("model_fields_set", PythonObjectType.Pydantic)]
+    [InlineData("model_validate", PythonObjectType.Pydantic)]
+    [InlineData("model_validate_json", PythonObjectType.Pydantic)]
+    [InlineData("model_validate_strings", PythonObjectType.Pydantic)]
+    // Pydantic only warns about these names
+    [InlineData("copy", null)]
+    [InlineData("json", null)]
+    [InlineData("schema", null)]
+    [InlineData("model_fields", null)]
+    [InlineData("model_construct", null)]
+    internal void ReservedMemberNameTest(string name, PythonObjectType? renamedType)
+    {
+        foreach (var type in _objectTypes)
+        {
+            var expectedName = (type == renamedType) ? name + '_' : name;
+            var output = Parse($$"""{"{{name}}":1,"other":2}""", type);
+
+            Assert.Equal($"Root{{{expectedName}:int,other:int}}", Summarize(output));
+            Assert.Contains((type is PythonObjectType.Pydantic) ? $"Field(alias='{name}')" : $"'{expectedName}': json_dict['{name}'],", output);
+        }
+    }
+
+    [Fact]
+    internal void ReservedMemberNameWithoutTypeHintsTest()
+    {
+        var output = Parse("""{"self":1}""", PythonObjectType.Class, new() { AddTypeHints = false });
+
+        Assert.Contains("        self,\n        self_\n    ):\n        self.self_ = self_\n", output);
+        Assert.Contains("'self_': json_dict['self'],", output);
+    }
+
+    [Theory]
+    // Different spellings of the same name
+    [InlineData(PythonObjectType.Class, """{"self":1,"Self":2}""", "Root{self_:int,self_2:int}")]
+    [InlineData(PythonObjectType.DataClass, """{"from_json":1,"fromJson":2,"from_json_2":3}""", "Root{from_json_:int,from_json_3:int,from_json_2:int}")]
+    [InlineData(PythonObjectType.Pydantic, """{"model_config":1,"modelConfig":2}""", "Root{model_config_:int,model_config_2:int}")]
+    // The new name is also produced by another key
+    [InlineData(PythonObjectType.Pydantic, """{"1st":1,"field_1st":2}""", "Root{field_1st:int,field_1st_2:int}")]
+    // Nested types and merged objects
+    [InlineData(PythonObjectType.Class, """{"a":{"self":1}}""", "A{self_:int} Root{a:A}")]
+    [InlineData(PythonObjectType.DataClass, """{"xs":[{"from_json":1},{"from_json":2}]}""", "Xs{from_json_:int} Root{xs:list[Xs]}")]
+    [InlineData(PythonObjectType.Pydantic, """{"a":{"model_dump":1}}""", "A{model_dump_:int} Root{a:A}")]
+    internal void RepeatedReservedMemberNameTest(PythonObjectType type, string input, string expectedSummary)
+        => Assert.Equal(expectedSummary, Summarize(Parse(input, type)));
+
+    [Theory]
+    [InlineData("1st", "1st")]
+    [InlineData("_1b", "1b")]
+    [InlineData("$_9", "9")]
+    internal void DigitMemberNameTest(string key, string expectedSuffix)
+    {
+        foreach (var type in _objectTypes)
+        {
+            var prefix = (type is PythonObjectType.Pydantic) ? "field_" : "_";
+            Assert.Equal($"Root{{{prefix}{expectedSuffix}:int}}", Summarize(Parse($$"""{"{{key}}":1}""", type)));
+        }
+    }
+
+    [Fact]
+    internal void PydanticReservedMemberDefaultValueTest()
+    {
+        var output = Parse("""{"xs":[{"1st":1,"model_config":2,"str":"a"},{}]}""", PythonObjectType.Pydantic);
+
+        Assert.Contains("    field_1st: Annotated[int | None, Field(alias='1st')] = None\n", output);
+        Assert.Contains("    model_config_: Annotated[int | None, Field(alias='model_config')] = None\n", output);
+        Assert.Contains("    str_2: Annotated[str | None, Field(alias='str')] = None\n", output);
+    }
+
+    [Theory]
     [InlineData("""{"a'b":1}""", """a\'b""")]
     [InlineData("""{"a\"b":1}""", "a\"b")]
     [InlineData("""{"a\\b":1}""", """a\\b""")]

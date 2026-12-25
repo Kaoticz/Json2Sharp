@@ -3,6 +3,7 @@ using Json2SharpLib.Emitters.Abstractions;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models.LanguageOptions;
+using System.Collections.Frozen;
 using System.Numerics;
 using System.Text;
 
@@ -13,8 +14,9 @@ namespace Json2SharpLib.Emitters.CSharp;
 /// </summary>
 /// <param name="options">The parsing options.</param>
 /// <param name="hasMissingKeySyntax">Whether members whose key can be missing are declared differently from nullable members.</param>
-internal abstract class CSharpEmitter(Json2SharpCSharpOptions options, bool hasMissingKeySyntax)
-    : MultiSampleCodeEmitter(new CSharpRules(options.TypeNameHandler, hasMissingKeySyntax))
+/// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
+internal abstract class CSharpEmitter(Json2SharpCSharpOptions options, bool hasMissingKeySyntax, FrozenSet<string> reservedMemberNames)
+    : MultiSampleCodeEmitter(new CSharpRules(options.TypeNameHandler, hasMissingKeySyntax, reservedMemberNames))
 {
     private const string _stjUsing = "using System.Text.Json.Serialization;";
     private const string _newtonsoftUsing = "using Newtonsoft.Json;";

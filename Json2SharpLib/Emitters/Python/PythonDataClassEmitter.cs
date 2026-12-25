@@ -1,6 +1,7 @@
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models.LanguageOptions;
+using System.Collections.Frozen;
 using System.Text;
 
 namespace Json2SharpLib.Emitters.Python;
@@ -9,8 +10,13 @@ namespace Json2SharpLib.Emitters.Python;
 /// Parses JSON data into a Python data class.
 /// </summary>
 /// <param name="options">The parsing options.</param>
-internal sealed class PythonDataClassEmitter(Json2SharpPythonOptions options) : PythonEmitter(options, false)
+internal sealed class PythonDataClassEmitter(Json2SharpPythonOptions options) : PythonEmitter(options, false, _reservedMemberNames)
 {
+    /// <summary>
+    /// The names already used by the methods of the class, which would become the default value of the field.
+    /// </summary>
+    private static readonly FrozenSet<string> _reservedMemberNames = new[] { "from_json" }.ToFrozenSet();
+
     /// <inheritdoc />
     protected override string LibraryImport
         => "from dataclasses import dataclass";

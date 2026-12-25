@@ -106,6 +106,53 @@ public sealed partial class CSharpInferenceTests
     internal void NamingTest(string input, string expectedSummary)
         => Assert.All(_objectTypes, x => Assert.Equal(expectedSummary, Summarize(Parse(input, x))));
 
+    [Theory]
+    // Names that break all records
+    [InlineData("Clone", true, true)]
+    [InlineData("EqualityContract", true, true)]
+    [InlineData("Equals", true, true)]
+    [InlineData("GetHashCode", true, true)]
+    [InlineData("PrintMembers", true, true)]
+    [InlineData("ToString", true, true)]
+    // Names that only break primary constructors
+    [InlineData("Deconstruct", true, false)]
+    [InlineData("GetType", true, false)]
+    [InlineData("MemberwiseClone", true, false)]
+    [InlineData("ReferenceEquals", true, false)]
+    // Names that do not break anything
+    [InlineData("Finalize", false, false)]
+    internal void ReservedMemberNameTest(string name, bool isRenamedInConstructor, bool isRenamedInRecord)
+    {
+        var input = $$"""{"{{name}}":1}""";
+        var constructorName = (isRenamedInConstructor) ? '_' + name : name;
+        var recordName = (isRenamedInRecord) ? '_' + name : name;
+        var attributeOptions = new Json2SharpCSharpOptions() { SerializationAttribute = CSharpSerializationAttribute.SystemTextJson };
+
+        Assert.Contains($"[property: JsonPropertyName(\"{name}\")] int {constructorName}\n", Parse(input, CSharpObjectType.Record, attributeOptions));
+        Assert.Contains(
+            $"[JsonPropertyName(\"{name}\")]\n    public required int {recordName} {{ get; set; }}",
+            Parse(input, CSharpObjectType.Record, attributeOptions with { SetterType = CSharpSetterType.Set })
+        );
+
+        foreach (var type in new[] { CSharpObjectType.Class, CSharpObjectType.Struct })
+        {
+            Assert.Contains($"int {name} {{ get; init; }}", Parse(input, type));
+            Assert.Contains($"int {name} {{ get; set; }}", Parse(input, type, _noAttributeOptions with { SetterType = CSharpSetterType.Set }));
+        }
+    }
+
+    [Theory]
+    // Different spellings of the same name
+    [InlineData("""{"to_string":1,"toString":2}""", "Root{int _ToString,int _ToString2}")]
+    // Nested types and merged objects
+    [InlineData("""{"a":{"equals":1}}""", "Root{A A} A{int _Equals}")]
+    [InlineData("""{"xs":[{"clone":1},{"clone":2,"equals":3}]}""", "Root{Xs[] Xs} Xs{int _Clone,int? _Equals}")]
+    internal void RepeatedReservedMemberNameTest(string input, string expectedSummary)
+    {
+        Assert.Equal(expectedSummary, Summarize(Parse(input, CSharpObjectType.Record)));
+        Assert.Equal(expectedSummary, Summarize(Parse(input, CSharpObjectType.Record, _noAttributeOptions with { SetterType = CSharpSetterType.Set })));
+    }
+
     [Fact]
     internal void MissingKeysAreNotSharedWithNullsTest()
     {

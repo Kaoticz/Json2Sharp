@@ -97,6 +97,46 @@ public sealed partial class JavaInferenceTests
         => Assert.All(_boolValues, x => Assert.Equal(expectedSummary, Summarize(Parse(input, x))));
 
     [Theory]
+    [InlineData("clone")]
+    [InlineData("finalize")]
+    [InlineData("getClass")]
+    [InlineData("hashCode")]
+    [InlineData("notify")]
+    [InlineData("notifyAll")]
+    [InlineData("toString")]
+    [InlineData("wait")]
+    internal void ReservedMemberNameTest(string name)
+    {
+        var input = $$"""{"{{name}}":1}""";
+
+        Assert.Contains($"@JsonProperty(\"{name}\") Integer {name}Value\n", Parse(input, true, new() { SerializationAnnotation = JavaSerializationAnnotation.Jackson }));
+        Assert.Equal($"Root{{Integer {name}}}", Summarize(Parse(input, false)));
+    }
+
+    [Theory]
+    // Different spellings of the same name
+    [InlineData("""{"hash_code":1,"hashCode":2}""", "Root{Integer hashCodeValue,Integer hashCodeValue2}")]
+    // The new name is also produced by another key
+    [InlineData("""{"hashCode":1,"hashCodeValue":2}""", "Root{Integer hashCodeValue,Integer hashCodeValue2}")]
+    [InlineData("""{"hash_code":1,"hashCode":2,"hashCodeValue2":3}""", "Root{Integer hashCodeValue,Integer hashCodeValue3,Integer hashCodeValue2}")]
+    // Nested types and merged objects
+    [InlineData("""{"a":{"wait":1}}""", "Root{A a} A{Integer waitValue}")]
+    [InlineData("""{"xs":[{"wait":1},{"notify":2}]}""", "Root{List<Xs> xs} Xs{Integer waitValue,Integer notifyValue}")]
+    // Valid names
+    [InlineData("""{"equals":1,"root":2}""", "Root{Integer equals,Integer root}")]
+    internal void RepeatedReservedMemberNameTest(string input, string expectedSummary)
+        => Assert.Equal(expectedSummary, Summarize(Parse(input, true)));
+
+    [Fact]
+    internal void RepeatedReservedMemberKeyTest()
+    {
+        var output = Parse("""{"hashCode":1,"hashCodeValue":2}""", true, new() { SerializationAnnotation = JavaSerializationAnnotation.Jackson });
+
+        Assert.Contains("@JsonProperty(\"hashCode\") Integer hashCodeValue,\n", output);
+        Assert.Contains("@JsonProperty(\"hashCodeValue\") Integer hashCodeValue2\n", output);
+    }
+
+    [Theory]
     [InlineData("get", """{"fooBar":1,"foo_bar":2}""", "FooBar", "FooBar2")]
     [InlineData("set", """{"fooBar":1,"foo_bar":2}""", "FooBar", "FooBar2")]
     // These fields are different, but their accessors would have the same name

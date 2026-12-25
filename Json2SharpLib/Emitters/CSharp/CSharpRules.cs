@@ -10,7 +10,9 @@ namespace Json2SharpLib.Emitters.CSharp;
 /// </summary>
 /// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
 /// <param name="hasMissingKeySyntax">Whether members whose key can be missing are declared differently from nullable members.</param>
-internal sealed class CSharpRules(Func<string, string> typeNameHandler, bool hasMissingKeySyntax) : AliasedLanguageRules(Language.CSharp, typeNameHandler)
+/// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
+internal sealed class CSharpRules(Func<string, string> typeNameHandler, bool hasMissingKeySyntax, FrozenSet<string> reservedMemberNames)
+    : AliasedLanguageRules(Language.CSharp, typeNameHandler)
 {
     /// <summary>
     /// The names that would hide something used by the generated code, common BCL names,
@@ -23,6 +25,8 @@ internal sealed class CSharpRules(Func<string, string> typeNameHandler, bool has
         "System", "Newtonsoft",
         "record", "required", "file", "scoped", "extension", "closed", "union"
     }.ToFrozenSet();
+
+    private readonly FrozenSet<string> _reservedMemberNames = reservedMemberNames;
 
     /// <inheritdoc />
     protected override bool HasMissingKeySyntax { get; } = hasMissingKeySyntax;
@@ -48,7 +52,7 @@ internal sealed class CSharpRules(Func<string, string> typeNameHandler, bool has
     {
         var name = jsonName.ToPascalCase();
 
-        return (name.Length is not 0 && (Keywords.CSharp.Contains(name) || char.IsDigit(name[0])))
+        return (name.Length is not 0 && (Keywords.CSharp.Contains(name) || _reservedMemberNames.Contains(name) || char.IsDigit(name[0])))
             ? '_' + name
             : name;
     }

@@ -2,6 +2,7 @@ using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models.LanguageOptions;
+using System.Collections.Frozen;
 using System.Text;
 
 namespace Json2SharpLib.Emitters.Java;
@@ -10,7 +11,7 @@ namespace Json2SharpLib.Emitters.Java;
 /// Parses JSON data into a Java class.
 /// </summary>
 /// <param name="options">The parsing options.</param>
-internal sealed class JavaClassEmitter(Json2SharpJavaOptions options) : JavaEmitter(options)
+internal sealed class JavaClassEmitter(Json2SharpJavaOptions options) : JavaEmitter(options, FrozenSet<string>.Empty)
 {
     /// <inheritdoc />
     protected override void AppendType(StringBuilder stringBuilder, InferredObject type, bool hasDataType)

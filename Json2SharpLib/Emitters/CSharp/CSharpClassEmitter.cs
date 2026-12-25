@@ -2,6 +2,7 @@ using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models.LanguageOptions;
+using System.Collections.Frozen;
 using System.Text;
 
 namespace Json2SharpLib.Emitters.CSharp;
@@ -11,6 +12,14 @@ namespace Json2SharpLib.Emitters.CSharp;
 /// </summary>
 internal sealed class CSharpClassEmitter : CSharpEmitter
 {
+    /// <summary>
+    /// The members of records that cannot be declared as properties.
+    /// </summary>
+    private static readonly FrozenSet<string> _reservedRecordMemberNames = new[]
+    {
+        "Clone", "EqualityContract", "Equals", "GetHashCode", "PrintMembers", "ToString"
+    }.ToFrozenSet();
+
     private readonly string _accessibility;
     private readonly string _serializationAttribute;
     private readonly string _objectType;
@@ -21,7 +30,8 @@ internal sealed class CSharpClassEmitter : CSharpEmitter
     /// Parses JSON data into a C# struct, class, or record with the base body of a class.
     /// </summary>
     /// <param name="options">The parsing options.</param>
-    internal CSharpClassEmitter(Json2SharpCSharpOptions options) : base(options, options.IsPropertyRequired)
+    internal CSharpClassEmitter(Json2SharpCSharpOptions options)
+        : base(options, options.IsPropertyRequired, (options.TargetType is CSharpObjectType.Record) ? _reservedRecordMemberNames : FrozenSet<string>.Empty)
     {
         _accessibility = options.AccessibilityLevel.ToCode() + options.TargetType switch
         {

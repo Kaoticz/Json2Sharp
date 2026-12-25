@@ -68,6 +68,6 @@ internal static class KeywordTypes
         class KeywordTypes(BaseModel):
             class_: Annotated[str, Field(alias='class')]
             for_: Annotated[str, Field(alias='for')]
-            _1_number: Annotated[str, Field(alias='1_number')]
+            field_1_number: Annotated[str, Field(alias='1_number')]
         """;
 }

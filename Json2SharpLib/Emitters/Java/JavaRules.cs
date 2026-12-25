@@ -10,9 +10,12 @@ namespace Json2SharpLib.Emitters.Java;
 /// </summary>
 /// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
 /// <param name="hasNullabilityAnnotations">Whether the nullability of the members is part of the generated code.</param>
-internal sealed class JavaRules(Func<string, string> typeNameHandler, bool hasNullabilityAnnotations) : AliasedLanguageRules(Language.Java, typeNameHandler)
+/// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
+internal sealed class JavaRules(Func<string, string> typeNameHandler, bool hasNullabilityAnnotations, FrozenSet<string> reservedMemberNames)
+    : AliasedLanguageRules(Language.Java, typeNameHandler)
 {
     private readonly bool _hasNullabilityAnnotations = hasNullabilityAnnotations;
+    private readonly FrozenSet<string> _reservedMemberNames = reservedMemberNames;
 
     /// <summary>
     /// The names that would hide something used by the generated code and the contextual keywords that are not valid type names. <br />
@@ -57,7 +60,7 @@ internal sealed class JavaRules(Func<string, string> typeNameHandler, bool hasNu
     {
         var name = jsonName.ToCamelCase();
 
-        return (Keywords.Java.Contains(name)) ? name + "Value"
+        return (Keywords.Java.Contains(name) || _reservedMemberNames.Contains(name)) ? name + "Value"
             : (name.Length is not 0 && char.IsDigit(name[0])) ? '_' + name
             : name;
     }
