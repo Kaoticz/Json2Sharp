@@ -34,6 +34,36 @@ internal static class NoneTypeHintTypes
         
         
         @dataclass
+        class NullableObjectsArray:
+            text: Optional[str]
+            id: Optional[int]
+
+            @classmethod
+            def from_json(cls, json_dict: dict[str, Any]) -> Self:
+                data: dict[str, Any] = {
+                    'text': json_dict.get('text'),
+                    'id': json_dict.get('id'),
+                }
+
+                return cls(**data)
+
+
+        @dataclass
+        class ObjectsArray:
+            text: Optional[str]
+            id: Optional[int]
+
+            @classmethod
+            def from_json(cls, json_dict: dict[str, Any]) -> Self:
+                data: dict[str, Any] = {
+                    'text': json_dict.get('text'),
+                    'id': json_dict.get('id'),
+                }
+
+                return cls(**data)
+
+
+        @dataclass
         class NullableThingArray:
             text: str
 
@@ -73,8 +103,8 @@ internal static class NoneTypeHintTypes
             thing_array: list[ThingArray]
             nullable_thing_array: list[Optional[NullableThingArray]]
             null_array: list[Optional[object]]
-            objects_array: list[object]
-            nullable_objects_array: list[Optional[object]]
+            objects_array: list[ObjectsArray]
+            nullable_objects_array: list[Optional[NullableObjectsArray]]
 
             @classmethod
             def from_json(cls, json_dict: dict[str, Any]) -> Self:
@@ -103,6 +133,36 @@ internal static class NoneTypeHintTypes
         from typing import Any, Self
         
         
+        @dataclass
+        class NullableObjectsArray:
+            text: str | None
+            id: int | None
+
+            @classmethod
+            def from_json(cls, json_dict: dict[str, Any]) -> Self:
+                data: dict[str, Any] = {
+                    'text': json_dict.get('text'),
+                    'id': json_dict.get('id'),
+                }
+
+                return cls(**data)
+
+
+        @dataclass
+        class ObjectsArray:
+            text: str | None
+            id: int | None
+
+            @classmethod
+            def from_json(cls, json_dict: dict[str, Any]) -> Self:
+                data: dict[str, Any] = {
+                    'text': json_dict.get('text'),
+                    'id': json_dict.get('id'),
+                }
+
+                return cls(**data)
+
+
         @dataclass
         class NullableThingArray:
             text: str
@@ -143,8 +203,8 @@ internal static class NoneTypeHintTypes
             thing_array: list[ThingArray]
             nullable_thing_array: list[NullableThingArray | None]
             null_array: list[object | None]
-            objects_array: list[object]
-            nullable_objects_array: list[object | None]
+            objects_array: list[ObjectsArray]
+            nullable_objects_array: list[NullableObjectsArray | None]
 
             @classmethod
             def from_json(cls, json_dict: dict[str, Any]) -> Self:
@@ -170,6 +230,44 @@ internal static class NoneTypeHintTypes
 
     public const string OutputOptional = """
         from typing import Optional, Any, Self
+
+
+        class NullableObjectsArray:
+            def __init__(
+                self,
+                text: Optional[str],
+                id: Optional[int]
+            ) -> None:
+                self.text: Optional[str] = text
+                self.id: Optional[int] = id
+
+            @classmethod
+            def from_json(cls, json_dict: dict[str, Any]) -> Self:
+                data: dict[str, Any] = {
+                    'text': json_dict.get('text'),
+                    'id': json_dict.get('id'),
+                }
+
+                return cls(**data)
+
+
+        class ObjectsArray:
+            def __init__(
+                self,
+                text: Optional[str],
+                id: Optional[int]
+            ) -> None:
+                self.text: Optional[str] = text
+                self.id: Optional[int] = id
+
+            @classmethod
+            def from_json(cls, json_dict: dict[str, Any]) -> Self:
+                data: dict[str, Any] = {
+                    'text': json_dict.get('text'),
+                    'id': json_dict.get('id'),
+                }
+
+                return cls(**data)
 
 
         class NullableThingArray:
@@ -219,8 +317,8 @@ internal static class NoneTypeHintTypes
                 thing_array: list[ThingArray],
                 nullable_thing_array: list[Optional[NullableThingArray]],
                 null_array: list[Optional[object]],
-                objects_array: list[object],
-                nullable_objects_array: list[Optional[object]]
+                objects_array: list[ObjectsArray],
+                nullable_objects_array: list[Optional[NullableObjectsArray]]
             ) -> None:
                 self.empty_array: list[object] = empty_array
                 self.int_array: list[int] = int_array
@@ -234,8 +332,8 @@ internal static class NoneTypeHintTypes
                 self.thing_array: list[ThingArray] = thing_array
                 self.nullable_thing_array: list[Optional[NullableThingArray]] = nullable_thing_array
                 self.null_array: list[Optional[object]] = null_array
-                self.objects_array: list[object] = objects_array
-                self.nullable_objects_array: list[Optional[object]] = nullable_objects_array
+                self.objects_array: list[ObjectsArray] = objects_array
+                self.nullable_objects_array: list[Optional[NullableObjectsArray]] = nullable_objects_array
 
             @classmethod
             def from_json(cls, json_dict: dict[str, Any]) -> Self:
@@ -261,6 +359,44 @@ internal static class NoneTypeHintTypes
 
     public const string OutputPipe = """
         from typing import Any, Self
+
+
+        class NullableObjectsArray:
+            def __init__(
+                self,
+                text: str | None,
+                id: int | None
+            ) -> None:
+                self.text: str | None = text
+                self.id: int | None = id
+
+            @classmethod
+            def from_json(cls, json_dict: dict[str, Any]) -> Self:
+                data: dict[str, Any] = {
+                    'text': json_dict.get('text'),
+                    'id': json_dict.get('id'),
+                }
+
+                return cls(**data)
+
+
+        class ObjectsArray:
+            def __init__(
+                self,
+                text: str | None,
+                id: int | None
+            ) -> None:
+                self.text: str | None = text
+                self.id: int | None = id
+
+            @classmethod
+            def from_json(cls, json_dict: dict[str, Any]) -> Self:
+                data: dict[str, Any] = {
+                    'text': json_dict.get('text'),
+                    'id': json_dict.get('id'),
+                }
+
+                return cls(**data)
 
 
         class NullableThingArray:
@@ -310,8 +446,8 @@ internal static class NoneTypeHintTypes
                 thing_array: list[ThingArray],
                 nullable_thing_array: list[NullableThingArray | None],
                 null_array: list[object | None],
-                objects_array: list[object],
-                nullable_objects_array: list[object | None]
+                objects_array: list[ObjectsArray],
+                nullable_objects_array: list[NullableObjectsArray | None]
             ) -> None:
                 self.empty_array: list[object] = empty_array
                 self.int_array: list[int] = int_array
@@ -325,8 +461,8 @@ internal static class NoneTypeHintTypes
                 self.thing_array: list[ThingArray] = thing_array
                 self.nullable_thing_array: list[NullableThingArray | None] = nullable_thing_array
                 self.null_array: list[object | None] = null_array
-                self.objects_array: list[object] = objects_array
-                self.nullable_objects_array: list[object | None] = nullable_objects_array
+                self.objects_array: list[ObjectsArray] = objects_array
+                self.nullable_objects_array: list[NullableObjectsArray | None] = nullable_objects_array
 
             @classmethod
             def from_json(cls, json_dict: dict[str, Any]) -> Self:
@@ -355,6 +491,16 @@ internal static class NoneTypeHintTypes
         from typing import Annotated, Optional
 
 
+        class NullableObjectsArray(BaseModel):
+            text: Annotated[Optional[str], Field(alias='text')] = None
+            id: Annotated[Optional[int], Field(alias='id')] = None
+
+
+        class ObjectsArray(BaseModel):
+            text: Annotated[Optional[str], Field(alias='text')] = None
+            id: Annotated[Optional[int], Field(alias='id')] = None
+
+
         class NullableThingArray(BaseModel):
             text: Annotated[str, Field(alias='text')]
 
@@ -376,13 +522,23 @@ internal static class NoneTypeHintTypes
             thing_array: Annotated[list[ThingArray], Field(alias='thing_array')]
             nullable_thing_array: Annotated[list[Optional[NullableThingArray]], Field(alias='nullable_thing_array')]
             null_array: Annotated[list[Optional[object]], Field(alias='null_array')]
-            objects_array: Annotated[list[object], Field(alias='objects_array')]
-            nullable_objects_array: Annotated[list[Optional[object]], Field(alias='nullable_objects_array')]
+            objects_array: Annotated[list[ObjectsArray], Field(alias='objects_array')]
+            nullable_objects_array: Annotated[list[Optional[NullableObjectsArray]], Field(alias='nullable_objects_array')]
         """;
 
     public const string PydanticPipeOutput = """
         from pydantic import BaseModel, Field
         from typing import Annotated
+
+
+        class NullableObjectsArray(BaseModel):
+            text: Annotated[str | None, Field(alias='text')] = None
+            id: Annotated[int | None, Field(alias='id')] = None
+
+
+        class ObjectsArray(BaseModel):
+            text: Annotated[str | None, Field(alias='text')] = None
+            id: Annotated[int | None, Field(alias='id')] = None
 
 
         class NullableThingArray(BaseModel):
@@ -406,7 +562,7 @@ internal static class NoneTypeHintTypes
             thing_array: Annotated[list[ThingArray], Field(alias='thing_array')]
             nullable_thing_array: Annotated[list[NullableThingArray | None], Field(alias='nullable_thing_array')]
             null_array: Annotated[list[object | None], Field(alias='null_array')]
-            objects_array: Annotated[list[object], Field(alias='objects_array')]
-            nullable_objects_array: Annotated[list[object | None], Field(alias='nullable_objects_array')]
+            objects_array: Annotated[list[ObjectsArray], Field(alias='objects_array')]
+            nullable_objects_array: Annotated[list[NullableObjectsArray | None], Field(alias='nullable_objects_array')]
         """;
 }

@@ -1,0 +1,94 @@
+using Json2SharpLib.Common;
+using Json2SharpLib.Emitters.Inference;
+using Json2SharpLib.Enums;
+using System.Collections.Frozen;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Json2SharpLib.Emitters.Python;
+
+/// <summary>
+/// Defines how Python represents inferred types and names.
+/// </summary>
+/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated class.</param>
+/// <param name="useOptional">Whether nullable types should use "Optional".</param>
+/// <param name="hasDefaultValues">Whether members whose key can be missing are class attributes with a default value.</param>
+internal sealed partial class PythonRules(Func<string, string> typeNameHandler, bool useOptional, bool hasDefaultValues) : AliasedLanguageRules(Language.Python, typeNameHandler)
+{
+    /// <summary>
+    /// The names that would hide something used by the generated code. <br />
+    /// The lowercase names can only be produced by custom type name handlers.
+    /// </summary>
+    private static readonly FrozenSet<string> _reservedTypeNames = new[]
+    {
+        "UUID", "Optional", "Any", "Self", "Annotated", "BaseModel", "Field",
+        "str", "int", "float", "bool", "object", "list", "dict", "datetime", "timedelta", "dataclass", "classmethod"
+    }.ToFrozenSet();
+
+    private readonly bool _useOptional = useOptional;
+    private readonly bool _hasDefaultValues = hasDefaultValues;
+
+    /// <inheritdoc />
+    protected override bool HasMissingKeySyntax
+        => true;
+
+    /// <inheritdoc />
+    public override bool IsReservedTypeName(string typeName)
+        => _reservedTypeNames.Contains(typeName) || Keywords.Python.Contains(typeName);
+
+    /// <inheritdoc />
+    public override string NormalizeTypeName(string typeName)
+        => typeName.Normalize(NormalizationForm.FormKC);
+
+    /// <inheritdoc />
+    public override string GetNumberedMemberPrefix(string memberName)
+        => memberName.TrimEnd('_') + '_';
+
+    /// <inheritdoc />
+    public override Func<InferredMember, string, bool> GetMemberNameValidator(InferredObject parent)
+    {
+        if (!_hasDefaultValues)
+            return base.GetMemberNameValidator(parent);
+
+        // Class attributes hide the types with the same name in the type hints of the class.
+        var typeNames = parent.Members
+            .SelectMany(x => IdentifierRegex().Matches(GetTypeCode(x.Type)))
+            .Select(x => x.Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+        return (member, name) => !member.CanBeMissing || !typeNames.Contains(name);
+    }
+
+    /// <inheritdoc />
+    public override string EscapeString(string text)
+        => EscapeString(text, "'", static x => $@"\u{(int)x:x4}");
+
+    /// <inheritdoc />
+    protected override string ConvertMemberName(string jsonName)
+    {
+        // Python normalizes identifiers, but not the keys used to call the constructor.
+        var name = jsonName.ToSnakeCase().Normalize(NormalizationForm.FormKC);
+
+        return (Keywords.Python.Contains(name)) ? name + '_'
+            : (name.Length is not 0 && char.IsDigit(name[0])) ? '_' + name
+            : name;
+    }
+
+    /// <inheritdoc />
+    protected override string GetTypeCode(InferredType type, string innermostName)
+    {
+        var typeCode = (type.Element is null)
+            ? innermostName
+            : $"list[{GetTypeCode(type.Element, innermostName)}]";
+
+        return (!type.IsNullable) ? typeCode
+            : (_useOptional) ? $"Optional[{typeCode}]"
+            : $"{typeCode} | None";
+    }
+
+    /// <summary>
+    /// Matches the identifiers in a type hint.
+    /// </summary>
+    [GeneratedRegex(@"\w+")]
+    private static partial Regex IdentifierRegex();
+}
