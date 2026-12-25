@@ -75,7 +75,7 @@ Or tell it to use a file as input.
 $ json2sharp -i IsEven.json
 using System.Text.Json.Serialization;
 
-public sealed record Root(
+public sealed record IsEven(
     [property: JsonPropertyName("ad")] string Ad,
     [property: JsonPropertyName("iseven")] bool Iseven
 );
@@ -88,7 +88,7 @@ $ curl -s https://api.isevenapi.xyz/api/iseven/6 | json2sharp -o IsEven.cs
 $ cat IsEven.cs
 using System.Text.Json.Serialization;
 
-public sealed record Root(
+public sealed record IsEven(
     [property: JsonPropertyName("ad")] string Ad,
     [property: JsonPropertyName("iseven")] bool Iseven
 );
@@ -113,7 +113,7 @@ string code = Json2Sharp.Parse("Person", """{ "id": 1, "name": "John" }""");
  *
  * public sealed record Person(
  *     [property: JsonPropertyName("id")] int Id,
- *     [property: JsonPropertyName("name")] bool Name
+ *     [property: JsonPropertyName("name")] string Name
  * );
  */
 ```
@@ -137,7 +137,7 @@ string code = Json2Sharp.Parse(className, rawJson, options);
 /*
  * using Newtonsoft.Json;
  *
- * public sealed class Person
+ * public class Person
  * {
  *     [JsonProperty("id")]
  *     public int Id { get; init; }

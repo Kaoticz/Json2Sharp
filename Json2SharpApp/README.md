@@ -34,7 +34,7 @@ Or tell it to use a file as input.
 $ json2sharp -i IsEven.json
 using System.Text.Json.Serialization;
 
-public sealed record Root(
+public sealed record IsEven(
     [property: JsonPropertyName("ad")] string Ad,
     [property: JsonPropertyName("iseven")] bool Iseven
 );
@@ -47,7 +47,7 @@ $ curl -s https://api.isevenapi.xyz/api/iseven/6 | json2sharp -o IsEven.cs
 $ cat IsEven.cs
 using System.Text.Json.Serialization;
 
-public sealed record Root(
+public sealed record IsEven(
     [property: JsonPropertyName("ad")] string Ad,
     [property: JsonPropertyName("iseven")] bool Iseven
 );

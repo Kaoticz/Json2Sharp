@@ -15,7 +15,7 @@ string code = Json2Sharp.Parse("Person", """{ "id": 1, "name": "John" }""");
  *
  * public sealed record Person(
  *     [property: JsonPropertyName("id")] int Id,
- *     [property: JsonPropertyName("name")] bool Name
+ *     [property: JsonPropertyName("name")] string Name
  * );
  */
 ```
@@ -39,7 +39,7 @@ string code = Json2Sharp.Parse(className, rawJson, options);
 /*
  * using Newtonsoft.Json;
  *
- * public sealed class Person
+ * public class Person
  * {
  *     [JsonProperty("id")]
  *     public int Id { get; init; }
