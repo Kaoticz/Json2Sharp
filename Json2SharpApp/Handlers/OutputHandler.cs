@@ -17,21 +17,34 @@ internal sealed class OutputHandler
     /// </param>
     /// <param name="output">The text to be output.</param>
     /// <param name="language">The language the <paramref name="output"/> is in.</param>
-    /// <returns><see langword="true"/> if data was successfully output, <see langword="false"/> otherwise.</returns>
-    public static async Task<bool> HandleAsync(string? destinationPath, string output, Language language)
+    /// <returns>An error message or <see langword="null"/> if data was successfully output.</returns>
+    public static async Task<string?> HandleAsync(string? destinationPath, string output, Language language)
     {
         if (string.IsNullOrWhiteSpace(destinationPath))
         {
             await Console.Out.WriteLineAsync(output);
-            return true;
+            return null;
         }
 
         var fileExtension = language.GetLanguageFileExtension();
 
-        if (!destinationPath.EndsWith(fileExtension, StringComparison.Ordinal))
-            destinationPath += fileExtension;
+        var filePath = (destinationPath.EndsWith(fileExtension, StringComparison.Ordinal))
+            ? destinationPath
+            : destinationPath + fileExtension;
 
-        return await CreateFileAsync(destinationPath, output);
+        try
+        {
+            return (await CreateFileAsync(filePath, output))
+                ? null
+                : "No permission to write to output directory.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Some systems report folders as permission errors, so they must be checked first.
+            return (Directory.Exists(filePath)) ? $"Error: the output path \"{destinationPath}\" is a folder."
+                : (ex is UnauthorizedAccessException) ? $"Error: no permission to write to the output path \"{destinationPath}\"."
+                : $"Error: could not write to the output path \"{destinationPath}\".";
+        }
     }
 
     /// <summary>
@@ -53,7 +66,9 @@ internal sealed class OutputHandler
     /// </summary>
     /// <param name="destinationPath">The path where the file should be created.</param>
     /// <param name="content">The content of the file.</param>
-    /// <returns><see langword="true"/> if the file was successfully created, <see langword="false"/> otherwise.</returns>
+    /// <returns><see langword="true"/> if the file was successfully created, <see langword="false"/> if the folder is not writable.</returns>
+    /// <exception cref="IOException" />
+    /// <exception cref="UnauthorizedAccessException" />
     private static async Task<bool> CreateFileAsync(string destinationPath, string content)
     {
         var absolutePath = Path.GetFullPath(destinationPath);

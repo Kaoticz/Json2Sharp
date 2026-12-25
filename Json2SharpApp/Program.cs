@@ -81,9 +81,11 @@ internal sealed class Program
             Environment.Exit((int)ExitCode.InvalidInput);
         }
 
-        if (!await OutputHandler.HandleAsync(outputPath, typeDefinition, options.TargetLanguage))
+        var outputError = await OutputHandler.HandleAsync(outputPath, typeDefinition, options.TargetLanguage);
+
+        if (outputError is not null)
         {
-            await OutputHandler.StderrWriteAsync("No permission to write to output directory.", ConsoleColor.Red);
+            await OutputHandler.StderrWriteAsync(outputError, ConsoleColor.Red);
             Environment.Exit((int)ExitCode.NoWritePermission);
         }
     }

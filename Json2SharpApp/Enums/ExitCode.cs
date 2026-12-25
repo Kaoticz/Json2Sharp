@@ -16,7 +16,7 @@ internal enum ExitCode
     InvalidInput,
 
     /// <summary>
-    /// The application has no write permissions for the target folder.
+    /// The application could not write the output, because of missing permissions or any other file system error.
     /// </summary>
     NoWritePermission,
 

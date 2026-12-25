@@ -26,16 +26,24 @@ internal static class InputHandler
     /// </remarks>
     /// <returns>
     /// <see langword="true"/> if the JSON data was converted successfully,
-    /// <see langword="false"/> if conversion failed and
+    /// <see langword="false"/> if the file could not be read or conversion failed and
     /// <see langword="null"/> if there was no JSON data to be converted.
     /// </returns>
     public static bool? Handle(FileInfo? fileInfo, string objectName, string? jsonString, Json2SharpOptions options, out string result)
     {
-        // Reading piped data blocks until the pipe is closed, so it must only be done as a last resort.
-        var rawJson = (!string.IsNullOrWhiteSpace(jsonString)) ? jsonString
-            : (fileInfo is not null) ? File.ReadAllText(fileInfo.FullName)
-            : (TryGetPipedData(out var pipedData)) ? pipedData
-            : null;
+        var rawJson = jsonString;
+
+        if (string.IsNullOrWhiteSpace(rawJson))
+        {
+            // Reading piped data blocks until the pipe is closed, so it must only be done as a last resort.
+            if (fileInfo is null)
+                TryGetPipedData(out rawJson);
+            else if (!TryReadFile(fileInfo, out rawJson, out var errorMessage))
+            {
+                result = errorMessage;
+                return false;
+            }
+        }
 
         // If no data was provided, abort.
         if (string.IsNullOrWhiteSpace(rawJson))
@@ -65,6 +73,39 @@ internal static class InputHandler
         catch (Exception ex)
         {
             typeDeclarationOrExceptionMessage = ex.Message;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Safely reads a file.
+    /// </summary>
+    /// <param name="fileInfo">The file to be read.</param>
+    /// <param name="content">The content of the file or <see langword="null"/> if it could not be read.</param>
+    /// <param name="errorMessage">The error message or <see langword="null"/> if the file was read.</param>
+    /// <returns><see langword="true"/> if the file was read, <see langword="false"/> otherwise.</returns>
+    private static bool TryReadFile(FileInfo fileInfo, [NotNullWhen(true)] out string? content, [NotNullWhen(false)] out string? errorMessage)
+    {
+        try
+        {
+            content = File.ReadAllText(fileInfo.FullName);
+            errorMessage = null;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // "FileInfo.ToString()" returns the path as it was typed by the user.
+            // Some systems report folders as permission errors, so they must be checked first.
+            content = null;
+            errorMessage = (Directory.Exists(fileInfo.FullName))
+                ? $"Error: the input path \"{fileInfo}\" is a folder."
+                : ex switch
+                {
+                    FileNotFoundException or DirectoryNotFoundException => $"Error: the input file \"{fileInfo}\" does not exist.",
+                    UnauthorizedAccessException => $"Error: no permission to read the input file \"{fileInfo}\".",
+                    _ => $"Error: could not read the input file \"{fileInfo}\"."
+                };
+
             return false;
         }
     }

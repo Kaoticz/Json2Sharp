@@ -8,6 +8,12 @@ namespace Json2SharpTests.CliTests;
 public sealed class CliProcessTests : IDisposable
 {
     /// <summary>
+    /// A file name that is too long for all file systems. It has 300 characters.
+    /// </summary>
+    private const string _longName = _longNamePart + _longNamePart + _longNamePart + _longNamePart + _longNamePart + _longNamePart;
+    private const string _longNamePart = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+    /// <summary>
     /// How long the CLI is allowed to run. It is only reached if the CLI hangs.
     /// </summary>
     private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(30);
@@ -117,6 +123,96 @@ public sealed class CliProcessTests : IDisposable
         Assert.Equal(1, blankPipe.ExitCode);
         Assert.Contains("no valid input was provided", blankPipe.Stderr);
     }
+
+    [Theory]
+    [InlineData("Missing.json", "Error: the input file \"{0}\" does not exist.")]
+    [InlineData("missing/File.json", "Error: the input file \"{0}\" does not exist.")]
+    [InlineData("folder", "Error: the input path \"{0}\" is a folder.")]
+    [InlineData(_longName, "Error: could not read the input file \"{0}\".")]
+    internal async Task UnreadableInputTestAsync(string path, string expectedMessage)
+    {
+        Directory.CreateDirectory(Path.Combine(_directory, "folder"));
+
+        // The message should have the path as it was typed.
+        var inputPath = Path.Combine(_directory, "folder", "..", path);
+
+        AssertError(1, string.Format(expectedMessage, inputPath), await RunAsync(null, "-i", inputPath));
+    }
+
+    [Fact]
+    internal async Task UnreadableInputIsIgnoredTestAsync()
+    {
+        var (exitCode, stdout, stderr) = await RunAsync(null, "-j", """{"json":1}""", "-i", Path.Combine(_directory, "Missing.json"));
+
+        Assert.Equal((0, string.Empty), (exitCode, stderr));
+        Assert.Contains("int Json", stdout);
+    }
+
+    [Theory]
+    [InlineData("Folder.cs", "Error: the output path \"{0}\" is a folder.")]
+    [InlineData("Folder", "Error: the output path \"{0}\" is a folder.")]
+    [InlineData("File.cs/Thing.cs", "Error: could not write to the output path \"{0}\".")]
+    [InlineData("File.cs/nested/Thing", "Error: could not write to the output path \"{0}\".")]
+    [InlineData(_longName, "Error: could not write to the output path \"{0}\".")]
+    internal async Task UnwritableOutputTestAsync(string path, string expectedMessage)
+    {
+        var existingFile = Path.Combine(_directory, "File.cs");
+        var outputPath = Path.Combine(_directory, "Folder.cs", "..", path);
+
+        Directory.CreateDirectory(Path.Combine(_directory, "Folder.cs"));
+        await File.WriteAllTextAsync(existingFile, "original", TestContext.Current.CancellationToken);
+
+        AssertError(2, string.Format(expectedMessage, outputPath), await RunAsync(string.Empty, "-j", """{"a":1}""", "-o", outputPath));
+        Assert.Equal("original", await File.ReadAllTextAsync(existingFile, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    internal async Task ReadOnlyOutputTestAsync()
+    {
+        Assert.SkipWhen(Environment.IsPrivilegedProcess, "Privileged users can ignore permissions.");
+
+        var existingFile = Path.Combine(_directory, "Existing.cs");
+        await File.WriteAllTextAsync(existingFile, "original", TestContext.Current.CancellationToken);
+        File.SetAttributes(existingFile, FileAttributes.ReadOnly);
+
+        try
+        {
+            AssertError(2, $"Error: no permission to write to the output path \"{existingFile}\".", await RunAsync(string.Empty, "-j", """{"a":1}""", "-o", existingFile));
+            Assert.Equal("original", await File.ReadAllTextAsync(existingFile, TestContext.Current.CancellationToken));
+        }
+        finally
+        {
+            // Windows cannot delete read-only files.
+            File.SetAttributes(existingFile, FileAttributes.Normal);
+        }
+    }
+
+    [Fact]
+    internal async Task UnixPermissionTestAsync()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows does not have Unix file modes.");
+        Assert.SkipWhen(Environment.IsPrivilegedProcess, "Privileged users can ignore permissions.");
+
+        // The analyzer does not recognize the assertion above.
+        if (OperatingSystem.IsWindows())
+            return;
+
+        var inputFile = await CreateInputFileAsync("""{"file":1}""");
+        var lockedFolder = Directory.CreateDirectory(Path.Combine(_directory, "locked"), UnixFileMode.UserRead | UnixFileMode.UserExecute).FullName;
+        var newFolderFile = Path.Combine(lockedFolder, "folder", "Thing");
+
+        File.SetUnixFileMode(inputFile, UnixFileMode.None);
+
+        AssertError(1, $"Error: no permission to read the input file \"{inputFile}\".", await RunAsync(null, "-i", inputFile));
+        AssertError(2, $"Error: no permission to write to the output path \"{newFolderFile}\".", await RunAsync(string.Empty, "-j", """{"a":1}""", "-o", newFolderFile));
+        AssertError(2, "No permission to write to output directory.", await RunAsync(string.Empty, "-j", """{"a":1}""", "-o", Path.Combine(lockedFolder, "Thing")));
+    }
+
+    /// <summary>
+    /// Checks if the CLI only printed the specified error message.
+    /// </summary>
+    private static void AssertError(int expectedExitCode, string expectedMessage, (int ExitCode, string Stdout, string Stderr) result)
+        => Assert.Equal((expectedExitCode, string.Empty, expectedMessage + Environment.NewLine), result);
 
     /// <summary>
     /// Creates a file with the specified content.
