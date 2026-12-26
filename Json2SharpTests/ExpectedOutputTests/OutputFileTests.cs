@@ -26,7 +26,8 @@ public sealed class OutputFileTests
         ["PythonPydantic.py"] = static x => new() { TargetLanguage = Language.Python, PythonOptions = new() { TypeNameHandler = x, TargetType = PythonObjectType.Pydantic } },
         ["RustStruct.rs"] = static x => new() { TargetLanguage = Language.Rust, RustOptions = new() { TypeNameHandler = x } },
         ["TypeScriptInterface.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.Interface } },
-        ["TypeScriptTypeAlias.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.TypeAlias } }
+        ["TypeScriptTypeAlias.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.TypeAlias } },
+        ["TypeScriptZod.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.Zod } }
     };
 
     /// <summary>

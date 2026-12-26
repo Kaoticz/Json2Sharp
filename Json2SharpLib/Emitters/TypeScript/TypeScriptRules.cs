@@ -9,10 +9,10 @@ using System.Text.RegularExpressions;
 namespace Json2SharpLib.Emitters.TypeScript;
 
 /// <summary>
-/// Defines how TypeScript represents inferred types and names.
+/// Defines how interfaces and type aliases represent inferred types and names.
 /// </summary>
 /// <param name="options">The parsing options.</param>
-internal sealed partial class TypeScriptRules(Json2SharpTypeScriptOptions options) : LanguageRules(options)
+internal partial class TypeScriptRules(Json2SharpTypeScriptOptions options) : LanguageRules(options)
 {
     /// <summary>
     /// The names that are not keywords, but would hide something used by the generated code or are rejected by the compiler. <br />
@@ -54,7 +54,7 @@ internal sealed partial class TypeScriptRules(Json2SharpTypeScriptOptions option
     /// </summary>
     /// <param name="jsonName">The JSON key.</param>
     /// <returns>The key, within quotation marks if it is not a simple identifier.</returns>
-    public string GetKeyCode(string jsonName)
+    public virtual string GetKeyCode(string jsonName)
         => (SimpleKeyRegex().IsMatch(jsonName)) ? jsonName : $"\"{EscapeString(jsonName)}\"";
 
     /// <inheritdoc />
@@ -125,7 +125,7 @@ internal sealed partial class TypeScriptRules(Json2SharpTypeScriptOptions option
     /// </summary>
     /// <param name="type">The type.</param>
     /// <returns><see langword="true"/> if null has to be mentioned, <see langword="false"/> otherwise.</returns>
-    private bool HasNull(InferredType type)
+    protected bool HasNull(InferredType type)
         => type.IsNullable && type.Scalar != UnknownType;
 
     /// <summary>

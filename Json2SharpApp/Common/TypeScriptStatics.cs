@@ -14,7 +14,8 @@ internal static class TypeScriptStatics
     public static ChoiceGroup<TypeScriptObjectType> ObjectTypes { get; } = new(
         "Structure",
         (TypeScriptObjectType.Interface, ["interface"]),
-        (TypeScriptObjectType.TypeAlias, ["type"])
+        (TypeScriptObjectType.TypeAlias, ["type"]),
+        (TypeScriptObjectType.Zod, ["zod"])
     );
 
     /// <summary>
@@ -45,7 +46,16 @@ internal static class TypeScriptStatics
     );
 
     /// <summary>
+    /// Defines CLI options for how Zod schemas handle dates.
+    /// </summary>
+    public static ChoiceGroup<ZodDateHandling> ZodDateHandlings { get; } = new(
+        "Zod dates",
+        (ZodDateHandling.IsoDate, ["isodate"]),
+        (ZodDateHandling.JsDate, ["jsdate"])
+    );
+
+    /// <summary>
     /// Defines all option groups that are specific to TypeScript.
     /// </summary>
-    public static IReadOnlyList<ConfigGroup> Groups { get; } = [ObjectTypes, Exports, Mutabilities, UnknownTypes];
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [ObjectTypes, Exports, Mutabilities, UnknownTypes, ZodDateHandlings];
 }

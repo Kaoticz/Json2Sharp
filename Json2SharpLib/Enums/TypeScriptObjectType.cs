@@ -13,5 +13,10 @@ public enum TypeScriptObjectType : byte
     /// <summary>
     /// A type alias.
     /// </summary>
-    TypeAlias
+    TypeAlias,
+
+    /// <summary>
+    /// A Zod schema and the type inferred from it. The generated code needs Zod 4.
+    /// </summary>
+    Zod
 }

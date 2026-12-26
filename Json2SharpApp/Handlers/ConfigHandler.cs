@@ -207,14 +207,29 @@ internal sealed class ConfigHandler
     private static IEnumerable<string> GetTypeScriptCombinationErrors(IReadOnlyList<string> tokens)
     {
         // If the structure is in conflict, there is no way to know what has no effect.
-        if (!TypeScriptStatics.ObjectTypes.TryGetValue(tokens, out _))
+        if (!TypeScriptStatics.ObjectTypes.TryGetValue(tokens, out var objectType))
             yield break;
+
+        var dateHandlingTokens = (TypeScriptStatics.ZodDateHandlings.TryGetValue(tokens, out _))
+            ? TypeScriptStatics.ZodDateHandlings.Find(tokens)
+            : [];
+
+        if (objectType is TypeScriptObjectType.Zod)
+        {
+            if (dateHandlingTokens.Count is not 0 && SharedStatics.DateDetection.TryGetValue(tokens, out var detectDates) && !detectDates)
+                yield return $"Error: {Quote(dateHandlingTokens)} has no effect with {Quote(SharedStatics.DateDetection.Find(tokens))}, because it only changes the dates that are detected.";
+
+            yield break;
+        }
 
         foreach (var group in new[] { SharedStatics.DateDetection, SharedStatics.GuidDetection })
         {
             if (group.TryGetValue(tokens, out _) && group.Find(tokens) is { Count: > 0 } detectionTokens)
-                yield return $"Error: {Quote(detectionTokens)} has no effect on interfaces and type aliases, because their dates and GUIDs are always strings.";
+                yield return $"Error: {Quote(detectionTokens)} has no effect on interfaces and type aliases, because their dates and GUIDs are always strings. It needs \"zod\".";
         }
+
+        if (dateHandlingTokens.Count is not 0)
+            yield return $"Error: {Quote(dateHandlingTokens)} has no effect on interfaces and type aliases, because it only changes Zod schemas. It needs \"zod\".";
     }
 
     /// <summary>
@@ -385,6 +400,7 @@ internal sealed class ConfigHandler
             IsExported = TypeScriptStatics.Exports.GetValue(tokens),
             IsReadOnly = TypeScriptStatics.Mutabilities.GetValue(tokens),
             UseAny = TypeScriptStatics.UnknownTypes.GetValue(tokens),
+            ZodDateHandling = TypeScriptStatics.ZodDateHandlings.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
             DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),

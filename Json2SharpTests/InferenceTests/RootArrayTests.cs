@@ -21,7 +21,8 @@ public sealed class RootArrayTests
         ["Pydantic"] = new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Pydantic } },
         ["Rust"] = new() { TargetLanguage = Language.Rust },
         ["TypeScript interface"] = new() { TargetLanguage = Language.TypeScript },
-        ["TypeScript type alias"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } }
+        ["TypeScript type alias"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } },
+        ["Zod"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } }
     };
 
     public static TheoryData<string> Targets
@@ -40,6 +41,7 @@ public sealed class RootArrayTests
     [InlineData("Rust", "pub id: i32", "pub extra: Option<bool>")]
     [InlineData("TypeScript interface", "    id: number;", "    extra?: boolean;")]
     [InlineData("TypeScript type alias", "    id: number;", "    extra?: boolean;")]
+    [InlineData("Zod", "    id: z.int(),", "    extra: z.boolean().optional(),")]
     internal void UnevenObjectsTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"id":2,"extra":true}]""", target) + '\n';
@@ -63,6 +65,7 @@ public sealed class RootArrayTests
     [InlineData("Rust", "pub id: Option<i32>", "pub name: Option<String>")]
     [InlineData("TypeScript interface", "    id?: number;", "    name?: string;")]
     [InlineData("TypeScript type alias", "    id?: number;", "    name?: string;")]
+    [InlineData("Zod", "    id: z.int().optional(),", "    name: z.string().optional(),")]
     internal void NoSharedKeysTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"name":"blep"}]""", target);
@@ -83,6 +86,7 @@ public sealed class RootArrayTests
     [InlineData("Rust", "a: Vec<String>", "n: f64", "m: u32", "v: Option<String>")]
     [InlineData("TypeScript interface", "    a: string[];", "    n: number;", "    m: number;", "    v: string | null;")]
     [InlineData("TypeScript type alias", "    a: string[];", "    n: number;", "    m: number;", "    v: string | null;")]
+    [InlineData("Zod", "    a: z.array(z.string()),", "    n: z.number(),", "    m: z.int(),", "    v: z.string().nullable(),")]
     internal void MergedValuesTest(string target, params string[] expectedMembers)
     {
         const string first = """{"a":["6c33ac26-953b-46bf-8a5d-a34e1b99e5df"],"n":1,"m":1,"v":null}""";

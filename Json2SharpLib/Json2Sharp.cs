@@ -666,6 +666,8 @@ public static class Json2Sharp
             Language.Java => new JavaClassEmitter(options.JavaOptions),
             Language.Kotlin => new KotlinDataClassEmitter(options.KotlinOptions),
             Language.Rust => new RustStructEmitter(options.RustOptions),
+            Language.TypeScript when options.TypeScriptOptions is { TargetType: TypeScriptObjectType.Zod }
+                => new TypeScriptZodEmitter(options.TypeScriptOptions),
             Language.TypeScript => new TypeScriptTypeEmitter(options.TypeScriptOptions),
             _ => throw new UnreachableException($"Emitter for language {options.TargetLanguage} was not implemented."),
         };

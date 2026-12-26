@@ -265,9 +265,25 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("ts", ZodDateHandling.IsoDate, true, true)]
+    [InlineData("ts zod", ZodDateHandling.IsoDate, true, true)]
+    [InlineData("ts zod isodate date guid", ZodDateHandling.IsoDate, true, true)]
+    [InlineData("ts zod JsDate date", ZodDateHandling.JsDate, true, true)]
+    [InlineData("ts zod jsdate noguid", ZodDateHandling.JsDate, true, false)]
+    [InlineData("ts zod nodate noguid", ZodDateHandling.IsoDate, false, false)]
+    public void ZodTextParsing(string args, ZodDateHandling expectedHandling, bool expectedDates, bool expectedGuids)
+    {
+        var options = ParseValid(args).TypeScriptOptions;
+
+        Assert.Equal((expectedHandling, expectedDates, expectedGuids), (options.ZodDateHandling, options.DetectDates, options.DetectGuids));
+    }
+
+    [Theory]
     [InlineData("ts", TypeScriptObjectType.Interface, true, false, false)]
     [InlineData("ts interface export mutable unknown", TypeScriptObjectType.Interface, true, false, false)]
     [InlineData("typescript Type", TypeScriptObjectType.TypeAlias, true, false, false)]
+    [InlineData("ts zod", TypeScriptObjectType.Zod, true, false, false)]
+    [InlineData("ts zod readonly any noexport", TypeScriptObjectType.Zod, false, true, true)]
     [InlineData("ts noexport", TypeScriptObjectType.Interface, false, false, false)]
     [InlineData("ts readonly", TypeScriptObjectType.Interface, true, true, false)]
     [InlineData("ts any", TypeScriptObjectType.Interface, true, false, true)]
@@ -511,6 +527,11 @@ public sealed class ConfigHandlerTests
     [InlineData("rs derive:eq derive:hash", "derive:eq", "derive:hash")]
     [InlineData("ts interface type", "interface", "type")]
     [InlineData("ts interface type nodate", "interface", "type")]
+    [InlineData("ts type zod jsdate", "type", "zod")]
+    [InlineData("ts zod isodate jsdate", "isodate", "jsdate")]
+    [InlineData("ts isodate jsdate", "isodate", "jsdate")]
+    [InlineData("ts zod isodate jsdate nodate", "isodate", "jsdate")]
+    [InlineData("ts zod jsdate date nodate", "date", "nodate")]
     [InlineData("ts date nodate", "date", "nodate")]
     [InlineData("ts export noexport", "export", "noexport")]
     [InlineData("ts mutable readonly", "mutable", "readonly")]
@@ -572,12 +593,18 @@ public sealed class ConfigHandlerTests
     [InlineData("py nth dataclass", "nth", "dataclass")]
     [InlineData("py nth opt", "nth", "opt")]
     [InlineData("py nth class optional", "nth", "optional")]
-    [InlineData("ts date", "date")]
-    [InlineData("ts nodate", "nodate")]
-    [InlineData("ts guid", "guid")]
-    [InlineData("ts noguid", "noguid")]
-    [InlineData("ts interface nodate", "nodate")]
-    [InlineData("ts type noguid", "noguid")]
+    [InlineData("ts date", "date", "zod")]
+    [InlineData("ts nodate", "nodate", "zod")]
+    [InlineData("ts guid", "guid", "zod")]
+    [InlineData("ts noguid", "noguid", "zod")]
+    [InlineData("ts interface nodate", "nodate", "zod")]
+    [InlineData("ts type noguid", "noguid", "zod")]
+    [InlineData("ts isodate", "isodate", "zod")]
+    [InlineData("ts jsdate", "jsdate", "zod")]
+    [InlineData("ts interface isodate", "isodate", "zod")]
+    [InlineData("ts type jsdate", "jsdate", "zod")]
+    [InlineData("ts zod nodate isodate", "isodate", "nodate")]
+    [InlineData("ts zod jsdate nodate", "jsdate", "nodate")]
     [InlineData("notrequired", "notrequired", "class", "struct", "set")]
     [InlineData("record notrequired", "notrequired", "class", "struct", "set")]
     [InlineData("record init notrequired", "notrequired", "class", "struct", "set")]
@@ -597,9 +624,10 @@ public sealed class ConfigHandlerTests
         Assert.Contains(errors, x => x.Contains("\"pydantic\""));
         Assert.Contains(errors, x => x.Contains("\"optional\""));
 
-        errors = ParseInvalid("ts nodate guid");
+        errors = ParseInvalid("ts nodate guid jsdate");
 
-        Assert.Equal(2, errors.Count);
+        Assert.Equal(3, errors.Count);
+        Assert.Contains(errors, x => x.Contains("\"jsdate\""));
         Assert.Contains(errors, x => x.Contains("\"nodate\""));
         Assert.Contains(errors, x => x.Contains("\"guid\""));
     }

@@ -1,3 +1,4 @@
+using Json2SharpLib.Enums;
 using System.Text.RegularExpressions;
 
 namespace Json2SharpTests.TypeScriptTests;
@@ -35,6 +36,17 @@ public sealed partial class TypeScriptNamingTests
     [InlineData("\ud83d\ude80", "\"\ud83d\ude80\"")]
     internal void KeyTest(string key, string expectedKey)
         => Assert.Equal([$"{expectedKey}: boolean"], TypeScriptTestUtils.GetRootMembers(TypeScriptTestUtils.ParseKeys([key, "z"])).SkipLast(1));
+
+    [Fact]
+    internal void ZodKeyTest()
+    {
+        // The only key that is different from the ones of interfaces is the one that would set the prototype.
+        Assert.Equal(
+            ["\"\"", "class", "\"a-b\"", "[\"__proto__\"]", "constructor"],
+            TypeScriptTestUtils.GetRootMembers(TypeScriptTestUtils.ParseKeys(["", "class", "a-b", "__proto__", "constructor"], new() { TargetType = TypeScriptObjectType.Zod }))
+                .Select(x => x.Replace(": z.boolean()", string.Empty))
+        );
+    }
 
     [Fact]
     internal void SimilarKeysTest()
@@ -75,7 +87,12 @@ public sealed partial class TypeScriptNamingTests
     [InlineData("infer")]
     [InlineData("exports")]
     internal void ReservedHandlerResultTest(string name)
-        => Assert.Contains($"export interface Root{name} {{", TypeScriptTestUtils.Parse("""{"a":{"x":1}}""", new() { TypeNameHandler = _ => name }));
+    {
+        // The names do not depend on the structure.
+        Assert.Contains($"interface Root{name} {{", TypeScriptTestUtils.Parse("""{"a":{"x":1}}""", new() { TypeNameHandler = _ => name }));
+        Assert.Contains($"type Root{name} = {{", TypeScriptTestUtils.Parse("""{"a":{"x":1}}""", new() { TypeNameHandler = _ => name, TargetType = TypeScriptObjectType.TypeAlias }));
+        Assert.Contains($"const Root{name} = ", TypeScriptTestUtils.Parse("""{"a":{"x":1}}""", new() { TypeNameHandler = _ => name, TargetType = TypeScriptObjectType.Zod }));
+    }
 
     [GeneratedRegex(@"interface (\S+) \{\n(.*?)^\}", RegexOptions.Singleline | RegexOptions.Multiline)]
     private static partial Regex InterfaceRegex();

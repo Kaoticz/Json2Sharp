@@ -87,6 +87,7 @@ public sealed class TypeMergingTests
         yield return static (x, y) => new PythonRules(new Json2SharpPythonOptions() { MergeIdenticalTypes = x, TypeNameHandler = y }, false, false, FrozenSet<string>.Empty);
         yield return static (x, y) => new RustRules(new Json2SharpRustOptions() { MergeIdenticalTypes = x, TypeNameHandler = y });
         yield return static (x, y) => new TypeScriptRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
+        yield return static (x, y) => new TypeScriptZodRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
     }
 
     /// <summary>

@@ -330,6 +330,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("rust derive:Copy", "Error: unknown Rust trait \"Copy\".")]
     [InlineData("struct sealed", "Error: \"sealed\" has no effect with \"struct\"")]
     [InlineData("ts nodate", "Error: \"nodate\" has no effect on interfaces and type aliases")]
+    [InlineData("ts zod nodate jsdate", "Error: \"jsdate\" has no effect with \"nodate\"")]
     internal async Task InvalidConfigTestAsync(string config, string expectedMessage)
     {
         // The input is not valid, but the options must be checked first.

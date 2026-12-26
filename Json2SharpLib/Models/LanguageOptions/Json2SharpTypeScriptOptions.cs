@@ -32,6 +32,7 @@ public sealed record Json2SharpTypeScriptOptions : BaseLanguageOptions
     /// Defines whether members, arrays and dictionaries should be read-only, at every level. <br />
     /// Default is <see langword="false"/>.
     /// </summary>
+    /// <remarks>With <see cref="TypeScriptObjectType.Zod"/>, the parsed data is also frozen at run time.</remarks>
     public bool IsReadOnly { get; init; }
 
     /// <summary>
@@ -39,4 +40,14 @@ public sealed record Json2SharpTypeScriptOptions : BaseLanguageOptions
     /// Default is <see langword="false"/>.
     /// </summary>
     public bool UseAny { get; init; }
+
+    /// <summary>
+    /// Defines how Zod schemas handle text that represents a date. <br />
+    /// Default is <see cref="Enums.ZodDateHandling.IsoDate"/>.
+    /// </summary>
+    /// <remarks>
+    /// This only has an effect if <see cref="TargetType"/> is <see cref="TypeScriptObjectType.Zod"/> and
+    /// <see cref="BaseLanguageOptions.DetectDates"/> is enabled.
+    /// </remarks>
+    public ZodDateHandling ZodDateHandling { get; init; } = ZodDateHandling.IsoDate;
 }

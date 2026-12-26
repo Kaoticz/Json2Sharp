@@ -108,6 +108,13 @@ public sealed class TextDetectionTests
             [],
             [],
             "{0}: string;"
+        ),
+        ["Zod"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod, DetectDates = x, DetectGuids = y } },
+            ["day: z.iso.date(),", "local: z.iso.datetime({ local: true }),", "instant: z.iso.datetime({ offset: true }),", "days: z.array(z.array(z.iso.date())),"],
+            ["guid: z.guid(),", "guids: z.array(z.array(z.guid())),"],
+            [],
+            "{0}: z.string(),"
         )
     };
 
@@ -163,6 +170,7 @@ public sealed class TextDetectionTests
             "Pydantic" => new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Pydantic } },
             "TypeScript interface" => new() { TargetLanguage = Language.TypeScript },
             "TypeScript type alias" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } },
+            "Zod" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } },
             _ => new() { TargetLanguage = Language.Rust }
         };
     }
