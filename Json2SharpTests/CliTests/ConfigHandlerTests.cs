@@ -311,16 +311,19 @@ public sealed class ConfigHandlerTests
 
     [Theory]
     [InlineData("js", true, ZodDateHandling.IsoDate, false, true, true)]
+    [InlineData("js jsdoc export", true, ZodDateHandling.IsoDate, false, true, true)]
+    [InlineData("js jsdoc property noexport", false, ZodDateHandling.IsoDate, false, true, true)]
+    [InlineData("js noexport readonly", false, ZodDateHandling.IsoDate, true, true, true)]
     [InlineData("js zod", true, ZodDateHandling.IsoDate, false, true, true)]
     [InlineData("js zod export isodate mutable date guid", true, ZodDateHandling.IsoDate, false, true, true)]
     [InlineData("js Zod NoExport", false, ZodDateHandling.IsoDate, false, true, true)]
     [InlineData("js zod jsdate noguid readonly", true, ZodDateHandling.JsDate, true, true, false)]
     [InlineData("js zod nodate", true, ZodDateHandling.IsoDate, false, false, true)]
-    public void JavaScriptZodTokenParsing(string args, bool expectedExport, ZodDateHandling expectedHandling, bool expectedReadOnly, bool expectedDates, bool expectedGuids)
+    public void JavaScriptExportAndZodTokenParsing(string args, bool expectedExport, ZodDateHandling expectedHandling, bool expectedReadOnly, bool expectedDates, bool expectedGuids)
     {
         var options = ParseValid(args).JavaScriptOptions;
 
-        Assert.Equal((args is "js") ? JavaScriptObjectType.JsDoc : JavaScriptObjectType.Zod, options.TargetType);
+        Assert.Equal((args.Contains("zod", StringComparison.OrdinalIgnoreCase)) ? JavaScriptObjectType.Zod : JavaScriptObjectType.JsDoc, options.TargetType);
         Assert.Equal(
             (expectedExport, expectedHandling, expectedReadOnly, expectedDates, expectedGuids),
             (options.IsExported, options.ZodDateHandling, options.IsReadOnly, options.DetectDates, options.DetectGuids)
@@ -850,8 +853,6 @@ public sealed class ConfigHandlerTests
     [InlineData("js nodate", "nodate", "zod")]
     [InlineData("js jsdoc guid", "guid", "zod")]
     [InlineData("js property noguid", "noguid", "zod")]
-    [InlineData("js export", "export", "zod")]
-    [InlineData("js jsdoc noexport", "noexport", "zod")]
     [InlineData("js isodate", "isodate", "zod")]
     [InlineData("js property jsdate", "jsdate", "zod")]
     [InlineData("js zod inline", "inline", "jsdoc")]
@@ -895,8 +896,8 @@ public sealed class ConfigHandlerTests
 
         errors = ParseInvalid("js property readonly nodate guid noexport jsdate");
 
-        Assert.Equal(5, errors.Count);
-        Assert.Contains(errors, x => x.Contains("\"noexport\""));
+        Assert.Equal(4, errors.Count);
+        Assert.DoesNotContain(errors, x => x.Contains("\"noexport\""));
         Assert.Contains(errors, x => x.Contains("\"jsdate\""));
         Assert.Contains(errors, x => x.Contains("\"readonly\""));
         Assert.Contains(errors, x => x.Contains("\"nodate\""));

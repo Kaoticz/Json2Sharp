@@ -60,6 +60,20 @@ public sealed class JavaScriptJsDocTests
         OutputUtils.AssertOutput(expectedOutput, JavaScriptTestUtils.Parse(_nested, _propertyOptions));
     }
 
+    [Theory]
+    [InlineData(JsDocLayout.Inline, false)]
+    [InlineData(JsDocLayout.Inline, true)]
+    [InlineData(JsDocLayout.Property, false)]
+    internal void ExportTest(JsDocLayout layout, bool isReadOnly)
+    {
+        var options = new Json2SharpJavaScriptOptions() { JsDocLayout = layout, IsReadOnly = isReadOnly };
+        var output = JavaScriptTestUtils.Parse(_nested, options with { IsExported = false });
+
+        // The empty export is the only difference.
+        Assert.EndsWith("\n */", output);
+        Assert.Equal(output + "\n\nexport {};", JavaScriptTestUtils.Parse(_nested, options));
+    }
+
     [Fact]
     internal void FallbackTest()
     {

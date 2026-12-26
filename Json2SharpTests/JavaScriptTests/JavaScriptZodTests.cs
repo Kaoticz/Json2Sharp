@@ -137,7 +137,7 @@ public sealed partial class JavaScriptZodTests
         Assert.Equal(JavaScriptTestUtils.Parse(_input, _options), JavaScriptTestUtils.Parse(_input, _options with { JsDocLayout = JsDocLayout.Property }));
         Assert.Equal(
             JavaScriptTestUtils.Parse(_input),
-            JavaScriptTestUtils.Parse(_input, new() { IsExported = false, ZodDateHandling = ZodDateHandling.JsDate })
+            JavaScriptTestUtils.Parse(_input, new() { ZodDateHandling = ZodDateHandling.JsDate })
         );
         Assert.Equal(
             JavaScriptTestUtils.Parse(_input, _options with { DetectDates = false }),

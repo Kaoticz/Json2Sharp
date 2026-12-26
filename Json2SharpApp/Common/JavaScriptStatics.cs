@@ -27,7 +27,7 @@ internal static class JavaScriptStatics
     );
 
     /// <summary>
-    /// Defines CLI options for whether Zod schemas are exported.
+    /// Defines CLI options for whether Zod schemas are exported and whether files with JSDoc type definitions are modules.
     /// </summary>
     public static ChoiceGroup<bool> Exports { get; } = new(
         "Export",

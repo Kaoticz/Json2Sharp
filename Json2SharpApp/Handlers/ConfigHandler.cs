@@ -227,9 +227,6 @@ internal sealed class ConfigHandler
         if (dateHandlingTokens.Count is not 0)
             yield return $"Error: {Quote(dateHandlingTokens)} has no effect on JSDoc type definitions, because it only changes Zod schemas. It needs \"zod\".";
 
-        if (JavaScriptStatics.Exports.TryGetValue(tokens, out _) && JavaScriptStatics.Exports.Find(tokens) is { Count: > 0 } exportTokens)
-            yield return $"Error: {Quote(exportTokens)} has no effect on JSDoc type definitions, because it only changes Zod schemas. It needs \"zod\".";
-
         if (layout is JsDocLayout.Property
             && layoutTokens.Count is not 0
             && JavaScriptStatics.Mutabilities.TryGetValue(tokens, out var isReadOnly)

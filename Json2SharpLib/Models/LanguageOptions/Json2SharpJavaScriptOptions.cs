@@ -30,12 +30,15 @@ public sealed record Json2SharpJavaScriptOptions : BaseLanguageOptions
     public JsDocLayout JsDocLayout { get; init; } = JsDocLayout.Inline;
 
     /// <summary>
-    /// Defines whether the Zod schemas should be exported. <br />
+    /// Defines whether the Zod schemas should be exported, or whether JSDoc type definitions should end with <c>export {};</c>. <br />
     /// Default is <see langword="true"/>.
     /// </summary>
     /// <remarks>
-    /// This only has an effect if <see cref="TargetType"/> is <see cref="JavaScriptObjectType.Zod"/>. The type definitions have no
-    /// export keyword, and TypeScript tools always treat them as exported, even if this is disabled.
+    /// With <see cref="JavaScriptObjectType.JsDoc"/>, the empty export makes the file an ES module, so CommonJS modules and classic scripts
+    /// cannot contain it. Without it, most configurations of the TypeScript compiler consider a file that only has type definitions a global
+    /// script. Its types cannot be imported and can clash with the ones of other files. <br />
+    /// With <see cref="JavaScriptObjectType.Zod"/>, the type definitions have no export keyword, and TypeScript tools always treat them as
+    /// exported, even if this is disabled.
     /// </remarks>
     public bool IsExported { get; init; } = true;
 

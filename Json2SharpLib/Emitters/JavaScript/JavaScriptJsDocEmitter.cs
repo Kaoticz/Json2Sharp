@@ -7,22 +7,21 @@ using System.Text;
 namespace Json2SharpLib.Emitters.JavaScript;
 
 /// <summary>
-/// Parses JSON data into an ES module with JSDoc type definitions.
+/// Parses JSON data into JSDoc type definitions, in an ES module if they are exported.
 /// </summary>
 /// <param name="options">The parsing options.</param>
 internal sealed class JavaScriptJsDocEmitter(Json2SharpJavaScriptOptions options) : TypeScriptEmitter(options, new JavaScriptRules(options))
 {
     // The "@readonly" tag has no effect on "@property", so only inline types can be read-only.
     private readonly bool _usePropertyTags = options is { JsDocLayout: JsDocLayout.Property, IsReadOnly: false };
+    // Without this, most configurations of the TypeScript compiler consider the file a global script. Its types could not be imported
+    // and would clash with the ones of other files.
+    private readonly string _moduleMarker = (options.IsExported) ? $"{Environment.NewLine}{Environment.NewLine}export {{}};" : string.Empty;
     private readonly string _memberModifier = (options.IsReadOnly) ? "readonly " : string.Empty;
 
     /// <inheritdoc />
     protected override string Emit(IReadOnlyList<InferredObject> types)
-    {
-        // Without this, most configurations of the TypeScript compiler consider the file a global script. Its types could not be imported
-        // and would clash with the ones of other files.
-        return $"{base.Emit(types)}{Environment.NewLine}{Environment.NewLine}export {{}};";
-    }
+        => base.Emit(types) + _moduleMarker;
 
     /// <inheritdoc />
     protected override void AppendType(StringBuilder stringBuilder, InferredObject type)

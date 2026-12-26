@@ -210,7 +210,8 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
             new() { TargetType = JavaScriptObjectType.Zod }
         ];
 
-        // The command-line interface rejects the other combinations.
+        // The command-line interface rejects the other combinations, except for JSDoc without exports. Those files are global scripts, whose
+        // types would clash with each other, so they are in the other test.
         var variants = structures
             .SelectMany(_ => switches, (x, y) => x with { IsReadOnly = y })
             .Where(x => x is not { JsDocLayout: JsDocLayout.Property, IsReadOnly: true })
@@ -253,6 +254,8 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
                 (new() { JsDocLayout = JsDocLayout.Inline, IsReadOnly = true }, _typeChecks + _prototypeChecks + _readOnlyChecks),
                 // The command-line interface rejects this combination, but the library doesn't.
                 (new() { JsDocLayout = JsDocLayout.Property, IsReadOnly = true }, _typeChecks + _prototypeChecks + _readOnlyChecks),
+                // Only one file can be like this, because its types are global.
+                (new() { IsExported = false }, _typeChecks + _prototypeChecks + _mutableChecks),
                 (new() { TargetType = JavaScriptObjectType.Zod }, _typeChecks + _mutableChecks + _schemaChecks + _mutableTextChecks),
                 (
                     new() { TargetType = JavaScriptObjectType.Zod, IsReadOnly = true, ZodDateHandling = ZodDateHandling.JsDate },
@@ -333,6 +336,9 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
         var path = $"../source/{output.Id}.js";
         var import = (IsSchemaExported(options)) ? $"import * as generated from \"{path}\";\n" : string.Empty;
 
+        // Without exports, files that only have type definitions are global scripts, whose types are not imported.
+        var typeSource = (options is { TargetType: JavaScriptObjectType.JsDoc, IsExported: false }) ? string.Empty : $"import(\"{path}\").";
+
         // The compiler rejects keys that are missing or that the type does not have, so this detects keys that were not understood.
         var original = (options is { TargetType: JavaScriptObjectType.Zod, ZodDateHandling: ZodDateHandling.JsDate })
             ? string.Empty
@@ -340,7 +346,7 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
 
         // Types that cannot be resolved are "any", which accepts everything.
         return $$"""
-            {{import}}/** @typedef {import("{{path}}").{{GeneratedCode.GetRootName(output.TestCase, output.Options)}}} Data */
+            {{import}}/** @typedef {{{typeSource}}{{GeneratedCode.GetRootName(output.TestCase, output.Options)}}} Data */
 
             // @ts-expect-error
             /** @type {Data} */ export const notAnObject = 1;
