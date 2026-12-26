@@ -31,6 +31,7 @@ public sealed class OutputFileTests
         ["GoStruct.go"] = static x => new() { TargetLanguage = Language.Go, GoOptions = new() { TypeNameHandler = x } },
         ["DartJsonSerializable.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x } },
         ["DartConvert.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x, SerializationLibrary = DartSerializationLibrary.DartConvert } },
+        ["DartFreezed.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x, SerializationLibrary = DartSerializationLibrary.Freezed } },
         ["DartPlain.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x, SerializationLibrary = DartSerializationLibrary.None } }
     };
 

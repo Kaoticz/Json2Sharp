@@ -389,10 +389,18 @@ public sealed class ConfigHandlerTests
     [InlineData("dart Json_Serializable", DartSerializationLibrary.JsonSerializable)]
     [InlineData("dart convert", DartSerializationLibrary.DartConvert)]
     [InlineData("dart dartconvert mutable", DartSerializationLibrary.DartConvert)]
+    [InlineData("dart freezed", DartSerializationLibrary.Freezed)]
     [InlineData("dart noann", DartSerializationLibrary.None)]
     [InlineData("dart noannotation", DartSerializationLibrary.None)]
     public void DartSerializationLibraryParsing(string args, DartSerializationLibrary expectedLibrary)
         => Assert.Equal(expectedLibrary, ParseValid(args).DartOptions.SerializationLibrary);
+
+    [Theory]
+    [InlineData("dart freezed", DartFreezedClassStyle.PrimaryConstructor)]
+    [InlineData("dart freezed primary", DartFreezedClassStyle.PrimaryConstructor)]
+    [InlineData("dart Factory freezed", DartFreezedClassStyle.FactoryConstructor)]
+    public void DartFreezedClassStyleParsing(string args, DartFreezedClassStyle expectedStyle)
+        => Assert.Equal((DartSerializationLibrary.Freezed, expectedStyle), (ParseValid(args).DartOptions.SerializationLibrary, ParseValid(args).DartOptions.FreezedClassStyle));
 
     [Theory]
     [InlineData("dart", false, true)]
@@ -419,7 +427,8 @@ public sealed class ConfigHandlerTests
     {
         var errors = ParseInvalid("dart bogus");
 
-        Assert.Contains("  Serialization: jsonserializable, json_serializable (default); convert, dartconvert; noann, noannotation", errors);
+        Assert.Contains("  Serialization: jsonserializable, json_serializable (default); convert, dartconvert; freezed; noann, noannotation", errors);
+        Assert.Contains("  Class style of freezed: primary (default); factory", errors);
         Assert.Contains("  Mutability: final (default); mutable", errors);
         Assert.Contains("  Indentation character: space (default); tab", errors);
         Assert.Contains("  Indentation amount: ind: followed by a number from 0 to 16 (default: ind:2 with spaces, ind:1 with tabs)", errors);
@@ -688,6 +697,10 @@ public sealed class ConfigHandlerTests
     [InlineData("date nodate", "date", "nodate")]
     [InlineData("dart final mutable", "final", "mutable")]
     [InlineData("dart convert noann", "convert", "noann")]
+    [InlineData("dart freezed primary factory", "primary", "factory")]
+    // The conflict is the only problem
+    [InlineData("dart convert freezed factory", "convert", "freezed")]
+    [InlineData("dart convert primary factory", "primary", "factory")]
     [InlineData("dart tab space", "tab", "space")]
     [InlineData("dart ind:2 ind:8", "ind:2", "ind:8")]
     [InlineData("merge nomerge", "merge", "nomerge")]
@@ -754,6 +767,11 @@ public sealed class ConfigHandlerTests
     [InlineData("rs miniserde nodate", "nodate", "miniserde")]
     [InlineData("rs miniserde guid", "guid", "miniserde")]
     [InlineData("rs miniserde noguid", "noguid", "miniserde")]
+    [InlineData("dart factory", "factory", "freezed")]
+    [InlineData("dart primary", "primary", "freezed")]
+    [InlineData("dart jsonserializable factory", "factory", "freezed")]
+    [InlineData("dart convert primary mutable", "primary", "freezed")]
+    [InlineData("dart noann factory", "factory", "freezed")]
     [InlineData("ts date", "date", "zod")]
     [InlineData("ts nodate", "nodate", "zod")]
     [InlineData("ts guid", "guid", "zod")]

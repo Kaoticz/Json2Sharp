@@ -112,6 +112,14 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     public abstract bool IsReservedTypeName(string typeName);
 
     /// <summary>
+    /// Gets the names of the types that external tools create for a generated type. Other generated types cannot have them.
+    /// </summary>
+    /// <param name="typeName">The name of the generated type.</param>
+    /// <returns>The names of the types.</returns>
+    public virtual IEnumerable<string> GetDerivedTypeNames(string typeName)
+        => [];
+
+    /// <summary>
     /// Checks if a nested type cannot have the specified name. Unlike the root, nested types are used by the code of other types.
     /// </summary>
     /// <param name="typeName">The name of the type.</param>

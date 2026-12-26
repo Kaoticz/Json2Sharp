@@ -23,7 +23,7 @@ internal sealed class DartJsonSerializableEmitter(Json2SharpDartOptions options)
 
     /// <inheritdoc />
     protected override string GetFieldAnnotation(InferredMember member)
-        => $"@JsonKey(name: '{Rules.EscapeString(member.JsonName)}')";
+        => GetJsonKeyAnnotation(member);
 
     /// <inheritdoc />
     protected override void AppendMethods(StringBuilder stringBuilder, InferredObject type, IReadOnlyList<(InferredMember Member, string Identifier)> members)

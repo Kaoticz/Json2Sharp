@@ -15,7 +15,17 @@ internal static class DartStatics
         "Serialization",
         (DartSerializationLibrary.JsonSerializable, ["jsonserializable", "json_serializable"]),
         (DartSerializationLibrary.DartConvert, ["convert", "dartconvert"]),
+        (DartSerializationLibrary.Freezed, ["freezed"]),
         (DartSerializationLibrary.None, ["noann", "noannotation"])
+    );
+
+    /// <summary>
+    /// Defines CLI options for the class styles of freezed.
+    /// </summary>
+    public static ChoiceGroup<DartFreezedClassStyle> FreezedClassStyles { get; } = new(
+        "Class style of freezed",
+        (DartFreezedClassStyle.PrimaryConstructor, ["primary"]),
+        (DartFreezedClassStyle.FactoryConstructor, ["factory"])
     );
 
     /// <summary>
@@ -35,5 +45,5 @@ internal static class DartStatics
     /// <summary>
     /// Defines all option groups that are specific to Dart, except for the ones that replace shared groups.
     /// </summary>
-    public static IReadOnlyList<ConfigGroup> Groups { get; } = [SerializationLibraries, Mutabilities];
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [SerializationLibraries, FreezedClassStyles, Mutabilities];
 }

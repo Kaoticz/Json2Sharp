@@ -70,7 +70,9 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
     {
         var variants = Enum.GetValues<DartSerializationLibrary>()
             .Select(x => new Json2SharpDartOptions() { SerializationLibrary = x, FileName = _fileName })
-            .SelectMany(GetVariants, (x, y) => ($"library {x.SerializationLibrary}, {y.Description}", y.Options));
+            // The code of the other libraries is the same with all class styles, and code that is repeated is ignored.
+            .SelectMany(_ => Enum.GetValues<DartFreezedClassStyle>(), (x, y) => x with { FreezedClassStyle = y })
+            .SelectMany(GetVariants, (x, y) => ($"library {x.SerializationLibrary}, style {x.FreezedClassStyle}, {y.Description}", y.Options));
 
         // Building the generators takes much longer than running them, so all of the code is in the same package.
         return AssertCompilesAsync(

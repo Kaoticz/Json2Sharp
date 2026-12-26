@@ -138,6 +138,33 @@ internal sealed record GeneratedCode(string Id, string Description, string Code,
             }
             """
         ),
+        TestCase.FromJson(
+            "Names used by code generators",
+            """
+            {
+                "copyWith": 1, "toMap": 1, "toJson": 1, "fromJson": 1, "fromMap": 1, "call": 1, "freezed": 1, "identical": 1, "override": 1, "pragma": 1, "useResult": 1,
+                "runtimeType": 1, "noSuchMethod": 1, "hashCode": 1, "toString": 1, "int": 1, "double": 1, "bool": 1, "num": 1, "dynamic": 1, "await": 1, "or": 1, "as": 1,
+                "get": 1, "when": 1, "map": 1, "maybeMap": 1, "other": 1, "self": 1, "that": 1, "then": 1, "container": 1, "ensureInitialized": 1, "json": 1, "instance": 1, "e": 1, "k": 1,
+                "a": { "a1": 1 }, "a_patterns": { "a2": 1 }, "a_copy_with": { "a3": 1 }, "a_copy_with_impl": { "a4": 1 }, "a_from_json": { "a5": 1 }, "a_mapper": { "a6": 1 },
+                "a_mappable": { "a7": 1 }, "a_value_copy": { "a8": 1 }, "root_patterns": { "a9": 1 }, "root_mapper": { "b1": 1 }, "class": { "b2": 1 }, "function": { "b3": 1 },
+                "json_key": { "b4": 1 }, "json_serializable": { "b5": 1 }, "mappable_class": { "b6": 1 }, "mapper_container": { "b7": 1 }, "field": { "b8": 1 }, "date_time": { "b9": 1 },
+                "type": { "c1": 1 }, "map_entry": { "c2": 1 }, "t_result": { "c3": 1 }, "deep_collection_equality": { "c4": 1 }, "then_": { "c5": 1 }, "mappable": { "c6": 1 },
+                "set": { "c7": 1 }, "record": { "c8": 1 }, "enum": { "c9": 1 }, "iterable": { "d1": 1 }, "data": { "d2": 1 }, "object": { "copyWith": { "toMap": 1 } }
+            }
+            """
+        ),
+        TestCase.FromJson(
+            "Names of variables used by code generators",
+            """
+            {
+                "json": { "a1": 1 }, "instance": { "a2": 1 }, "e": { "a3": 1 }, "k": { "a4": 1 }, "item": { "a5": 1 }, "value2": { "a6": 1 }, "when": { "a7": 1 }, "maybeWhen": { "a8": 1 },
+                "map": { "a9": 1 }, "other": { "b1": 1 }, "self": { "b2": 1 }, "that": { "b3": 1 }, "then": { "b4": 1 }, "copyWith": { "b5": 1 }, "toJson": { "b6": 1 }, "fromJson": { "b7": 1 },
+                "toMap": { "b8": 1 }, "fromMap": { "b9": 1 }, "fields": { "c1": 1 }, "id": { "c2": 1 }, "container": { "c3": 1 }, "instantiate": { "c4": 1 }, "data": { "c5": 1 },
+                "ensureInitialized": { "c6": 1 }, "call": { "c7": 1 }, "identical": { "c8": 1 }, "freezed": { "c9": 1 }, "useResult": { "d1": 1 }, "x": { "x": { "x": 1 } },
+                "xs": [ { "json": { "d2": 1 } } ], "at": "2024-05-19", "ys": { "1": [ { "key": { "d3": 1.5 } } ] }
+            }
+            """
+        ) with { TypeNameHandler = static x => x.JsonName },
         .. new[] { "my-file", "class", "2024", "string", "list", "my.data.v2", "café-日本", "---" }
             .Select(x => TestCase.FromJson($"File named {x}", """{"a":{"x":1}}""") with { ObjectName = x, IsFileName = true })
     ];

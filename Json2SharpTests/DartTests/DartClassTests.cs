@@ -169,6 +169,95 @@ public sealed class DartClassTests
     }
 
     [Fact]
+    internal void FreezedPrimaryTest()
+    {
+        const string expectedOutput = """
+            import 'package:freezed_annotation/freezed_annotation.dart';
+
+            part 'root.freezed.dart';
+            part 'root.g.dart';
+
+            @freezed
+            @JsonSerializable(explicitToJson: true)
+            class const Root({
+              @JsonKey(name: 'id') required final int id,
+              @JsonKey(name: 'items') required final List<ItemsItem> items,
+            }) with _$Root {
+              factory Root.fromJson(Map<String, dynamic> json) => _$RootFromJson(json);
+
+              Map<String, dynamic> toJson() => _$RootToJson(this);
+            }
+
+            @freezed
+            @JsonSerializable()
+            class const ItemsItem({
+              @JsonKey(name: 'name') required final String? name,
+              @JsonKey(name: 'price') final double? price,
+            }) with _$ItemsItem {
+              factory ItemsItem.fromJson(Map<String, dynamic> json) => _$ItemsItemFromJson(json);
+
+              Map<String, dynamic> toJson() => _$ItemsItemToJson(this);
+            }
+            """;
+
+        var options = new Json2SharpDartOptions() { SerializationLibrary = DartSerializationLibrary.Freezed };
+
+        OutputUtils.AssertOutput(expectedOutput, DartTestUtils.Parse(_input, options));
+        OutputUtils.AssertOutput(
+            expectedOutput.Replace("@freezed", "@unfreezed").Replace("class const ", "class ").Replace(" final ", " var "),
+            DartTestUtils.Parse(_input, options with { IsMutable = true })
+        );
+    }
+
+    [Fact]
+    internal void FreezedFactoryTest()
+    {
+        const string expectedOutput = """
+            import 'package:freezed_annotation/freezed_annotation.dart';
+
+            part 'root.freezed.dart';
+            part 'root.g.dart';
+
+            @freezed
+            abstract class Root with _$Root {
+              // ignore: invalid_annotation_target
+              @JsonSerializable(explicitToJson: true)
+              const factory Root({
+                @JsonKey(name: 'id') required int id,
+                @JsonKey(name: 'items') required List<ItemsItem> items,
+              }) = _Root;
+
+              factory Root.fromJson(Map<String, dynamic> json) => _$RootFromJson(json);
+            }
+
+            @freezed
+            abstract class ItemsItem with _$ItemsItem {
+              const factory ItemsItem({
+                @JsonKey(name: 'name') required String? name,
+                @JsonKey(name: 'price') double? price,
+              }) = _ItemsItem;
+
+              factory ItemsItem.fromJson(Map<String, dynamic> json) => _$ItemsItemFromJson(json);
+            }
+            """;
+
+        var options = new Json2SharpDartOptions() { SerializationLibrary = DartSerializationLibrary.Freezed, FreezedClassStyle = DartFreezedClassStyle.FactoryConstructor };
+
+        OutputUtils.AssertOutput(expectedOutput, DartTestUtils.Parse(_input, options));
+        OutputUtils.AssertOutput(expectedOutput.Replace("@freezed", "@unfreezed").Replace("const ", string.Empty), DartTestUtils.Parse(_input, options with { IsMutable = true }));
+    }
+
+    [Fact]
+    internal void FreezedClassStyleIsIgnoredTest()
+    {
+        foreach (var library in Enum.GetValues<DartSerializationLibrary>().Where(x => x is not DartSerializationLibrary.Freezed))
+        {
+            var options = new Json2SharpDartOptions() { SerializationLibrary = library };
+            Assert.Equal(DartTestUtils.Parse(_input, options), DartTestUtils.Parse(_input, options with { FreezedClassStyle = DartFreezedClassStyle.FactoryConstructor }));
+        }
+    }
+
+    [Fact]
     internal void PlainTest()
     {
         const string expectedOutput = """
@@ -219,8 +308,17 @@ public sealed class DartClassTests
     [InlineData("""{"1":{"2":[null,{"x":1}]}}""", true)]
     internal void ExplicitToJsonTest(string value, bool isExplicit)
     {
-        var output = DartTestUtils.Parse($$"""{"v":{{value}}}""");
-        Assert.Contains((isExplicit) ? "@JsonSerializable(explicitToJson: true)\nclass Root " : "@JsonSerializable()\nclass Root ", output);
+        var input = $$"""{"v":{{value}}}""";
+        var annotation = (isExplicit) ? "@JsonSerializable(explicitToJson: true)" : "@JsonSerializable()";
+        var options = new Json2SharpDartOptions() { SerializationLibrary = DartSerializationLibrary.Freezed };
+
+        Assert.Contains($"{annotation}\nclass Root ", DartTestUtils.Parse(input));
+        Assert.Contains($"{annotation}\nclass const Root(", DartTestUtils.Parse(input, options));
+
+        // The library adds the annotation if it has no options.
+        var factoryOutput = DartTestUtils.Parse(input, options with { FreezedClassStyle = DartFreezedClassStyle.FactoryConstructor });
+        Assert.Equal(isExplicit, factoryOutput.Contains($"  {annotation}\n  const factory Root(", StringComparison.Ordinal));
+        Assert.Equal(isExplicit, factoryOutput.Contains("@JsonSerializable", StringComparison.Ordinal));
     }
 
     [Theory]

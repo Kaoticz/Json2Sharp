@@ -28,6 +28,8 @@ internal static class TypeNaming
     {
         var types = new List<InferredObject>() { root };
         var usedNames = new HashSet<string>(StringComparer.Ordinal) { rules.NormalizeTypeName(root.Name) };
+        usedNames.UnionWith(rules.GetDerivedTypeNames(root.Name));
+
         var namesBySignature = new Dictionary<string, string>(StringComparer.Ordinal);
         var namesByStructure = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -49,14 +51,18 @@ internal static class TypeNaming
                     continue;
                 }
 
-                nested.Name = GetUniqueTypeName(nested.RequestedName, parent.Name, x => !usedNames.Contains(x) && !rules.IsReservedNestedTypeName(x), rules);
+                nested.Name = GetUniqueTypeName(nested.RequestedName, parent.Name, IsAvailable, rules);
                 usedNames.Add(nested.Name);
+                usedNames.UnionWith(rules.GetDerivedTypeNames(nested.Name));
                 AddSharedName(nested, structure);
                 types.Add(nested);
 
                 AssignNestedNames(nested);
             }
         }
+
+        bool IsAvailable(string name)
+            => !usedNames.Contains(name) && !usedNames.Overlaps(rules.GetDerivedTypeNames(name)) && !rules.IsReservedNestedTypeName(name);
 
         void AddSharedName(InferredObject type, string? structure)
         {

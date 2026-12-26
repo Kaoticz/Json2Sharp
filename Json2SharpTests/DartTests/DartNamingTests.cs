@@ -1,5 +1,8 @@
 using Json2SharpLib;
+using Json2SharpLib.Emitters.Dart;
+using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
+using System.Text.Json;
 
 namespace Json2SharpTests.DartTests;
 
@@ -109,14 +112,21 @@ public sealed class DartNamingTests
     // Members of the generated code
     [InlineData(DartSerializationLibrary.DartConvert, "fromJson", "fromJsonValue")]
     [InlineData(DartSerializationLibrary.DartConvert, "toJson", "toJsonValue")]
+    [InlineData(DartSerializationLibrary.DartConvert, "copyWith", "copyWith")]
+    [InlineData(DartSerializationLibrary.Freezed, "copyWith", "copyWithValue")]
+    [InlineData(DartSerializationLibrary.Freezed, "copy_with", "copyWithValue")]
+    [InlineData(DartSerializationLibrary.Freezed, "toJson", "toJsonValue")]
+    [InlineData(DartSerializationLibrary.Freezed, "when", "when")]
+    [InlineData(DartSerializationLibrary.Freezed, "toMap", "toMap")]
     [InlineData(DartSerializationLibrary.None, "fromJson", "fromJson")]
     [InlineData(DartSerializationLibrary.None, "toJson", "toJson")]
     [InlineData(DartSerializationLibrary.None, "hashCode", "hashCodeValue")]
     internal void LibraryFieldNameTest(DartSerializationLibrary library, string key, string expectedName)
-        => Assert.Equal(expectedName, Assert.Single(DartTestUtils.GetFields(DartTestUtils.ParseKeys(new() { SerializationLibrary = library }, key))).Name);
+        => Assert.Contains($" {expectedName}{((library is DartSerializationLibrary.Freezed) ? ',' : ';')}\n", DartTestUtils.ParseKeys(new() { SerializationLibrary = library }, key));
 
     [Theory]
     [InlineData(DartSerializationLibrary.DartConvert, "json", "item", "item2", "key", "value3", "toJson")]
+    [InlineData(DartSerializationLibrary.Freezed, "JsonKey", "TResult", "DeepCollectionEquality", "when", "copyWith", "freezed", "json")]
     internal void LibraryTypeNameTest(DartSerializationLibrary library, params string[] names)
     {
         var rules = Json2Sharp.GetLanguageRules(DartTestUtils.ToOptions(new() { SerializationLibrary = library }));
@@ -126,6 +136,22 @@ public sealed class DartNamingTests
 
         // The names that are only used by other libraries are available.
         Assert.True(Json2Sharp.GetLanguageRules(DartTestUtils.ToOptions(new() { SerializationLibrary = DartSerializationLibrary.None })).IsValidTypeName("JsonKey"));
+    }
+
+    [Theory]
+    // The names of the types that will be created by the library
+    [InlineData(DartSerializationLibrary.Freezed, "a", "a_patterns", "Root{A,RootAPatterns} A{} RootAPatterns{}")]
+    [InlineData(DartSerializationLibrary.Freezed, "a_patterns", "a", "Root{APatterns,RootA} APatterns{} RootA{}")]
+    [InlineData(DartSerializationLibrary.Freezed, "root_patterns", "a_from_json", "Root{RootRootPatterns,AFromJson} RootRootPatterns{} AFromJson{}")]
+    [InlineData(DartSerializationLibrary.JsonSerializable, "a", "a_patterns", "Root{A,APatterns} A{} APatterns{}")]
+    internal void DerivedTypeNameTest(DartSerializationLibrary library, string firstKey, string secondKey, string expectedTypes)
+    {
+        var rules = new DartRules(new() { SerializationLibrary = library });
+        var shape = new JsonShape(rules);
+        shape.Add(JsonElement.Parse($$"""{"{{firstKey}}":{"x":1},"{{secondKey}}":{"y":1} }"""));
+
+        var types = TypeNaming.AssignTypeNames(shape.ToObject("Root")!, rules);
+        Assert.Equal(expectedTypes, string.Join(' ', types.Select(x => $"{x.Name}{{{string.Join(',', x.Dependencies.Select(y => y.Name))}}}")));
     }
 
     [Theory]

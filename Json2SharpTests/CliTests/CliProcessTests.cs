@@ -103,6 +103,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("JsonKey", "dart", "Dart")]
     [InlineData("_a", "dart", "Dart")]
     [InlineData("item", "dart convert", "Dart")]
+    [InlineData("when", "dart freezed", "Dart")]
     internal async Task InvalidNameTestAsync(string name, string config, string languageName)
     {
         // The input is not valid, but the name must be checked first.

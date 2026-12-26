@@ -29,6 +29,14 @@ public sealed record Json2SharpDartOptions : BaseLanguageOptions
     public DartSerializationLibrary SerializationLibrary { get; init; } = DartSerializationLibrary.JsonSerializable;
 
     /// <summary>
+    /// Defines how the classes of the <c>freezed</c> package are declared. <br />
+    /// Default is <see cref="DartFreezedClassStyle.PrimaryConstructor"/>, which needs Dart 3.13 and freezed 4, or later versions.
+    /// Use <see cref="DartFreezedClassStyle.FactoryConstructor"/> to support older versions.
+    /// </summary>
+    /// <remarks>This has no effect unless <see cref="SerializationLibrary"/> is <see cref="DartSerializationLibrary.Freezed"/>.</remarks>
+    public DartFreezedClassStyle FreezedClassStyle { get; init; } = DartFreezedClassStyle.PrimaryConstructor;
+
+    /// <summary>
     /// Defines whether the fields can be changed. Otherwise, they are final and the constructors are constant. <br />
     /// Default is <see langword="false"/>.
     /// </summary>

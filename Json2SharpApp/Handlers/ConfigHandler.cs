@@ -111,6 +111,7 @@ internal sealed class ConfigHandler
             language switch
             {
                 Language.CSharp => GetCSharpCombinationErrors(tokens),
+                Language.Dart => GetDartCombinationErrors(tokens),
                 Language.Kotlin => GetKotlinCombinationErrors(tokens),
                 Language.Python => GetPythonCombinationErrors(tokens),
                 Language.Rust => GetRustCombinationErrors(tokens),
@@ -167,6 +168,21 @@ internal sealed class ConfigHandler
             && CSharpStatics.RequiredProperties.TryGetValue(tokens, out var isRequired)
             && !isRequired)
             yield return $"Error: {Quote(CSharpStatics.RequiredProperties.Find(tokens))} has no effect on positional records. It needs \"class\", \"struct\" or \"set\".";
+    }
+
+    /// <summary>
+    /// Gets the problems caused by Dart options that have no effect when used together.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The error messages.</returns>
+    private static IEnumerable<string> GetDartCombinationErrors(IReadOnlyList<string> tokens)
+    {
+        // If the options are in conflict, there is no way to know what has no effect.
+        if (DartStatics.SerializationLibraries.TryGetValue(tokens, out var serializationLibrary)
+            && serializationLibrary is not DartSerializationLibrary.Freezed
+            && DartStatics.FreezedClassStyles.TryGetValue(tokens, out _)
+            && DartStatics.FreezedClassStyles.Find(tokens) is { Count: > 0 } classStyleTokens)
+            yield return $"Error: {Quote(classStyleTokens)} has no effect on this serialization, because it only changes the code generated for \"freezed\".";
     }
 
     /// <summary>
@@ -484,6 +500,7 @@ internal sealed class ConfigHandler
         return new()
         {
             SerializationLibrary = DartStatics.SerializationLibraries.GetValue(tokens),
+            FreezedClassStyle = DartStatics.FreezedClassStyles.GetValue(tokens),
             IsMutable = DartStatics.Mutabilities.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),

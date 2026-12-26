@@ -676,6 +676,7 @@ public static class Json2Sharp
             {
                 DartSerializationLibrary.JsonSerializable => new DartJsonSerializableEmitter(options.DartOptions),
                 DartSerializationLibrary.DartConvert => new DartConvertEmitter(options.DartOptions),
+                DartSerializationLibrary.Freezed => new DartFreezedEmitter(options.DartOptions),
                 DartSerializationLibrary.None => new DartPlainEmitter(options.DartOptions),
                 _ => throw new UnreachableException($"Dart serialization library of type \"{options.DartOptions.SerializationLibrary}\" was not implemented.")
             },
