@@ -161,10 +161,6 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSIONS }}
 
-      - name: "Edit the Json2SharpApp.csproj file"
-        run: |
-          sed -i 's|<AssemblyName>.*</AssemblyName>|<AssemblyName>json2sharp-cli</AssemblyName>|g' ./Json2SharpApp/Json2SharpApp.csproj
-
       - name: "Create the package"
         run: |
           mkdir -p build-cli

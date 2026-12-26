@@ -9,6 +9,7 @@
     <PublishTrimmed>true</PublishTrimmed>
 
     <!-- NuGet Packaging -->
+    <PackageId>json2sharp-cli</PackageId>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>json2sharp</ToolCommandName>
     <PackageTags>console cli tool json csharp dart go java javascript kotlin python rust typescript</PackageTags>

@@ -133,6 +133,37 @@ jobs:
           export JSON2SHARP_TEST_CACHE="$HOME/.cache/json2sharp"
           dotnet test Json2SharpTests --no-build -c Release -f net11.0 --verbosity normal --filter "Category=Compilers"
 
+  # Packs the CLI with the same options as publish_release.yml, so packaging errors are found before anything is published.
+  cli_package:
+    name: "CLI Package"
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE_VERSION: "0.0.0-ci" # Never published, so the tool can only be installed from the local package.
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: |
+            10.x
+            11.x
+
+      - name: "Create the package"
+        run: |
+          mkdir -p build-cli
+          dotnet pack ./Json2SharpApp/Json2SharpApp.csproj -p:PublishTrimmed=false -p:PublishSingleFile=false -p:Version="$PACKAGE_VERSION" -c Release -o build-cli
+
+      - name: "Install and run the tool"
+        run: |
+          dotnet tool install json2sharp-cli --version "$PACKAGE_VERSION" --tool-path cli-tool --add-source "$PWD/build-cli"
+          output=$(./cli-tool/json2sharp -n Sample -j '{"id":1}')
+          echo "$output"
+          grep -q "Sample" <<< "$output"
+
   codeql:
     name: "CodeQL"
     if: ${{ !github.event.pull_request.draft }}
