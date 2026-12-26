@@ -26,18 +26,6 @@ public sealed record Json2SharpKotlinOptions : BaseLanguageOptions
     public KotlinxTypeHandling KotlinxTypeHandling { get; init; } = KotlinxTypeHandling.Contextual;
 
     /// <summary>
-    /// The character to be used for indentation. <br />
-    /// Default is <see cref="IndentationCharacterType.Space"/>.
-    /// </summary>
-    public new IndentationCharacterType IndentationPaddingCharacter { get; init; } = IndentationCharacterType.Space;
-
-    /// <summary>
-    /// The amount of characters to be used for indentation. <br />
-    /// Default is 4.
-    /// </summary>
-    public new int IndentationCharacterAmount { get; init; } = 4;
-
-    /// <summary>
     /// Defines whether text that represents a duration, such as "01:30:00", should have a duration type. Otherwise, it is plain text. <br />
     /// Default is <see langword="true"/>.
     /// </summary>
