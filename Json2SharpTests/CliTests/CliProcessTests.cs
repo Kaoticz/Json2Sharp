@@ -127,6 +127,21 @@ public sealed class CliProcessTests : IDisposable
         Assert.DoesNotContain("foo bar", conflict.Stderr);
     }
 
+    [Theory]
+    [InlineData("rs", "Box")]
+    [InlineData("rs miniserde", "Box")]
+    [InlineData("rs noann", "RootBox")]
+    internal async Task RustFrameworkNameTestAsync(string config, string expectedName)
+    {
+        var inputFile = Path.Combine(_directory, "box.json");
+        await File.WriteAllTextAsync(inputFile, """{"a":null}""", TestContext.Current.CancellationToken);
+
+        var (exitCode, stdout, stderr) = await RunAsync(null, "-i", inputFile, "-c", config);
+
+        Assert.Equal((0, string.Empty), (exitCode, stderr));
+        Assert.Contains($"pub struct {expectedName} {{", stdout);
+    }
+
     [Fact]
     internal async Task NameSourceTestAsync()
     {
@@ -328,6 +343,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("ind:-1", "Error: invalid indentation \"ind:-1\".")]
     [InlineData("ind:17", "Error: invalid indentation \"ind:17\". The amount must be a whole number from 0 to 16.")]
     [InlineData("rust derive:Copy", "Error: unknown Rust trait \"Copy\".")]
+    [InlineData("rs miniserde nodate", "Error: \"nodate\" has no effect with \"miniserde\"")]
     [InlineData("struct sealed", "Error: \"sealed\" has no effect with \"struct\"")]
     [InlineData("ts nodate", "Error: \"nodate\" has no effect on interfaces and type aliases")]
     [InlineData("ts zod nodate jsdate", "Error: \"jsdate\" has no effect with \"nodate\"")]

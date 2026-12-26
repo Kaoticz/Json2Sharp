@@ -1,6 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
-using Json2SharpLib.Models.LanguageOptions.Abstractions;
+using Json2SharpLib.Enums;
+using Json2SharpLib.Models.LanguageOptions;
 using System.Collections.Frozen;
 using System.Globalization;
 using System.Numerics;
@@ -13,7 +14,7 @@ namespace Json2SharpLib.Emitters.Rust;
 /// Defines how Rust represents inferred types and names.
 /// </summary>
 /// <param name="options">The parsing options.</param>
-internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageRules(options)
+internal sealed partial class RustRules(Json2SharpRustOptions options) : LanguageRules(options)
 {
     public const string Float64 = "f64";
     public const string Uuid = "Uuid";
@@ -54,6 +55,8 @@ internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageR
         "_"
     }.ToFrozenSet();
 
+    private readonly RustSerializationFramework _serializationFramework = options.SerializationFramework;
+
     /// <inheritdoc />
     public override string LanguageName
         => "Rust";
@@ -68,10 +71,20 @@ internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageR
 
     /// <inheritdoc />
     public override string UnknownType
-        => "serde_json::Value";
+    {
+        get
+        {
+            return _serializationFramework switch
+            {
+                RustSerializationFramework.Miniserde => "miniserde::json::Value",
+                RustSerializationFramework.None => "Box<dyn std::any::Any>",
+                _ => "serde_json::Value"
+            };
+        }
+    }
 
     /// <summary>
-    /// Gets the name serde gives to the specified field.
+    /// Gets the name serialization frameworks give to the specified field.
     /// </summary>
     /// <param name="identifier">The identifier of the field.</param>
     /// <returns>The name of the field in the serialized data.</returns>
@@ -85,6 +98,10 @@ internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageR
     /// <inheritdoc />
     public override string GetTextType(JsonElement jsonElement)
     {
+        // miniserde does not support any crate that has these types.
+        if (_serializationFramework is RustSerializationFramework.Miniserde)
+            return TextType;
+
         if (DetectGuids && jsonElement.TryGetGuid(out _))
             return Uuid;
 
@@ -105,14 +122,20 @@ internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageR
     public override string GetNumberType(NumberSamples numbers)
     {
         // serde_json reads "-0" as a floating point number and refuses to convert it to an integer.
+        // miniserde only refuses to convert it to unsigned integers.
         return (numbers.HasFraction || numbers.HasNegativeZero)
             ? Float64
-            : _integerTypes.FirstOrDefault(x => numbers.FitsRange(x.Min, x.Max)).Name ?? Float64;
+            : _integerTypes.FirstOrDefault(x => IsSupportedInteger(x.Max) && numbers.FitsRange(x.Min, x.Max)).Name ?? Float64;
     }
 
     /// <inheritdoc />
     public override bool IsReservedTypeName(string typeName)
-        => _reservedTypeNames.Contains(typeName) || Keywords.Rust.Contains(typeName);
+    {
+        return _reservedTypeNames.Contains(typeName)
+            || Keywords.Rust.Contains(typeName)
+            || (_serializationFramework is RustSerializationFramework.Miniserde && typeName is "miniserde")
+            || (_serializationFramework is RustSerializationFramework.None && typeName is "Box");
+    }
 
     /// <inheritdoc />
     public override string NormalizeTypeName(string typeName)
@@ -153,6 +176,14 @@ internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageR
             ? $"Option<{typeCode}>"
             : typeCode;
     }
+
+    /// <summary>
+    /// Checks if the serialization framework supports an integer type. miniserde has no support for 128-bit integers.
+    /// </summary>
+    /// <param name="max">The highest value of the integer type.</param>
+    /// <returns><see langword="true"/> if the integer type is supported, <see langword="false"/> otherwise.</returns>
+    private bool IsSupportedInteger(BigInteger max)
+        => _serializationFramework is not RustSerializationFramework.Miniserde || max <= ulong.MaxValue;
 
     /// <summary>
     /// Matches the date formats supported by chrono's implementation of serde.

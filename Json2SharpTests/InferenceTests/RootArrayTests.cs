@@ -20,6 +20,8 @@ public sealed class RootArrayTests
         ["Python data class"] = new() { TargetLanguage = Language.Python },
         ["Pydantic"] = new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Pydantic } },
         ["Rust"] = new() { TargetLanguage = Language.Rust },
+        ["Rust miniserde"] = new() { TargetLanguage = Language.Rust, RustOptions = new() { SerializationFramework = RustSerializationFramework.Miniserde } },
+        ["Rust plain"] = new() { TargetLanguage = Language.Rust, RustOptions = new() { SerializationFramework = RustSerializationFramework.None } },
         ["TypeScript interface"] = new() { TargetLanguage = Language.TypeScript },
         ["TypeScript type alias"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } },
         ["Zod"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } }
@@ -39,6 +41,8 @@ public sealed class RootArrayTests
     [InlineData("Python data class", "id: int", "extra: bool | None", "json_dict.get('extra')")]
     [InlineData("Pydantic", "id: Annotated[int, Field(alias='id')]\n", "extra: Annotated[bool | None, Field(alias='extra')] = None")]
     [InlineData("Rust", "pub id: i32", "pub extra: Option<bool>")]
+    [InlineData("Rust miniserde", "pub id: i32", "pub extra: Option<bool>")]
+    [InlineData("Rust plain", "pub id: i32", "pub extra: Option<bool>")]
     [InlineData("TypeScript interface", "    id: number;", "    extra?: boolean;")]
     [InlineData("TypeScript type alias", "    id: number;", "    extra?: boolean;")]
     [InlineData("Zod", "    id: z.int(),", "    extra: z.boolean().optional(),")]
@@ -63,6 +67,8 @@ public sealed class RootArrayTests
     [InlineData("Python data class", "id: int | None", "name: str | None", "json_dict.get('id')", "json_dict.get('name')")]
     [InlineData("Pydantic", "id: Annotated[int | None, Field(alias='id')] = None", "name: Annotated[str | None, Field(alias='name')] = None")]
     [InlineData("Rust", "pub id: Option<i32>", "pub name: Option<String>")]
+    [InlineData("Rust miniserde", "pub id: Option<i32>", "pub name: Option<String>")]
+    [InlineData("Rust plain", "pub id: Option<i32>", "pub name: Option<String>")]
     [InlineData("TypeScript interface", "    id?: number;", "    name?: string;")]
     [InlineData("TypeScript type alias", "    id?: number;", "    name?: string;")]
     [InlineData("Zod", "    id: z.int().optional(),", "    name: z.string().optional(),")]
@@ -84,6 +90,8 @@ public sealed class RootArrayTests
     [InlineData("Python data class", "a: list[str]", "n: float", "m: int", "v: str | None")]
     [InlineData("Pydantic", "a: Annotated[list[str],", "n: Annotated[float,", "m: Annotated[int,", "v: Annotated[str | None,")]
     [InlineData("Rust", "a: Vec<String>", "n: f64", "m: u32", "v: Option<String>")]
+    [InlineData("Rust miniserde", "a: Vec<String>", "n: f64", "m: u32", "v: Option<String>")]
+    [InlineData("Rust plain", "a: Vec<String>", "n: f64", "m: u32", "v: Option<String>")]
     [InlineData("TypeScript interface", "    a: string[];", "    n: number;", "    m: number;", "    v: string | null;")]
     [InlineData("TypeScript type alias", "    a: string[];", "    n: number;", "    m: number;", "    v: string | null;")]
     [InlineData("Zod", "    a: z.array(z.string()),", "    n: z.number(),", "    m: z.int(),", "    v: z.string().nullable(),")]

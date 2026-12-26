@@ -20,6 +20,16 @@ internal static class RustStatics
     );
 
     /// <summary>
+    /// Defines CLI options for serialization frameworks.
+    /// </summary>
+    public static ChoiceGroup<RustSerializationFramework> SerializationFrameworks { get; } = new(
+        "Serialization",
+        (RustSerializationFramework.Serde, ["serde"]),
+        (RustSerializationFramework.Miniserde, ["miniserde"]),
+        (RustSerializationFramework.None, ["noann", "noannotation"])
+    );
+
+    /// <summary>
     /// Defines CLI options for the traits structs can derive.
     /// </summary>
     public static DerivesGroup Derives { get; } = new(
@@ -38,5 +48,5 @@ internal static class RustStatics
     /// <summary>
     /// Defines all option groups that are specific to Rust.
     /// </summary>
-    public static IReadOnlyList<ConfigGroup> Groups { get; } = [Visibilities, Derives];
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [Visibilities, SerializationFrameworks, Derives];
 }

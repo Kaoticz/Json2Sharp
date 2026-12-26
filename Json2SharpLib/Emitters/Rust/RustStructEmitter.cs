@@ -25,6 +25,7 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
         RustDerives.Default
     ];
 
+    private readonly RustSerializationFramework _serializationFramework;
     private readonly RustDerives _derives;
     private readonly string _visibility;
     private readonly string _indentationPadding;
@@ -35,6 +36,7 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
     /// <param name="options">The parsing options.</param>
     internal RustStructEmitter(Json2SharpRustOptions options) : base(new RustRules(options))
     {
+        _serializationFramework = options.SerializationFramework;
         _derives = options.Derives;
         _visibility = options.Visibility.ToCodePrefix();
         _indentationPadding = new string(
@@ -52,7 +54,10 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
 
         foreach (var type in types)
         {
-            stringBuilder.AppendLine();
+            // There may be no imports before the first struct.
+            if (stringBuilder.Length is not 0)
+                stringBuilder.AppendLine();
+
             AppendStruct(stringBuilder, type);
         }
 
@@ -67,7 +72,7 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
     /// </summary>
     /// <param name="stringBuilder">The string builder to append the imports to.</param>
     /// <param name="structs">The structs that will be emitted.</param>
-    private static void AppendImports(StringBuilder stringBuilder, IReadOnlyList<InferredObject> structs)
+    private void AppendImports(StringBuilder stringBuilder, IReadOnlyList<InferredObject> structs)
     {
         var scalars = structs
             .SelectMany(x => x.Members)
@@ -90,7 +95,8 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
         else if (chronoTypes.Count > 1)
             stringBuilder.AppendLine($"use chrono::{{{string.Join(", ", chronoTypes)}}};");
 
-        stringBuilder.AppendLine("use serde::{Deserialize, Serialize};");
+        if (_serializationFramework is not RustSerializationFramework.None)
+            stringBuilder.AppendLine($"use {((_serializationFramework is RustSerializationFramework.Miniserde) ? "miniserde" : "serde")}::{{Deserialize, Serialize}};");
 
         if (structs.SelectMany(x => x.Members).Any(x => x.Type.Levels.Any(y => y.IsDictionary)))
             stringBuilder.AppendLine("use std::collections::HashMap;");
@@ -106,12 +112,18 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
     /// <param name="rustStruct">The struct to be appended.</param>
     private void AppendStruct(StringBuilder stringBuilder, InferredObject rustStruct)
     {
-        stringBuilder.AppendLine($"#[derive({string.Join(", ", GetDerives(rustStruct))})]");
+        var derives = string.Join(", ", GetDerives(rustStruct));
+
+        if (derives.Length is not 0)
+            stringBuilder.AppendLine($"#[derive({derives})]");
+
         stringBuilder.AppendLine($"{_visibility}struct {rustStruct.Name} {{");
 
         foreach (var (field, identifier) in GetMembers(rustStruct))
         {
-            if (!RustRules.GetSerializedName(identifier).Equals(field.JsonName, StringComparison.Ordinal))
+            // miniserde uses the same attribute as serde.
+            if (_serializationFramework is not RustSerializationFramework.None
+                && !RustRules.GetSerializedName(identifier).Equals(field.JsonName, StringComparison.Ordinal))
                 stringBuilder.AppendIndentedLine($"#[serde(rename = \"{Rules.EscapeString(field.JsonName)}\")]", _indentationPadding, 1);
 
             stringBuilder.AppendIndentedLine($"pub {identifier}: {Rules.GetTypeCode(field.Type)},", _indentationPadding, 1);
@@ -136,15 +148,31 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
         if (Contains(rustStruct, static x => x.IsDictionary))
             derives &= ~RustDerives.Hash;
 
-        // Eq requires PartialEq.
+        if (Contains(rustStruct, x => x.Scalar == Rules.UnknownType))
+            derives &= ~GetUnknownTypeUnsupportedDerives();
+
+        // Eq requires PartialEq. Types that don't support PartialEq don't support Eq either, so it is never restored.
         if (derives.HasFlag(RustDerives.Eq))
             derives |= RustDerives.PartialEq;
 
         return _orderedDerives
             .Where(x => derives.HasFlag(x))
             .Select(x => x.ToString())
-            .Append("Serialize")
-            .Append("Deserialize");
+            .Concat((_serializationFramework is RustSerializationFramework.None) ? [] : ["Serialize", "Deserialize"]);
+    }
+
+    /// <summary>
+    /// Gets the optional traits that are not implemented by the type that represents unknown values.
+    /// </summary>
+    /// <returns>The traits.</returns>
+    private RustDerives GetUnknownTypeUnsupportedDerives()
+    {
+        return _serializationFramework switch
+        {
+            RustSerializationFramework.Miniserde => RustDerives.PartialEq | RustDerives.Eq | RustDerives.Hash,
+            RustSerializationFramework.None => ~RustDerives.Debug,
+            _ => RustDerives.None
+        };
     }
 
     /// <summary>

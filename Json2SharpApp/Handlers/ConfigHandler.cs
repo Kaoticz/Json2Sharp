@@ -58,11 +58,12 @@ internal sealed class ConfigHandler
     /// <returns>The rules of the language.</returns>
     public static LanguageRules GetLanguageRules(IReadOnlyList<string> tokens, Language language)
     {
-        // Only the reserved names of Kotlin depend on the options.
+        // Only the reserved names of Kotlin and Rust depend on the options.
         return Json2Sharp.GetLanguageRules(new()
         {
             TargetLanguage = language,
-            KotlinOptions = new() { SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens) }
+            KotlinOptions = new() { SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens) },
+            RustOptions = new() { SerializationFramework = RustStatics.SerializationFrameworks.GetValue(tokens) }
         });
     }
 
@@ -108,6 +109,7 @@ internal sealed class ConfigHandler
                 Language.CSharp => GetCSharpCombinationErrors(tokens),
                 Language.Kotlin => GetKotlinCombinationErrors(tokens),
                 Language.Python => GetPythonCombinationErrors(tokens),
+                Language.Rust => GetRustCombinationErrors(tokens),
                 Language.TypeScript => GetTypeScriptCombinationErrors(tokens),
                 _ => []
             }
@@ -197,6 +199,25 @@ internal sealed class ConfigHandler
 
         if (PythonStatics.OptionalTypes.TryGetValue(tokens, out var useOptional) && useOptional)
             yield return $"Error: {Quote(PythonStatics.OptionalTypes.Find(tokens))} has no effect with {typeHintTokens}, because it only changes type hints.";
+    }
+
+    /// <summary>
+    /// Gets the problems caused by Rust options that have no effect when used together.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The error messages.</returns>
+    private static IEnumerable<string> GetRustCombinationErrors(IReadOnlyList<string> tokens)
+    {
+        // If the frameworks are in conflict, there is no way to know what has no effect.
+        if (!RustStatics.SerializationFrameworks.TryGetValue(tokens, out var serializationFramework)
+            || serializationFramework is not RustSerializationFramework.Miniserde)
+            yield break;
+
+        foreach (var group in new[] { SharedStatics.DateDetection, SharedStatics.GuidDetection })
+        {
+            if (group.TryGetValue(tokens, out _) && group.Find(tokens) is { Count: > 0 } detectionTokens)
+                yield return $"Error: {Quote(detectionTokens)} has no effect with {Quote(RustStatics.SerializationFrameworks.Find(tokens))}, because its dates and GUIDs are always strings.";
+        }
     }
 
     /// <summary>
@@ -376,6 +397,7 @@ internal sealed class ConfigHandler
         return new()
         {
             Visibility = RustStatics.Visibilities.GetValue(tokens),
+            SerializationFramework = RustStatics.SerializationFrameworks.GetValue(tokens),
             Derives = RustStatics.Derives.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),

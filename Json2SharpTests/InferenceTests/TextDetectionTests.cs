@@ -95,6 +95,21 @@ public sealed class TextDetectionTests
             "{0}: String,"
         ),
         // Everything is already text
+        ["Rust miniserde"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.Rust, RustOptions = new() { SerializationFramework = RustSerializationFramework.Miniserde, DetectDates = x, DetectGuids = y } },
+            [],
+            [],
+            [],
+            "{0}: String,"
+        ),
+        ["Rust plain"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.Rust, RustOptions = new() { SerializationFramework = RustSerializationFramework.None, DetectDates = x, DetectGuids = y } },
+            ["use chrono::", "day: NaiveDate,", "local: NaiveDateTime,", "instant: DateTime<FixedOffset>,", "days: Vec<Vec<NaiveDate>>,"],
+            ["use uuid::Uuid;", "guid: Uuid,", "guids: Vec<Vec<Uuid>>,"],
+            [],
+            "{0}: String,"
+        ),
+        // Everything is already text
         ["TypeScript interface"] = (
             static (x, y, _) => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { DetectDates = x, DetectGuids = y } },
             [],
@@ -150,6 +165,15 @@ public sealed class TextDetectionTests
     internal void DefaultTest(string target)
         => Assert.Equal(Json2Sharp.Parse(_input, _targets[target].CreateOptions(true, true, true)), Json2Sharp.Parse(_input, CreateDefaultOptions(target)));
 
+    [Fact]
+    internal void MiniserdeSwitchTest()
+    {
+        var createOptions = _targets["Rust miniserde"].CreateOptions;
+        var expectedOutput = Json2Sharp.Parse(_input, createOptions(true, true, true));
+
+        Assert.All([(true, false), (false, true), (false, false)], x => Assert.Equal(expectedOutput, Json2Sharp.Parse(_input, createOptions(x.Item1, x.Item2, true))));
+    }
+
     public static TheoryData<string> Targets
         => new(_targets.Keys);
 
@@ -168,6 +192,8 @@ public sealed class TextDetectionTests
             "Kotlin built-in" => new() { TargetLanguage = Language.Kotlin, KotlinOptions = new() { KotlinxTypeHandling = KotlinxTypeHandling.BuiltIn } },
             "Python" => new() { TargetLanguage = Language.Python },
             "Pydantic" => new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Pydantic } },
+            "Rust miniserde" => new() { TargetLanguage = Language.Rust, RustOptions = new() { SerializationFramework = RustSerializationFramework.Miniserde } },
+            "Rust plain" => new() { TargetLanguage = Language.Rust, RustOptions = new() { SerializationFramework = RustSerializationFramework.None } },
             "TypeScript interface" => new() { TargetLanguage = Language.TypeScript },
             "TypeScript type alias" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } },
             "Zod" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } },

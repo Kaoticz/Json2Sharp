@@ -118,6 +118,15 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("rust", RustSerializationFramework.Serde)]
+    [InlineData("rust serde", RustSerializationFramework.Serde)]
+    [InlineData("rust miniserde", RustSerializationFramework.Miniserde)]
+    [InlineData("rust noann", RustSerializationFramework.None)]
+    [InlineData("rust noannotation", RustSerializationFramework.None)]
+    public void RustSerializationFrameworkParsing(string args, RustSerializationFramework expectedFramework)
+        => Assert.Equal(expectedFramework, ParseValid(args).RustOptions.SerializationFramework);
+
+    [Theory]
     [InlineData("rust", RustDerives.Debug | RustDerives.Clone | RustDerives.PartialEq)]
     [InlineData("rust derive:", RustDerives.None)]
     [InlineData("rust derive:eq", RustDerives.Eq)]
@@ -410,6 +419,10 @@ public sealed class ConfigHandlerTests
     [InlineData("ind:2 ind:2")]
     [InlineData("rs derive:eq,hash derive:hash,eq,")]
     [InlineData("rs derive: derive:,")]
+    [InlineData("rs noann noannotation")]
+    [InlineData("rs noann nodate guid")]
+    [InlineData("rs serde date noguid")]
+    [InlineData("rs miniserde merge nodict derive:eq")]
     [InlineData("py nth")]
     [InlineData("py nth class")]
     [InlineData("py nth nopt")]
@@ -465,6 +478,7 @@ public sealed class ConfigHandlerTests
         Assert.Equal(3, errors.Count(x => x.StartsWith("Error:", StringComparison.Ordinal)));
         Assert.Single(errors, x => x.StartsWith("Valid options", StringComparison.Ordinal));
         Assert.Contains("  Visibility: pub (default); crate; private", errors);
+        Assert.Contains("  Serialization: serde (default); miniserde; noann, noannotation", errors);
         Assert.Contains("  Derives: derive: followed by comma-separated traits: debug, clone, partialeq, eq, hash, default (default: derive:debug,clone,partialeq)", errors);
         Assert.Contains("  Indentation amount: ind: followed by a number from 0 to 16 (default: ind:4)", errors);
     }
@@ -476,7 +490,9 @@ public sealed class ConfigHandlerTests
     [InlineData("py noduration", "noduration", "Python", "C#, Java, Kotlin")]
     [InlineData("rs noduration", "noduration", "Rust", "C#, Java, Kotlin")]
     [InlineData("rs duration", "duration", "Rust", "C#, Java, Kotlin")]
-    [InlineData("cs noann", "noann", "C#", "Java, Kotlin")]
+    [InlineData("cs noann", "noann", "C#", "Java, Kotlin, Rust")]
+    [InlineData("cs miniserde", "miniserde", "C#", "Rust")]
+    [InlineData("kt serde", "serde", "Kotlin", "Rust")]
     [InlineData("java struct", "struct", "Java", "C#")]
     [InlineData("java private", "private", "Java", "Rust")]
     [InlineData("cs private", "private", "C#", "Rust")]
@@ -524,6 +540,9 @@ public sealed class ConfigHandlerTests
     [InlineData("py th nth", "th", "nth")]
     [InlineData("py th nth pyd opt", "th", "nth")]
     [InlineData("rs pub crate", "pub", "crate")]
+    [InlineData("rs serde miniserde", "serde", "miniserde")]
+    [InlineData("rs miniserde noann nodate guid", "miniserde", "noann")]
+    [InlineData("rs miniserde date nodate", "date", "nodate")]
     [InlineData("rs derive:eq derive:hash", "derive:eq", "derive:hash")]
     [InlineData("ts interface type", "interface", "type")]
     [InlineData("ts interface type nodate", "interface", "type")]
@@ -593,6 +612,10 @@ public sealed class ConfigHandlerTests
     [InlineData("py nth dataclass", "nth", "dataclass")]
     [InlineData("py nth opt", "nth", "opt")]
     [InlineData("py nth class optional", "nth", "optional")]
+    [InlineData("rs miniserde date", "date", "miniserde")]
+    [InlineData("rs miniserde nodate", "nodate", "miniserde")]
+    [InlineData("rs miniserde guid", "guid", "miniserde")]
+    [InlineData("rs miniserde noguid", "noguid", "miniserde")]
     [InlineData("ts date", "date", "zod")]
     [InlineData("ts nodate", "nodate", "zod")]
     [InlineData("ts guid", "guid", "zod")]
@@ -628,6 +651,12 @@ public sealed class ConfigHandlerTests
 
         Assert.Equal(3, errors.Count);
         Assert.Contains(errors, x => x.Contains("\"jsdate\""));
+        Assert.Contains(errors, x => x.Contains("\"nodate\""));
+        Assert.Contains(errors, x => x.Contains("\"guid\""));
+
+        errors = ParseInvalid("rs miniserde nodate guid");
+
+        Assert.Equal(2, errors.Count);
         Assert.Contains(errors, x => x.Contains("\"nodate\""));
         Assert.Contains(errors, x => x.Contains("\"guid\""));
     }
