@@ -387,6 +387,10 @@ public sealed class ConfigHandlerTests
     [InlineData("dart", DartSerializationLibrary.JsonSerializable)]
     [InlineData("dart jsonserializable", DartSerializationLibrary.JsonSerializable)]
     [InlineData("dart Json_Serializable", DartSerializationLibrary.JsonSerializable)]
+    [InlineData("dart convert", DartSerializationLibrary.DartConvert)]
+    [InlineData("dart dartconvert mutable", DartSerializationLibrary.DartConvert)]
+    [InlineData("dart noann", DartSerializationLibrary.None)]
+    [InlineData("dart noannotation", DartSerializationLibrary.None)]
     public void DartSerializationLibraryParsing(string args, DartSerializationLibrary expectedLibrary)
         => Assert.Equal(expectedLibrary, ParseValid(args).DartOptions.SerializationLibrary);
 
@@ -415,7 +419,7 @@ public sealed class ConfigHandlerTests
     {
         var errors = ParseInvalid("dart bogus");
 
-        Assert.Contains("  Serialization: jsonserializable, json_serializable (default)", errors);
+        Assert.Contains("  Serialization: jsonserializable, json_serializable (default); convert, dartconvert; noann, noannotation", errors);
         Assert.Contains("  Mutability: final (default); mutable", errors);
         Assert.Contains("  Indentation character: space (default); tab", errors);
         Assert.Contains("  Indentation amount: ind: followed by a number from 0 to 16 (default: ind:2 with spaces, ind:1 with tabs)", errors);
@@ -602,7 +606,7 @@ public sealed class ConfigHandlerTests
     [InlineData("py noduration", "noduration", "Python", "C#, Java, Kotlin")]
     [InlineData("rs noduration", "noduration", "Rust", "C#, Java, Kotlin")]
     [InlineData("rs duration", "duration", "Rust", "C#, Java, Kotlin")]
-    [InlineData("cs noann", "noann", "C#", "Go, Java, Kotlin, Rust")]
+    [InlineData("cs noann", "noann", "C#", "Dart, Go, Java, Kotlin, Rust")]
     [InlineData("rs unexported", "unexported", "Rust", "Go")]
     [InlineData("go pub", "pub", "Go", "Rust")]
     [InlineData("cs miniserde", "miniserde", "C#", "Rust")]
@@ -683,6 +687,7 @@ public sealed class ConfigHandlerTests
     [InlineData("go package:models package:Models", "package:models", "package:Models")]
     [InlineData("date nodate", "date", "nodate")]
     [InlineData("dart final mutable", "final", "mutable")]
+    [InlineData("dart convert noann", "convert", "noann")]
     [InlineData("dart tab space", "tab", "space")]
     [InlineData("dart ind:2 ind:8", "ind:2", "ind:8")]
     [InlineData("merge nomerge", "merge", "nomerge")]

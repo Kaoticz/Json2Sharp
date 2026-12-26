@@ -13,7 +13,9 @@ internal static class DartStatics
     /// </summary>
     public static ChoiceGroup<DartSerializationLibrary> SerializationLibraries { get; } = new(
         "Serialization",
-        (DartSerializationLibrary.JsonSerializable, ["jsonserializable", "json_serializable"])
+        (DartSerializationLibrary.JsonSerializable, ["jsonserializable", "json_serializable"]),
+        (DartSerializationLibrary.DartConvert, ["convert", "dartconvert"]),
+        (DartSerializationLibrary.None, ["noann", "noannotation"])
     );
 
     /// <summary>

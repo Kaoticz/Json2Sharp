@@ -672,7 +672,13 @@ public static class Json2Sharp
                 => new TypeScriptZodEmitter(options.TypeScriptOptions),
             Language.TypeScript => new TypeScriptTypeEmitter(options.TypeScriptOptions),
             Language.Go => new GoStructEmitter(options.GoOptions),
-            Language.Dart => new DartJsonSerializableEmitter(options.DartOptions),
+            Language.Dart => options.DartOptions.SerializationLibrary switch
+            {
+                DartSerializationLibrary.JsonSerializable => new DartJsonSerializableEmitter(options.DartOptions),
+                DartSerializationLibrary.DartConvert => new DartConvertEmitter(options.DartOptions),
+                DartSerializationLibrary.None => new DartPlainEmitter(options.DartOptions),
+                _ => throw new UnreachableException($"Dart serialization library of type \"{options.DartOptions.SerializationLibrary}\" was not implemented.")
+            },
             _ => throw new UnreachableException($"Emitter for language {options.TargetLanguage} was not implemented."),
         };
     }

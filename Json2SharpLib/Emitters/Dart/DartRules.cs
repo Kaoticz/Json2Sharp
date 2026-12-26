@@ -44,6 +44,16 @@ internal sealed class DartRules(Json2SharpDartOptions options) : AliasedLanguage
     }.ToFrozenSet();
 
     /// <summary>
+    /// The names of the variables used by the code that converts classes without packages. Nested variables have a number at the end.
+    /// </summary>
+    private static readonly FrozenSet<string> _conversionVariables = new[] { "item", "json", "key", "value" }.ToFrozenSet();
+
+    /// <summary>
+    /// Whether the conversion code is part of the output.
+    /// </summary>
+    private readonly bool _hasConversionCode = options.SerializationLibrary is DartSerializationLibrary.DartConvert;
+
+    /// <summary>
     /// The names of types that would hide something used by the code of the selected library, including its variables.
     /// </summary>
     private readonly FrozenSet<string> _libraryTypeNames = GetLibraryTypeNames(options.SerializationLibrary).ToFrozenSet();
@@ -63,6 +73,7 @@ internal sealed class DartRules(Json2SharpDartOptions options) : AliasedLanguage
         return typeName.StartsWith('_')    // Private
             || _coreNames.Contains(typeName)
             || _libraryTypeNames.Contains(typeName)
+            || (_hasConversionCode && _conversionVariables.Contains(typeName.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9')))
             || Keywords.Dart.Contains(typeName)
             || Keywords.DartBuiltIn.Contains(typeName);
     }
@@ -147,6 +158,7 @@ internal sealed class DartRules(Json2SharpDartOptions options) : AliasedLanguage
         return library switch
         {
             DartSerializationLibrary.JsonSerializable => ["JsonKey", "JsonSerializable", "e", "fromJson", "instance", "json", "k", "toJson"],
+            DartSerializationLibrary.DartConvert => ["fromJson", "toJson"],
             _ => []
         };
     }
@@ -160,7 +172,7 @@ internal sealed class DartRules(Json2SharpDartOptions options) : AliasedLanguage
     {
         return library switch
         {
-            DartSerializationLibrary.JsonSerializable => ["fromJson", "toJson"],
+            DartSerializationLibrary.JsonSerializable or DartSerializationLibrary.DartConvert => ["fromJson", "toJson"],
             _ => []
         };
     }

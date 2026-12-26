@@ -106,6 +106,29 @@ public sealed class DartNamingTests
     }
 
     [Theory]
+    // Members of the generated code
+    [InlineData(DartSerializationLibrary.DartConvert, "fromJson", "fromJsonValue")]
+    [InlineData(DartSerializationLibrary.DartConvert, "toJson", "toJsonValue")]
+    [InlineData(DartSerializationLibrary.None, "fromJson", "fromJson")]
+    [InlineData(DartSerializationLibrary.None, "toJson", "toJson")]
+    [InlineData(DartSerializationLibrary.None, "hashCode", "hashCodeValue")]
+    internal void LibraryFieldNameTest(DartSerializationLibrary library, string key, string expectedName)
+        => Assert.Equal(expectedName, Assert.Single(DartTestUtils.GetFields(DartTestUtils.ParseKeys(new() { SerializationLibrary = library }, key))).Name);
+
+    [Theory]
+    [InlineData(DartSerializationLibrary.DartConvert, "json", "item", "item2", "key", "value3", "toJson")]
+    internal void LibraryTypeNameTest(DartSerializationLibrary library, params string[] names)
+    {
+        var rules = Json2Sharp.GetLanguageRules(DartTestUtils.ToOptions(new() { SerializationLibrary = library }));
+
+        Assert.All(names, x => Assert.False(rules.IsValidTypeName(x), x));
+        Assert.All(names, x => Assert.True(Json2Sharp.GetLanguageRules(DartTestUtils.ToOptions(new() { SerializationLibrary = DartSerializationLibrary.None })).IsValidTypeName(x), x));
+
+        // The names that are only used by other libraries are available.
+        Assert.True(Json2Sharp.GetLanguageRules(DartTestUtils.ToOptions(new() { SerializationLibrary = DartSerializationLibrary.None })).IsValidTypeName("JsonKey"));
+    }
+
+    [Theory]
     [InlineData("it's", @"it\'s")]
     [InlineData("a\"b", "a\"b")]
     [InlineData(@"a\b", @"a\\b")]

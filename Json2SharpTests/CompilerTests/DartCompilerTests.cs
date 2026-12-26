@@ -107,13 +107,18 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
         var packageFolder = Path.Combine(folder, "package");
         var environment = CreateEnvironment(Path.Combine(folder, "home"));
 
+        // Plain classes discard the keys, so they are only analyzed.
+        var convertedOutputs = outputs
+            .Where(x => x.Options.DartOptions.SerializationLibrary is not DartSerializationLibrary.None)
+            .ToArray();
+
         foreach (var output in outputs)
         {
             WriteFile(output.Code + '\n', packageFolder, "lib", output.Id, $"{output.Options.DartOptions.FileName}.dart");
             WriteFile(output.TestCase.Input, packageFolder, "inputs", $"{output.Id}.json");
         }
 
-        WriteFile(CreateCheckProgram(outputs), packageFolder, "bin", "check.dart");
+        WriteFile(CreateCheckProgram(outputs, convertedOutputs), packageFolder, "bin", "check.dart");
         Directory.CreateDirectory(Path.Combine(packageFolder, "outputs"));
 
         foreach (var fileName in _packageFiles)
@@ -135,7 +140,7 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
         if (await RunAsync("run", "bin/check.dart") is { IsSuccess: false } checkResult)
             return checkResult;
 
-        var differences = outputs
+        var differences = convertedOutputs
             .SelectMany(x => GetDifferences(x, File.ReadAllText(Path.Combine(packageFolder, "outputs", $"{x.Id}.json"))))
             .ToArray();
 
@@ -193,11 +198,12 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
     /// Creates the program that converts the JSON data of all generated code.
     /// </summary>
     /// <param name="outputs">The generated code.</param>
+    /// <param name="convertedOutputs">The code that can convert JSON data.</param>
     /// <returns>The code of the program.</returns>
-    private static string CreateCheckProgram(IReadOnlyList<GeneratedCode> outputs)
+    private static string CreateCheckProgram(IReadOnlyList<GeneratedCode> outputs, IReadOnlyList<GeneratedCode> convertedOutputs)
     {
         var imports = outputs.Select(x => $"import 'package:json2sharp_tests/{x.Id}/{Uri.EscapeDataString(x.Options.DartOptions.FileName!)}.dart' as {x.Id};");
-        var conversions = outputs.Select(x => $"  '{x.Id}': (json) => {x.Id}.{GetRootName(x)}.fromJson(json).toJson(),");
+        var conversions = convertedOutputs.Select(x => $"  '{x.Id}': (json) => {x.Id}.{GetRootName(x)}.fromJson(json).toJson(),");
 
         // This only compiles if the fields can be changed.
         var assignments = outputs

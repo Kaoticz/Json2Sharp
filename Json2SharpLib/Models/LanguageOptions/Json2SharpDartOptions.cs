@@ -22,7 +22,8 @@ public sealed record Json2SharpDartOptions : BaseLanguageOptions
     /// Default is <see cref="DartSerializationLibrary.JsonSerializable"/>.
     /// </summary>
     /// <remarks>
-    /// The generated code may refer to files that have to be created by <c>build_runner</c>. Their names are based on the name of the root
+    /// Except for <see cref="DartSerializationLibrary.DartConvert"/> and <see cref="DartSerializationLibrary.None"/>, the generated code refers
+    /// to files that have to be created by <c>build_runner</c>. Their names are based on the name of the root
     /// type in snake_case, so the code for <c>MyType</c> should be saved to <c>my_type.dart</c>.
     /// </remarks>
     public DartSerializationLibrary SerializationLibrary { get; init; } = DartSerializationLibrary.JsonSerializable;
