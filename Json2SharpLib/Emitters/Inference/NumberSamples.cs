@@ -10,19 +10,10 @@ namespace Json2SharpLib.Emitters.Inference;
 /// </summary>
 internal sealed class NumberSamples
 {
-    /// <summary>
-    /// The largest integer magnitude up to which a single-precision floating point number represents every integer exactly.
-    /// </summary>
-    private const int _maxExactSingleInteger = 16_777_216;
-
-    private static readonly BigInteger _minDecimal = new(decimal.MinValue);
-    private static readonly BigInteger _maxDecimal = new(decimal.MaxValue);
-
     private BigInteger? _minInteger;
     private BigInteger? _maxInteger;
-    private bool _hasDouble;
-    private bool _hasDecimal;
-    private bool _hasNonDecimal;
+    private bool _exceedsDouble;
+    private bool _exceedsDecimal;
 
     /// <summary>
     /// Whether any of the numbers has a fraction or an exponent.
@@ -35,16 +26,10 @@ internal sealed class NumberSamples
     public bool HasNegativeZero { get; private set; }
 
     /// <summary>
-    /// Whether single precision is enough for all numbers.
-    /// </summary>
-    public bool FitsSingle
-        => !_hasDouble && !_hasDecimal && FitsRange(-_maxExactSingleInteger, _maxExactSingleInteger);
-
-    /// <summary>
-    /// Whether any of the numbers needs the precision of a <see langword="decimal"/> and all of them fit its range.
+    /// Whether there are fractions and only a <see langword="decimal"/> preserves the value of all numbers, including the integers.
     /// </summary>
     public bool RequiresDecimal
-        => _hasDecimal && !_hasNonDecimal && FitsRange(_minDecimal, _maxDecimal);
+        => HasFraction && _exceedsDouble && !_exceedsDecimal;
 
     /// <summary>
     /// Adds a JSON number.
@@ -52,6 +37,9 @@ internal sealed class NumberSamples
     /// <param name="jsonElement">The JSON number.</param>
     public void Add(JsonElement jsonElement)
     {
+        _exceedsDouble |= !jsonElement.IsPreservedByDouble();
+        _exceedsDecimal |= !jsonElement.IsPreservedByDecimal();
+
         if (jsonElement.IsInteger())
         {
             var rawNumber = jsonElement.GetRawText();
@@ -64,12 +52,7 @@ internal sealed class NumberSamples
             return;
         }
 
-        var type = jsonElement.ToBclType();
-
         HasFraction = true;
-        _hasDouble |= type == typeof(double);
-        _hasDecimal |= type == typeof(decimal);
-        _hasNonDecimal |= !jsonElement.TryGetDecimal(out _);
     }
 
     /// <summary>

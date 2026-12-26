@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Any, Self
-from datetime import datetime, timedelta
+from datetime import datetime
 from uuid import UUID
 
 
@@ -42,7 +42,7 @@ class thing:
 class custom_handle_types:
     id: UUID
     date: datetime
-    duration: timedelta
+    duration: str
     null_thing: object | None
     empty_thing: object
     thing: list[thing]

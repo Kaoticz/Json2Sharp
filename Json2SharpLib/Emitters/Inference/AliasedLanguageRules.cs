@@ -46,9 +46,7 @@ internal abstract class AliasedLanguageRules(Language language, Func<string, str
     public override string GetNumberType(NumberSamples numbers)
     {
         var type = (numbers.HasFraction)
-            ? (numbers.FitsSingle) ? typeof(float)
-                : (numbers.RequiresDecimal) ? typeof(decimal)
-                : typeof(double)
+            ? (numbers.RequiresDecimal) ? typeof(decimal) : typeof(double)
             : _integerTypes.FirstOrDefault(x => numbers.FitsRange(x.Min, x.Max)).Type ?? typeof(BigInteger);
 
         return J2SUtils.GetAliasName(type, _language);

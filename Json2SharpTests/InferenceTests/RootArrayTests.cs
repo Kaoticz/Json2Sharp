@@ -65,16 +65,16 @@ public sealed class RootArrayTests
 
     [Theory]
     // All values of a key are taken into account
-    [InlineData("C# record", "string[] A", "float N", "uint M", "string? V")]
-    [InlineData("C# class", "string[] A", "float N", "uint M", "string? V")]
-    [InlineData("C# struct", "string[] A", "float N", "uint M", "string? V")]
-    [InlineData("Java record", "@NonNull List<String> a", "@NonNull Float n", "@NonNull Long m", "@Nullable String v")]
-    [InlineData("Java class", "List<String> a", "Float n", "Long m", "String v")]
-    [InlineData("Kotlin", "a: List<String>", "n: Float", "m: Long", "v: String?")]
+    [InlineData("C# record", "string[] A", "double N", "uint M", "string? V")]
+    [InlineData("C# class", "string[] A", "double N", "uint M", "string? V")]
+    [InlineData("C# struct", "string[] A", "double N", "uint M", "string? V")]
+    [InlineData("Java record", "@NonNull List<String> a", "@NonNull Double n", "@NonNull Long m", "@Nullable String v")]
+    [InlineData("Java class", "List<String> a", "Double n", "Long m", "String v")]
+    [InlineData("Kotlin", "a: List<String>", "n: Double", "m: Long", "v: String?")]
     [InlineData("Python class", "a: list[str]", "n: float", "m: int", "v: str | None")]
     [InlineData("Python data class", "a: list[str]", "n: float", "m: int", "v: str | None")]
     [InlineData("Pydantic", "a: Annotated[list[str],", "n: Annotated[float,", "m: Annotated[int,", "v: Annotated[str | None,")]
-    [InlineData("Rust", "a: Vec<String>", "n: f32", "m: u32", "v: Option<String>")]
+    [InlineData("Rust", "a: Vec<String>", "n: f64", "m: u32", "v: Option<String>")]
     internal void MergedValuesTest(string target, params string[] expectedMembers)
     {
         const string first = """{"a":["6c33ac26-953b-46bf-8a5d-a34e1b99e5df"],"n":1,"m":1,"v":null}""";

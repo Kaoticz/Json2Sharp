@@ -12,10 +12,10 @@ public sealed class Root
     public required int?[] NullableIntArray { get; init; }
 
     [JsonPropertyName("float_array")]
-    public required float[] FloatArray { get; init; }
+    public required double[] FloatArray { get; init; }
 
     [JsonPropertyName("nullable_float_array")]
-    public required float?[] NullableFloatArray { get; init; }
+    public required double?[] NullableFloatArray { get; init; }
 
     [JsonPropertyName("string_array")]
     public required string[] StringArray { get; init; }

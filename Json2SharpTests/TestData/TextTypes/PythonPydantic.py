@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Annotated
-from datetime import datetime, timedelta
+from datetime import datetime
 from uuid import UUID
 
 
@@ -8,9 +8,9 @@ class Root(BaseModel):
     text: Annotated[str, Field(alias='text')]
     empty_text: Annotated[str, Field(alias='empty_text')]
     nullable_text: Annotated[object | None, Field(alias='nullable_text')]
-    timespan: Annotated[timedelta, Field(alias='timespan')]
-    timespans: Annotated[list[timedelta], Field(alias='timespans')]
-    nullable_timespans: Annotated[list[timedelta | None], Field(alias='nullable_timespans')]
+    timespan: Annotated[str, Field(alias='timespan')]
+    timespans: Annotated[list[str], Field(alias='timespans')]
+    nullable_timespans: Annotated[list[str | None], Field(alias='nullable_timespans')]
     date_time_offset: Annotated[datetime, Field(alias='date_time_offset')]
     date_time_offset_array: Annotated[list[datetime], Field(alias='date_time_offset_array')]
     date_time_offset_nullable_array: Annotated[list[datetime | None], Field(alias='date_time_offset_nullable_array')]

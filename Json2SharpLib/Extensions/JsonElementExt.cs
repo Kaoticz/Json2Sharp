@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 
@@ -27,13 +28,26 @@ internal static class JsonElementExt
     }
 
     /// <summary>
-    /// Checks if the number stored in this <paramref name="jsonElement"/> fits in a single-precision floating point number.
+    /// Checks if the number stored in this <paramref name="jsonElement"/> is the same after being read as a <see langword="double"/> and written again.
     /// </summary>
     /// <param name="jsonElement">This JSON element.</param>
-    /// <returns><see langword="true"/> if single precision is enough, <see langword="false"/> otherwise.</returns>
+    /// <returns><see langword="true"/> if the value is preserved, <see langword="false"/> otherwise.</returns>
     /// <exception cref="InvalidOperationException">Occurs when <paramref name="jsonElement"/> is not a number.</exception>
-    public static bool IsSinglePrecision(this JsonElement jsonElement)
-        => jsonElement.TryGetSingle(out var floatValue) && !float.IsInfinity(floatValue) && !HasDecimalPrecisionOver(jsonElement, 7);
+    public static bool IsPreservedByDouble(this JsonElement jsonElement)
+    {
+        return jsonElement.TryGetDouble(out var value)
+            && double.IsFinite(value)
+            && IsSameNumber(jsonElement.GetRawText(), value.ToString("R", CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>
+    /// Checks if the number stored in this <paramref name="jsonElement"/> is the same after being read as a <see langword="decimal"/> and written again.
+    /// </summary>
+    /// <param name="jsonElement">This JSON element.</param>
+    /// <returns><see langword="true"/> if the value is preserved, <see langword="false"/> otherwise.</returns>
+    /// <exception cref="InvalidOperationException">Occurs when <paramref name="jsonElement"/> is not a number.</exception>
+    public static bool IsPreservedByDecimal(this JsonElement jsonElement)
+        => jsonElement.TryGetDecimal(out var value) && IsSameNumber(jsonElement.GetRawText(), value.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>
     /// Checks if the number stored in this <paramref name="jsonElement"/> has neither a fraction nor an exponent.
@@ -76,7 +90,7 @@ internal static class JsonElementExt
             return typeof(DateTimeOffset);
         else if (jsonElement.TryGetDateTime(out _))
             return typeof(DateTime);
-        else if (TimeSpan.TryParse(jsonElement.GetString(), out _))
+        else if (IsDuration(jsonElement.GetString()!))
             return typeof(TimeSpan);
         else
             return typeof(string);
@@ -100,28 +114,49 @@ internal static class JsonElementExt
             return typeof(ulong);
         else if (jsonElement.IsInteger())
             return typeof(BigInteger);
-        else if (jsonElement.IsSinglePrecision())
-            return typeof(float);
-        else if (HasDecimalPrecisionOver(jsonElement, 16) && jsonElement.TryGetDecimal(out _))
-            return typeof(decimal);
         else
-            return typeof(double);
+            return (!jsonElement.IsPreservedByDouble() && jsonElement.IsPreservedByDecimal()) ? typeof(decimal) : typeof(double);
     }
 
     /// <summary>
-    /// Determines whether the specified <paramref name="jsonElement"/> has a decimal precision over <paramref name="decimalPrecision"/>.
+    /// Checks if the specified <paramref name="text"/> represents a duration.
     /// </summary>
-    /// <param name="jsonElement">The JSON element to be processed.</param>
-    /// <param name="decimalPrecision">The amount of decimal digits the value must at least have.</param>
-    /// <returns><see langword="true"/> if the value has over the specified amount of decimal digits, <see langword="false"/> otherwise.</returns>
-    private static bool HasDecimalPrecisionOver(JsonElement jsonElement, int decimalPrecision)
+    /// <param name="text">The text to be checked.</param>
+    /// <returns><see langword="true"/> if the text is a duration, <see langword="false"/> otherwise.</returns>
+    /// <remarks>Whole numbers are valid durations for <see cref="TimeSpan"/>, but they are usually codes or identifiers.</remarks>
+    private static bool IsDuration(string text)
+        => text.Contains(':') && TimeSpan.TryParse(text, CultureInfo.InvariantCulture, out _);
+
+    /// <summary>
+    /// Checks if two numbers have the same value, regardless of how they are written.
+    /// </summary>
+    /// <param name="left">The first number, as valid JSON.</param>
+    /// <param name="right">The second number, as valid JSON.</param>
+    /// <returns><see langword="true"/> if the numbers are equal, <see langword="false"/> otherwise.</returns>
+    private static bool IsSameNumber(string left, string right)
+        => Normalize(left) == Normalize(right);
+
+    /// <summary>
+    /// Splits a number into its significant digits and the power of ten they are multiplied by.
+    /// </summary>
+    /// <param name="number">The number, as valid JSON.</param>
+    /// <returns>The parts of the number, which are equal for all representations of the same value.</returns>
+    private static (bool IsNegative, string Digits, BigInteger Exponent) Normalize(string number)
     {
-        var value = jsonElement.ToString().AsSpan();
-        var endIndex = value.IndexOf('E');
+        var exponentIndex = number.AsSpan().IndexOfAny('e', 'E');
+        var exponent = (exponentIndex is -1)
+            ? BigInteger.Zero
+            : BigInteger.Parse(number.AsSpan(exponentIndex + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
 
-        if (endIndex is -1)
-            endIndex = value.Length - 1;
+        var isNegative = number[0] is '-';
+        var mantissa = number[((isNegative) ? 1 : 0)..((exponentIndex is -1) ? number.Length : exponentIndex)];
+        var pointIndex = mantissa.IndexOf('.');
+        var fractionLength = (pointIndex is -1) ? 0 : mantissa.Length - pointIndex - 1;
+        var digits = mantissa.Replace(".", string.Empty).TrimStart('0');
+        var significantDigits = digits.TrimEnd('0');
 
-        return value[(value.IndexOf('.') + 1)..endIndex].Length > decimalPrecision;
+        return (significantDigits.Length is 0)
+            ? (false, string.Empty, BigInteger.Zero)
+            : (isNegative, significantDigits, exponent - fractionLength + digits.Length - significantDigits.Length);
     }
 }

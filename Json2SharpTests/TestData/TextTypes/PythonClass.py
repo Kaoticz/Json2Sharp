@@ -1,5 +1,5 @@
 from typing import Any, Self
-from datetime import datetime, timedelta
+from datetime import datetime
 from uuid import UUID
 
 
@@ -9,9 +9,9 @@ class Root:
         text: str,
         empty_text: str,
         nullable_text: object | None,
-        timespan: timedelta,
-        timespans: list[timedelta],
-        nullable_timespans: list[timedelta | None],
+        timespan: str,
+        timespans: list[str],
+        nullable_timespans: list[str | None],
         date_time_offset: datetime,
         date_time_offset_array: list[datetime],
         date_time_offset_nullable_array: list[datetime | None],
@@ -22,9 +22,9 @@ class Root:
         self.text: str = text
         self.empty_text: str = empty_text
         self.nullable_text: object | None = nullable_text
-        self.timespan: timedelta = timespan
-        self.timespans: list[timedelta] = timespans
-        self.nullable_timespans: list[timedelta | None] = nullable_timespans
+        self.timespan: str = timespan
+        self.timespans: list[str] = timespans
+        self.nullable_timespans: list[str | None] = nullable_timespans
         self.date_time_offset: datetime = date_time_offset
         self.date_time_offset_array: list[datetime] = date_time_offset_array
         self.date_time_offset_nullable_array: list[datetime | None] = date_time_offset_nullable_array

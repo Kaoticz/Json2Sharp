@@ -29,6 +29,13 @@ public sealed partial class PythonInferenceTests
     [InlineData("list[UUID]", "list[UUID]", $"[{_guid},{_guid}]")]
     [InlineData("list[str]", "list[str]", $"[{_guid},\"text\"]")]
     [InlineData("list[str]", "list[str]", $"[\"text\",{_date}]")]
+    [InlineData("str", "str", "\"12345\"")]
+    [InlineData("str", "str", "\"5551234\"")]
+    [InlineData("str", "str", "\"-5\"")]
+    [InlineData("str", "str", "\"1.2\"")]
+    [InlineData("str", "str", "\"12:30\"")]
+    [InlineData("str", "str", "\"00:00:01\"")]
+    [InlineData("str", "str", "\"1.02:03:04.5\"")]
     // Different kinds
     [InlineData("list[object | None]", "list[Optional[object]]", """[1,"a",null]""")]
     // Empty objects

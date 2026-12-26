@@ -2,19 +2,19 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Root {
     @JsonProperty("float")
-    private Float floatValue;
+    private Double floatValue;
 
     @JsonProperty("double")
-    private Float doubleValue;
+    private Double doubleValue;
 
     @JsonProperty("decimal")
-    private Float decimal;
+    private Double decimal;
 
     @JsonProperty("nullable_float")
     private Object nullableFloat;
 
     @JsonProperty("float_number")
-    private Float floatNumber;
+    private Double floatNumber;
 
     @JsonProperty("double_number")
     private Double doubleNumber;
@@ -22,27 +22,27 @@ public class Root {
     @JsonProperty("decimal_number")
     private Double decimalNumber;
 
-    public Float getFloatValue() {
+    public Double getFloatValue() {
         return floatValue;
     }
 
-    public void setFloatValue(Float floatValue) {
+    public void setFloatValue(Double floatValue) {
         this.floatValue = floatValue;
     }
 
-    public Float getDoubleValue() {
+    public Double getDoubleValue() {
         return doubleValue;
     }
 
-    public void setDoubleValue(Float doubleValue) {
+    public void setDoubleValue(Double doubleValue) {
         this.doubleValue = doubleValue;
     }
 
-    public Float getDecimal() {
+    public Double getDecimal() {
         return decimal;
     }
 
-    public void setDecimal(Float decimal) {
+    public void setDecimal(Double decimal) {
         this.decimal = decimal;
     }
 
@@ -54,11 +54,11 @@ public class Root {
         this.nullableFloat = nullableFloat;
     }
 
-    public Float getFloatNumber() {
+    public Double getFloatNumber() {
         return floatNumber;
     }
 
-    public void setFloatNumber(Float floatNumber) {
+    public void setFloatNumber(Double floatNumber) {
         this.floatNumber = floatNumber;
     }
 

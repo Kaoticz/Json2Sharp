@@ -14,7 +14,6 @@ namespace Json2SharpLib.Emitters.Rust;
 /// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated struct.</param>
 internal sealed partial class RustRules(Func<string, string> typeNameHandler) : LanguageRules(typeNameHandler)
 {
-    public const string Float32 = "f32";
     public const string Float64 = "f64";
     public const string Uuid = "Uuid";
     public const string DateTime = "DateTime<FixedOffset>";
@@ -96,11 +95,8 @@ internal sealed partial class RustRules(Func<string, string> typeNameHandler) : 
     /// <inheritdoc />
     public override string GetNumberType(NumberSamples numbers)
     {
-        if (numbers.HasFraction)
-            return (numbers.FitsSingle) ? Float32 : Float64;
-
         // serde_json reads "-0" as a floating point number and refuses to convert it to an integer.
-        return (numbers.HasNegativeZero)
+        return (numbers.HasFraction || numbers.HasNegativeZero)
             ? Float64
             : _integerTypes.FirstOrDefault(x => numbers.FitsRange(x.Min, x.Max)).Name ?? Float64;
     }

@@ -83,7 +83,7 @@ public sealed class PythonDataTests
 
     [Theory]
     [InlineData(_date, "datetime", "from datetime import datetime\n")]
-    [InlineData(_duration, "timedelta", "from datetime import timedelta\n")]
+    [InlineData(_duration, "str", "")]
     [InlineData(_guid, "UUID", "from uuid import UUID\n")]
     [InlineData($"[{_date}]", "list[datetime]", "from datetime import datetime\n")]
     [InlineData("18446744073709551616", "int", "")]
@@ -102,7 +102,7 @@ public sealed class PythonDataTests
 
     [Fact]
     internal void AllImportsTest()
-        => Assert.Contains("Self\nfrom datetime import datetime, timedelta\nfrom uuid import UUID\n\n\n", PythonTestUtils.Parse($$"""{"a":{{_duration}},"b":[{{_guid}}],"c":{{_date}}}"""));
+        => Assert.Contains("Self\nfrom datetime import datetime\nfrom uuid import UUID\n\n\n", PythonTestUtils.Parse($$"""{"a":{{_duration}},"b":[{{_guid}}],"c":{{_date}}}"""));
 
     [Theory]
     [InlineData("class", "class_")]

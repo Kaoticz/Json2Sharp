@@ -1,5 +1,6 @@
 using Json2SharpLib;
 using Json2SharpLib.Models;
+using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 
@@ -15,6 +16,11 @@ public sealed class ParsePropertiesTests
     [InlineData("\"2024-05-19\"", typeof(DateTimeOffset))]
     [InlineData("\"2024-05-19T01:23:10Z\"", typeof(DateTimeOffset))]
     [InlineData("\"00:00:01\"", typeof(TimeSpan))]
+    [InlineData("\"12:30\"", typeof(TimeSpan))]
+    [InlineData("\"1.02:03:04.5\"", typeof(TimeSpan))]
+    [InlineData("\"12345\"", typeof(string))]
+    [InlineData("\"-5\"", typeof(string))]
+    [InlineData("\"1.2\"", typeof(string))]
     // Integers
     [InlineData("1", typeof(int))]
     [InlineData("-2147483648", typeof(int))]
@@ -25,11 +31,15 @@ public sealed class ParsePropertiesTests
     [InlineData("18446744073709551616", typeof(BigInteger))]
     [InlineData("-9223372036854775809", typeof(BigInteger))]
     // Fractions
-    [InlineData("1.5", typeof(float))]
-    [InlineData("3.4028235E+38", typeof(float))]
+    [InlineData("1.5", typeof(double))]
+    [InlineData("3.4028235E+38", typeof(double))]
     [InlineData("1.23456789012", typeof(double))]
     [InlineData("1.7976931348623157E+308", typeof(double))]
+    [InlineData("123456.789", typeof(double))]
+    [InlineData("1.50000000000000000000", typeof(double))]
+    [InlineData("1.23456789012345678901e+300", typeof(double))]
     [InlineData("7.9228162514264337593543950335", typeof(decimal))]
+    [InlineData("12345678901234567.25", typeof(decimal))]
     // Others
     [InlineData("true", typeof(bool))]
     [InlineData("false", typeof(bool))]
@@ -56,6 +66,33 @@ public sealed class ParsePropertiesTests
         {
             Assert.Equal(expectedType, parsed.BclType);
             Assert.Equal(value, parsed.JsonElement.GetRawText());
+        }
+    }
+
+    [Theory]
+    [InlineData("de-DE")]
+    [InlineData("fi-FI")]
+    [InlineData("ar-SA")]
+    internal void DurationCultureTest(string cultureName)
+    {
+        var originalCulture = CultureInfo.CurrentCulture;
+
+        // Some systems don't have the data of all cultures, so the separators are also changed explicitly.
+        var culture = new CultureInfo(cultureName, false);
+        culture.NumberFormat.NumberDecimalSeparator = ",";
+        culture.DateTimeFormat.TimeSeparator = ".";
+
+        CultureInfo.CurrentCulture = culture;
+
+        try
+        {
+            Assert.Equal(typeof(TimeSpan), Assert.Single(Parse("""["1.02:03:04.5"]""")).BclType);
+            Assert.Equal(typeof(string), Assert.Single(Parse("""["1.02:03:04,5"]""")).BclType);
+            Assert.Equal(typeof(string), Assert.Single(Parse("""["12.30"]""")).BclType);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = originalCulture;
         }
     }
 
@@ -86,7 +123,7 @@ public sealed class ParsePropertiesTests
     [InlineData("""{"a":[1,2]}""", "a:Int32[](:Int32 :Int32)")]
     [InlineData("""{"a":[],"b":{}}""", "a:Object[] b:Object")]
     [InlineData("""{"a":[1,"x",null,{"b":[true]}]}""", "a:Object[](:Int32 :String :Object :Object(b:Boolean[](:Boolean)))")]
-    [InlineData("""[{"a":1},[2.5]]""", ":Object(a:Int32) :Single[](:Single)")]
+    [InlineData("""[{"a":1},[2.5]]""", ":Object(a:Int32) :Double[](:Double)")]
     [InlineData("[[[1]]]", ":Int32[][](:Int32[](:Int32))")]
     internal void ChildrenTest(string input, string expectedProperties)
     {

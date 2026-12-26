@@ -13,10 +13,10 @@ public class Root {
     private List<Integer> nullableIntArray = new ArrayList<>();
 
     @JsonProperty("float_array")
-    private List<Float> floatArray = new ArrayList<>();
+    private List<Double> floatArray = new ArrayList<>();
 
     @JsonProperty("nullable_float_array")
-    private List<Float> nullableFloatArray = new ArrayList<>();
+    private List<Double> nullableFloatArray = new ArrayList<>();
 
     @JsonProperty("string_array")
     private List<String> stringArray = new ArrayList<>();
@@ -69,19 +69,19 @@ public class Root {
         this.nullableIntArray = nullableIntArray;
     }
 
-    public List<Float> getFloatArray() {
+    public List<Double> getFloatArray() {
         return floatArray;
     }
 
-    public void setFloatArray(List<Float> floatArray) {
+    public void setFloatArray(List<Double> floatArray) {
         this.floatArray = floatArray;
     }
 
-    public List<Float> getNullableFloatArray() {
+    public List<Double> getNullableFloatArray() {
         return nullableFloatArray;
     }
 
-    public void setNullableFloatArray(List<Float> nullableFloatArray) {
+    public void setNullableFloatArray(List<Double> nullableFloatArray) {
         this.nullableFloatArray = nullableFloatArray;
     }
 

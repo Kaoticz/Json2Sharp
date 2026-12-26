@@ -3,19 +3,19 @@ using System.Text.Json.Serialization;
 public sealed class Root
 {
     [JsonPropertyName("float")]
-    public required float Float { get; init; }
+    public required double Float { get; init; }
 
     [JsonPropertyName("double")]
-    public required float Double { get; init; }
+    public required double Double { get; init; }
 
     [JsonPropertyName("decimal")]
-    public required float Decimal { get; init; }
+    public required double Decimal { get; init; }
 
     [JsonPropertyName("nullable_float")]
     public required object? NullableFloat { get; init; }
 
     [JsonPropertyName("float_number")]
-    public required float FloatNumber { get; init; }
+    public required double FloatNumber { get; init; }
 
     [JsonPropertyName("double_number")]
     public required double DoubleNumber { get; init; }

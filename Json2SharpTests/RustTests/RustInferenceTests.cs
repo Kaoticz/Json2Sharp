@@ -30,10 +30,10 @@ public sealed class RustInferenceTests
     [InlineData("-170141183460469231731687303715884105729", "f64")]
     [InlineData("-0", "f64")] // serde_json refuses to read this as an integer
     // Fractions and exponents
-    [InlineData("1.5", "f32")]
-    [InlineData("1e2", "f32")]
-    [InlineData("1E2", "f32")]
-    [InlineData("-1.5", "f32")]
+    [InlineData("1.5", "f64")]
+    [InlineData("1e2", "f64")]
+    [InlineData("1E2", "f64")]
+    [InlineData("-1.5", "f64")]
     [InlineData("1.7976931348623157E+308", "f64")]
     [InlineData("0.123456789", "f64")]
     [InlineData("7.9228162514264337593543950335", "f64")]
@@ -59,7 +59,13 @@ public sealed class RustInferenceTests
     // Other strings
     [InlineData(_uuid, "Uuid")]
     [InlineData("\"6c33ac26953b46bf8a5da34e1b99e5df\"", "String")]
+    [InlineData("\"12345\"", "String")]
+    [InlineData("\"5551234\"", "String")]
+    [InlineData("\"-5\"", "String")]
+    [InlineData("\"1.2\"", "String")]
+    [InlineData("\"12:30\"", "String")]
     [InlineData("\"00:00:01\"", "String")]
+    [InlineData("\"1.02:03:04.5\"", "String")]
     [InlineData("\"\"", "String")]
     // Null and empty values
     [InlineData("null", "Option<serde_json::Value>")]
@@ -89,8 +95,8 @@ public sealed class RustInferenceTests
     [InlineData("i128", "-1", "18446744073709551615")]
     [InlineData("f64", "-1", "340282366920938463463374607431768211455")]
     // Integers with fractions
-    [InlineData("f32", "1", "2.5")]
-    [InlineData("f32", "-16777216", "2.5", "16777216")]
+    [InlineData("f64", "1", "2.5")]
+    [InlineData("f64", "-16777216", "2.5", "16777216")]
     [InlineData("f64", "16777217", "2.5")]
     [InlineData("f64", "2.5", "-16777217")]
     [InlineData("f64", "1", "0.123456789")]
@@ -153,7 +159,7 @@ public sealed class RustInferenceTests
             #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
             pub struct Groups {
                 pub id: Option<i64>,
-                pub ratio: Option<f32>,
+                pub ratio: Option<f64>,
                 pub tag: Option<Tag>,
             }
 

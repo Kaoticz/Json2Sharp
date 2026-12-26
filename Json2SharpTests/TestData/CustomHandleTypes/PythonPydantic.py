@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Annotated
-from datetime import datetime, timedelta
+from datetime import datetime
 from uuid import UUID
 
 
@@ -19,7 +19,7 @@ class thing(BaseModel):
 class custom_handle_types(BaseModel):
     id: Annotated[UUID, Field(alias='id')]
     date: Annotated[datetime, Field(alias='date')]
-    duration: Annotated[timedelta, Field(alias='duration')]
+    duration: Annotated[str, Field(alias='duration')]
     null_thing: Annotated[object | None, Field(alias='null_thing')]
     empty_thing: Annotated[object, Field(alias='empty_thing')]
     thing: Annotated[list[thing], Field(alias='thing')]

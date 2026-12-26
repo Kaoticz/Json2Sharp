@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Any, Self
-from datetime import datetime, timedelta
+from datetime import datetime
 from uuid import UUID
 
 
@@ -9,9 +9,9 @@ class Root:
     text: str
     empty_text: str
     nullable_text: object | None
-    timespan: timedelta
-    timespans: list[timedelta]
-    nullable_timespans: list[timedelta | None]
+    timespan: str
+    timespans: list[str]
+    nullable_timespans: list[str | None]
     date_time_offset: datetime
     date_time_offset_array: list[datetime]
     date_time_offset_nullable_array: list[datetime | None]

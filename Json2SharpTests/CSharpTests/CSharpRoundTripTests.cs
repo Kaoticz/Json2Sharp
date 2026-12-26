@@ -26,6 +26,8 @@ public sealed class CSharpRoundTripTests
         ["MissingAndNullKeys"] = """[{"id":1,"name":null},{"id":null},{"name":"a","ratio":0.5},{"flag":true}]""",
         ["NestedArrays"] = """{"grid":[[1,2],[]],"objects":[[{"a":1}],[{"a":null},null],null],"mixed":[1,"a",[true],{"b":2.5}]}""",
         ["Values"] = """{"negative":-18446744073709551616,"huge":123456789012345678901234567890123456789012,"duration":"-1.02:03:04.5000000","text":"a\"b\\c\n\u00e9","small":1E-7}""",
+        ["Fractions"] = """{"a":123456.789,"b":1234567.89,"c":-122.41941550,"d":0.12345678901234567890,"e":[9007199254740993,0.5],"f":1.5e-7}""",
+        ["DigitTexts"] = """{"zip":"12345","phone":"5551234","negative":"-5","version":"1.2","time":"12:30:00","long":"1.02:03:04.5000000"}""",
         ["EscapedNames"] = """{"a\"b":1,"c\\d":{"e\nf":2},"\u00e9":3,"":4}"""
     };
 
@@ -57,6 +59,10 @@ public sealed class CSharpRoundTripTests
         var output = (attribute is CSharpSerializationAttribute.SystemTextJson)
             ? System.Text.Json.JsonSerializer.Serialize(System.Text.Json.JsonSerializer.Deserialize(testCase.Input, rootType, _serializerOptions), rootType, _serializerOptions)
             : JsonConvert.SerializeObject(JsonConvert.DeserializeObject(testCase.Input, rootType));
+
+        // The comparison below reads numbers as decimals, which would hide the loss of the digits they don't have.
+        if (name is "Fractions")
+            Assert.All(["123456.789", "1234567.89", "-122.4194155", "0.1234567890123456789", "9007199254740993"], x => Assert.Contains(x, output));
 
         using var actual = JsonDocument.Parse(output);
         var differences = GetDifferences(expected.RootElement, actual.RootElement, GetKeys(expected.RootElement).ToHashSet(), "$").ToArray();

@@ -120,13 +120,12 @@ internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPy
             stringBuilder.AppendLine(LibraryImport);
 
         var typingImports = string.Join(", ", GetTypingImports(classes));
-        var datetimeImports = string.Join(", ", new[] { "datetime", "timedelta" }.Where(x => classes.Contains(x, StringComparison.Ordinal)));
 
         if (typingImports.Length is not 0)
             stringBuilder.AppendLine($"from typing import {typingImports}");
 
-        if (datetimeImports.Length is not 0)
-            stringBuilder.AppendLine($"from datetime import {datetimeImports}");
+        if (classes.Contains("datetime", StringComparison.Ordinal))
+            stringBuilder.AppendLine("from datetime import datetime");
 
         if (classes.Contains("UUID", StringComparison.Ordinal))
             stringBuilder.AppendLine("from uuid import UUID");

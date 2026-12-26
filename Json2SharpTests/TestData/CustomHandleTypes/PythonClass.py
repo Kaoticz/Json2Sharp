@@ -1,5 +1,5 @@
 from typing import Any, Self
-from datetime import datetime, timedelta
+from datetime import datetime
 from uuid import UUID
 
 
@@ -52,14 +52,14 @@ class custom_handle_types:
         self,
         id: UUID,
         date: datetime,
-        duration: timedelta,
+        duration: str,
         null_thing: object | None,
         empty_thing: object,
         thing: list[thing]
     ) -> None:
         self.id: UUID = id
         self.date: datetime = date
-        self.duration: timedelta = duration
+        self.duration: str = duration
         self.null_thing: object | None = null_thing
         self.empty_thing: object = empty_thing
         self.thing: list[thing] = thing

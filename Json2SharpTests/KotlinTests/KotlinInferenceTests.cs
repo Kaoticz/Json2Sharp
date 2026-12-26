@@ -25,13 +25,20 @@ public sealed partial class KotlinInferenceTests
     [InlineData("BigInteger", "18446744073709551615")]
     [InlineData("BigInteger", "-18446744073709551616")]
     // Fractions
-    [InlineData("List<Float>", "[1,2.5]")]
+    [InlineData("List<Double>", "[1,2.5]")]
     [InlineData("List<Double>", "[2.5,16777217]")]
     [InlineData("List<Double>", "[1,7.9228162514264337593543950335]")]
     // Strings
     [InlineData("List<UUID>", $"[{_guid},{_guid}]")]
     [InlineData("List<String>", $"[{_guid},\"text\"]")]
     [InlineData("List<String>", $"[\"text\",{_date}]")]
+    [InlineData("String", "\"12345\"")]
+    [InlineData("String", "\"5551234\"")]
+    [InlineData("String", "\"-5\"")]
+    [InlineData("String", "\"1.2\"")]
+    [InlineData("Duration", "\"12:30\"")]
+    [InlineData("Duration", "\"00:00:01\"")]
+    [InlineData("Duration", "\"1.02:03:04.5\"")]
     // Different kinds
     [InlineData("List<Any?>", """[1,"a",null]""")]
     // Empty objects

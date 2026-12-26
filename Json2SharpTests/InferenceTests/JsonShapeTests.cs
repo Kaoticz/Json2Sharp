@@ -60,16 +60,33 @@ public sealed class JsonShapeTests
         => Assert.Equal(isEqual, Infer(left)!.Signature == Infer(right)!.Signature);
 
     [Theory]
-    // HasFraction, FitsSingle, RequiresDecimal
-    [InlineData(false, true, false, "1", "-1")]
-    [InlineData(true, true, false, "16777216", "1.5")]
-    [InlineData(true, false, false, "16777217", "1.5")]
-    [InlineData(true, false, false, "0.123456789", "1.5")]
-    [InlineData(true, false, true, "7.9228162514264337593543950335", "1.5", "1")]
-    [InlineData(true, false, false, "7.9228162514264337593543950335", "1e300")]
-    [InlineData(true, false, false, "7.9228162514264337593543950335", "79228162514264337593543950336")]
-    [InlineData(true, false, false, "1.23456789012345678901E+300")]
-    internal void NumberTest(bool hasFraction, bool fitsSingle, bool requiresDecimal, params string[] samples)
+    // HasFraction, RequiresDecimal
+    [InlineData(false, false, "1", "-1")]
+    [InlineData(false, false, "9007199254740993", "1")]
+    [InlineData(true, false, "16777217", "1.5")]
+    [InlineData(true, false, "0.123456789", "1.5")]
+    [InlineData(true, false, "123456.789")]
+    [InlineData(true, false, "1234567.89")]
+    [InlineData(true, false, "-0.0")]
+    // Exponents
+    [InlineData(true, false, "1e2", "1E2", "1.5e-7", "1.5E+3")]
+    [InlineData(true, true, "1.2345678901234567890e2")]
+    [InlineData(true, true, "1.2345678901234567890E2")]
+    // Trailing zeros
+    [InlineData(true, false, "1.50000000000000000000", "100000000000000000000")]
+    // Only a decimal preserves these numbers
+    [InlineData(true, true, "7.9228162514264337593543950335", "1.5", "1")]
+    [InlineData(true, true, "9007199254740993", "1.5")]
+    [InlineData(true, true, "12345678901234567.25")]
+    // A decimal does not preserve these numbers either
+    [InlineData(true, false, "7.9228162514264337593543950335", "1e300")]
+    [InlineData(true, false, "7.9228162514264337593543950335", "1e-300")]
+    [InlineData(true, false, "7.9228162514264337593543950335", "79228162514264337593543950336")]
+    [InlineData(true, false, "1.23456789012345678901E+300")]
+    [InlineData(true, false, "1e400")]
+    [InlineData(true, false, "1e-99999999999999999999")]
+    [InlineData(true, false, "0.1234567890123456789012345678901234567890")]
+    internal void NumberTest(bool hasFraction, bool requiresDecimal, params string[] samples)
     {
         foreach (var orderedSamples in new[] { samples, samples.Reverse() })
         {
@@ -79,7 +96,6 @@ public sealed class JsonShapeTests
                 numbers.Add(JsonElement.Parse(sample));
 
             Assert.Equal(hasFraction, numbers.HasFraction);
-            Assert.Equal(fitsSingle, numbers.FitsSingle);
             Assert.Equal(requiresDecimal, numbers.RequiresDecimal);
         }
     }

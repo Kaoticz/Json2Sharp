@@ -147,7 +147,7 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
     /// <returns><see langword="true"/> if there is a floating point number, <see langword="false"/> otherwise.</returns>
     private static bool HasFloat(InferredObject rustStruct)
     {
-        return rustStruct.Members.Any(x => x.Type.Innermost.Scalar is RustRules.Float32 or RustRules.Float64)
+        return rustStruct.Members.Any(x => x.Type.Innermost.Scalar is RustRules.Float64)
             || rustStruct.Dependencies.Any(HasFloat);
     }
 }
