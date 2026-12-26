@@ -26,6 +26,7 @@ public static class Json2Sharp
 {
     private const string _parsingErrorMessage = "Input must contain a JSON object or a single-type JSON array.";
     private const string _emptyErrorMessage = "Input has no properties, so there is nothing to infer a type from.";
+    private const string _readOnlyTagsErrorMessage = "JSDoc \"@property\" tags cannot be read-only. Use the inline layout or disable read-only members.";
     private static readonly JsonDocumentOptions _jsonOptions = new()
     {
         AllowTrailingCommas = true,
@@ -61,6 +62,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.</exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string rawJson, Json2SharpOptions options)
@@ -109,7 +111,10 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="ArgumentException">
+    /// Occurs when <paramref name="objectName"/> is not a valid type name in the target language, or when
+    /// <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.
+    /// </exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, string rawJson, Json2SharpOptions options)
@@ -161,6 +166,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.</exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(Stream utf8Json, Json2SharpOptions options)
@@ -209,7 +215,10 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="ArgumentException">
+    /// Occurs when <paramref name="objectName"/> is not a valid type name in the target language, or when
+    /// <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.
+    /// </exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, Stream utf8Json, Json2SharpOptions options)
@@ -261,6 +270,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.</exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<char> rawJson, Json2SharpOptions options)
@@ -309,7 +319,10 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="ArgumentException">
+    /// Occurs when <paramref name="objectName"/> is not a valid type name in the target language, or when
+    /// <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.
+    /// </exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<char> rawJson, Json2SharpOptions options)
@@ -361,6 +374,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.</exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<byte> utf8Json, Json2SharpOptions options)
@@ -409,7 +423,10 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="ArgumentException">
+    /// Occurs when <paramref name="objectName"/> is not a valid type name in the target language, or when
+    /// <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.
+    /// </exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<byte> utf8Json, Json2SharpOptions options)
@@ -461,6 +478,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.</exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlySequence<byte> utf8Json, Json2SharpOptions options)
@@ -509,7 +527,10 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="ArgumentException">
+    /// Occurs when <paramref name="objectName"/> is not a valid type name in the target language, or when
+    /// <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.
+    /// </exception>
     /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlySequence<byte> utf8Json, Json2SharpOptions options)
@@ -642,6 +663,7 @@ public static class Json2Sharp
     /// </summary>
     /// <param name="options">The parsing options.</param>
     /// <returns>The rules of the target language.</returns>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.</exception>
     /// <exception cref="UnreachableException">Occurs when the target language is not implemented.</exception>
     internal static LanguageRules GetLanguageRules(Json2SharpOptions options)
         => GetLanguageEmitter(options).Rules;
@@ -651,6 +673,7 @@ public static class Json2Sharp
     /// </summary>
     /// <param name="options">The parsing options.</param>
     /// <returns>The emitter specified by the <paramref name="options"/>.</returns>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="options"/> requests read-only JSDoc type definitions with <c>@property</c> tags.</exception>
     /// <exception cref="UnreachableException">Occurs when a language lacks an emitter implementation.</exception>
     private static MultiSampleCodeEmitter GetLanguageEmitter(Json2SharpOptions options)
     {
@@ -684,6 +707,9 @@ public static class Json2Sharp
             },
             Language.JavaScript when options.JavaScriptOptions is { TargetType: JavaScriptObjectType.Zod }
                 => new JavaScriptZodEmitter(options.JavaScriptOptions),
+            // The "@readonly" tag has no effect on "@property".
+            Language.JavaScript when options.JavaScriptOptions is { JsDocLayout: JsDocLayout.Property, IsReadOnly: true }
+                => throw new ArgumentException(_readOnlyTagsErrorMessage, nameof(options)),
             Language.JavaScript => new JavaScriptJsDocEmitter(options.JavaScriptOptions),
             _ => throw new UnreachableException($"Emitter for language {options.TargetLanguage} was not implemented."),
         };

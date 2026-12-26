@@ -70,6 +70,27 @@ public sealed class ParseOverloadTests
             Assert.NotEmpty(Invoke(overload, static x => new(x), objectName: "foo bar"));
     }
 
+    [Fact]
+    internal void InvalidOptionsTest()
+    {
+        var options = new Json2SharpOptions()
+        {
+            TargetLanguage = Language.JavaScript,
+            JavaScriptOptions = new() { JsDocLayout = JsDocLayout.Property, IsReadOnly = true }
+        };
+
+        var overloads = _overloads.Values
+            .Where(x => x.GetParameters().Any(y => y.ParameterType == typeof(Json2SharpOptions)))
+            .ToArray();
+
+        Assert.Equal(10, overloads.Length);
+        Assert.All(overloads, x =>
+        {
+            var exception = Assert.Throws<TargetInvocationException>(() => Invoke(x, static y => new(y), options: options)).InnerException;
+            Assert.Equal("options", Assert.IsType<ArgumentException>(exception).ParamName);
+        });
+    }
+
     /// <summary>
     /// Gets the output an overload should have, based on the parameters it has.
     /// </summary>
@@ -91,7 +112,13 @@ public sealed class ParseOverloadTests
     /// <summary>
     /// Calls an overload, with normalized line endings.
     /// </summary>
-    private static string Invoke(MethodInfo overload, Func<byte[], ReadOnlySequence<byte>> sequenceFactory, string input = _input, string objectName = "Thing")
+    private static string Invoke(
+        MethodInfo overload,
+        Func<byte[], ReadOnlySequence<byte>> sequenceFactory,
+        string input = _input,
+        string objectName = "Thing",
+        Json2SharpOptions? options = null
+    )
     {
         var bytes = Encoding.UTF8.GetBytes(input);
         var arguments = overload.GetParameters().Select(GetArgument).ToArray();
@@ -108,7 +135,7 @@ public sealed class ParseOverloadTests
                 var x when x == typeof(ReadOnlyMemory<byte>) => new ReadOnlyMemory<byte>(bytes),
                 var x when x == typeof(ReadOnlySequence<byte>) => sequenceFactory(bytes),
                 var x when x == typeof(Language) => Language.Java,
-                var x when x == typeof(Json2SharpOptions) => new Json2SharpOptions()
+                var x when x == typeof(Json2SharpOptions) => options ?? new Json2SharpOptions()
                 {
                     TargetLanguage = Language.Kotlin,
                     KotlinOptions = new() { SerializationAnnotation = KotlinSerializationAnnotation.NoAnnotation }

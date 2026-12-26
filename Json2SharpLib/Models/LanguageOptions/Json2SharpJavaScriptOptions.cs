@@ -24,8 +24,8 @@ public sealed record Json2SharpJavaScriptOptions : BaseLanguageOptions
     /// </summary>
     /// <remarks>
     /// This only has an effect if <see cref="TargetType"/> is <see cref="JavaScriptObjectType.JsDoc"/>. <br />
-    /// <see cref="Enums.JsDocLayout.Property"/> has no effect if <see cref="IsReadOnly"/> is enabled, because <c>@property</c> tags
-    /// cannot be read-only. All types use <see cref="Enums.JsDocLayout.Inline"/> in that case.
+    /// <see cref="Enums.JsDocLayout.Property"/> cannot be combined with <see cref="IsReadOnly"/> in that case, because <c>@property</c>
+    /// tags cannot be read-only. Parsing with both causes an <see cref="ArgumentException"/>.
     /// </remarks>
     public JsDocLayout JsDocLayout { get; init; } = JsDocLayout.Inline;
 
@@ -48,7 +48,8 @@ public sealed record Json2SharpJavaScriptOptions : BaseLanguageOptions
     /// Default is <see langword="false"/>.
     /// </summary>
     /// <remarks>
-    /// JSDoc type definitions always use <see cref="Enums.JsDocLayout.Inline"/> if this is enabled, regardless of <see cref="JsDocLayout"/>. <br />
+    /// With <see cref="JavaScriptObjectType.JsDoc"/>, this cannot be combined with <see cref="Enums.JsDocLayout.Property"/>, because
+    /// <c>@property</c> tags cannot be read-only. Parsing with both causes an <see cref="ArgumentException"/>. <br />
     /// With <see cref="JavaScriptObjectType.Zod"/>, the parsed data is also frozen at run time.
     /// </remarks>
     public bool IsReadOnly { get; init; }

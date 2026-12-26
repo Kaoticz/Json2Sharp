@@ -226,7 +226,6 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
         // The command-line interface rejects the other combinations, except for JSDoc without exports, which has its own test.
         var variants = structures
             .SelectMany(_ => switches, (x, y) => x with { IsReadOnly = y })
-            .Where(x => x is not { JsDocLayout: JsDocLayout.Property, IsReadOnly: true })
             .SelectMany(_ => switches, (x, y) => x with { UseAny = y })
             .SelectMany(_ => switches, (x, y) => x with { IsExported = y })
             .SelectMany(_ => Enum.GetValues<ZodDateHandling>(), (x, y) => x with { ZodDateHandling = y })
@@ -238,10 +237,11 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
                     ($"{Describe(x)}, merge", x with { MergeIdenticalTypes = true }),
                     ($"{Describe(x)}, no dictionaries", x with { DetectDictionaries = false }),
                     ($"{Describe(x)}, named dictionaries", x with { DictionaryNames = ["named", "named_unknown", "named_empty"] }),
-                    // The library accepts this combination for all structures.
                     ($"{Describe(x)}, read-only named dictionaries", x with { IsReadOnly = true, DictionaryNames = ["named", "named_unknown", "named_empty"] })
                 })
             )
+            // The library rejects read-only tags.
+            .Where(x => x.Item2 is not { JsDocLayout: JsDocLayout.Property, IsReadOnly: true })
             .Append(("Zod, no dates", new() { TargetType = JavaScriptObjectType.Zod, DetectDates = false }))
             .Append(("Zod, no GUIDs", new() { TargetType = JavaScriptObjectType.Zod, DetectGuids = false }))
             .Append(("Zod, no special text", new() { TargetType = JavaScriptObjectType.Zod, DetectDates = false, DetectGuids = false }));
@@ -264,8 +264,6 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
                 (new() { JsDocLayout = JsDocLayout.Inline }, _typeChecks + _prototypeChecks + _mutableChecks),
                 (new() { JsDocLayout = JsDocLayout.Property }, _typeChecks + _prototypeChecks + _mutableChecks),
                 (new() { JsDocLayout = JsDocLayout.Inline, IsReadOnly = true }, _typeChecks + _prototypeChecks + _readOnlyChecks),
-                // The command-line interface rejects this combination, but the library doesn't.
-                (new() { JsDocLayout = JsDocLayout.Property, IsReadOnly = true }, _typeChecks + _prototypeChecks + _readOnlyChecks),
                 (new() { TargetType = JavaScriptObjectType.Zod }, _typeChecks + _mutableChecks + _schemaChecks + _mutableTextChecks),
                 (
                     new() { TargetType = JavaScriptObjectType.Zod, IsReadOnly = true, ZodDateHandling = ZodDateHandling.JsDate },
@@ -300,6 +298,8 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
             .Append(behaviorCase)
             .SelectMany(_ => Enum.GetValues<JsDocLayout>(), (testCase, layout) => (TestCase: testCase, Layout: layout))
             .SelectMany(_ => new[] { true, false }, (x, isReadOnly) => (x.TestCase, x.Layout, IsReadOnly: isReadOnly))
+            // The library rejects read-only tags.
+            .Where(x => x is not { Layout: JsDocLayout.Property, IsReadOnly: true })
             .Select((x, index) =>
             {
                 var testCase = x.TestCase with { ObjectName = $"Script{index}" };

@@ -136,6 +136,10 @@ public sealed partial class JavaScriptZodTests
         // The library accepts and ignores them.
         Assert.Equal(JavaScriptTestUtils.Parse(_input, _options), JavaScriptTestUtils.Parse(_input, _options with { JsDocLayout = JsDocLayout.Property }));
         Assert.Equal(
+            JavaScriptTestUtils.Parse(_input, _options with { IsReadOnly = true }),
+            JavaScriptTestUtils.Parse(_input, _options with { IsReadOnly = true, JsDocLayout = JsDocLayout.Property })
+        );
+        Assert.Equal(
             JavaScriptTestUtils.Parse(_input),
             JavaScriptTestUtils.Parse(_input, new() { ZodDateHandling = ZodDateHandling.JsDate })
         );

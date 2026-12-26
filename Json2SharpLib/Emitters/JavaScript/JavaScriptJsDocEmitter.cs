@@ -12,8 +12,7 @@ namespace Json2SharpLib.Emitters.JavaScript;
 /// <param name="options">The parsing options.</param>
 internal sealed class JavaScriptJsDocEmitter(Json2SharpJavaScriptOptions options) : TypeScriptEmitter(options, new JavaScriptRules(options))
 {
-    // The "@readonly" tag has no effect on "@property", so only inline types can be read-only.
-    private readonly bool _usePropertyTags = options is { JsDocLayout: JsDocLayout.Property, IsReadOnly: false };
+    private readonly bool _usePropertyTags = options.JsDocLayout is JsDocLayout.Property;
     // Without this, most configurations of the TypeScript compiler consider the file a global script. Its types could not be imported
     // and would clash with the ones of other files.
     private readonly string _moduleMarker = (options.IsExported) ? $"{Environment.NewLine}{Environment.NewLine}export {{}};" : string.Empty;

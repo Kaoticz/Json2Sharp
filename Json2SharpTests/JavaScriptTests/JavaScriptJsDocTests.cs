@@ -1,5 +1,6 @@
 using Json2SharpLib;
 using Json2SharpLib.Enums;
+using Json2SharpLib.Models;
 using Json2SharpLib.Models.LanguageOptions;
 
 namespace Json2SharpTests.JavaScriptTests;
@@ -188,10 +189,44 @@ public sealed class JavaScriptJsDocTests
 
         const string input = """[{"a":[1,null],"b":{"1":[1]},"c":{"d":1}},{"a":[],"b":null,"c":{"d":1}},{"a":[],"c":{"d":1}}]""";
 
-        // Tags cannot be read-only, so all types ignore the layout.
+        OutputUtils.AssertOutput(expectedOutput, JavaScriptTestUtils.Parse(input, new() { IsReadOnly = true, JsDocLayout = JsDocLayout.Inline }));
+    }
+
+    [Theory]
+    [InlineData(JavaScriptObjectType.JsDoc, _nested, "Root")]
+    [InlineData((JavaScriptObjectType)byte.MaxValue, _nested, "Root")]
+    // The options are checked before the JSON and the type name.
+    [InlineData(JavaScriptObjectType.JsDoc, """{"a":""", "Root")]
+    [InlineData(JavaScriptObjectType.JsDoc, "[1]", "Root")]
+    [InlineData(JavaScriptObjectType.JsDoc, _nested, "foo bar")]
+    internal void ReadOnlyTagsTest(JavaScriptObjectType targetType, string input, string objectName)
+    {
+        // The order in which the options are set does not matter.
+        Json2SharpJavaScriptOptions[] contradictoryOptions =
+        [
+            _propertyOptions with { TargetType = targetType, IsReadOnly = true },
+            new Json2SharpJavaScriptOptions() { IsReadOnly = true } with { JsDocLayout = JsDocLayout.Property, TargetType = targetType }
+        ];
+
+        Assert.All(contradictoryOptions, x =>
+        {
+            var exception = Assert.Throws<ArgumentException>("options", () => JavaScriptTestUtils.Parse(input, x, objectName));
+
+            Assert.StartsWith("JSDoc \"@property\" tags cannot be read-only. Use the inline layout or disable read-only members.", exception.Message);
+        });
+    }
+
+    [Fact]
+    internal void ReadOnlyTagsInOtherLanguagesTest()
+    {
+        var contradictoryOptions = _propertyOptions with { IsReadOnly = true };
+
         Assert.All(
-            Enum.GetValues<JsDocLayout>(),
-            x => OutputUtils.AssertOutput(expectedOutput, JavaScriptTestUtils.Parse(input, new() { IsReadOnly = true, JsDocLayout = x }))
+            Enum.GetValues<Language>().Where(x => x is not Language.JavaScript),
+            x => Assert.Equal(
+                Json2Sharp.Parse(_nested, x),
+                Json2Sharp.Parse(_nested, new Json2SharpOptions() { TargetLanguage = x, JavaScriptOptions = contradictoryOptions })
+            )
         );
     }
 
@@ -223,6 +258,10 @@ public sealed class JavaScriptJsDocTests
 
         Assert.Equal(expectedOutput, JavaScriptTestUtils.Parse(_nested, new() { TargetType = (JavaScriptObjectType)byte.MaxValue }));
         Assert.Equal(expectedOutput, JavaScriptTestUtils.Parse(_nested, new() { JsDocLayout = (JsDocLayout)byte.MaxValue }));
+        Assert.Equal(
+            JavaScriptTestUtils.Parse(_nested, new() { IsReadOnly = true }),
+            JavaScriptTestUtils.Parse(_nested, new() { IsReadOnly = true, JsDocLayout = (JsDocLayout)byte.MaxValue })
+        );
     }
 
     [Theory]
