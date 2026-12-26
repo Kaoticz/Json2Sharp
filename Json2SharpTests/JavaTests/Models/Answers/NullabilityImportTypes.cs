@@ -9,16 +9,16 @@ internal static class NullabilityImportTypes
     // Jackson + Jakarta
     public const string NonNullableOnlyJacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public record Root(
-            @JsonProperty("HELLO_WORLD") @NotNull String helloWorld
+            @JsonProperty("HELLO_WORLD") @Nonnull String helloWorld
         ) {}
         """;
 
     public const string NullableOnlyJacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nullable;
 
         public record Root(
             @JsonProperty("HELLO_WORLD") @Nullable Object helloWorld
@@ -27,11 +27,11 @@ internal static class NullabilityImportTypes
 
     public const string NonNullableOnlyJacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public class Root {
             @JsonProperty("HELLO_WORLD")
-            @NotNull
+            @Nonnull
             private String helloWorld;
 
             public String getHelloWorld() {
@@ -46,7 +46,7 @@ internal static class NullabilityImportTypes
 
     public const string NullableOnlyJacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @JsonProperty("HELLO_WORLD")

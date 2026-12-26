@@ -482,18 +482,18 @@ internal static class ArrayTypes
 
     public const string JacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.util.ArrayList;
         import java.util.List;
 
         public class Root {
             @JsonProperty("empty_array")
-            @NotNull
+            @Nonnull
             private List<Object> emptyArray = new ArrayList<>();
 
             @JsonProperty("int_array")
-            @NotNull
+            @Nonnull
             private List<Integer> intArray = new ArrayList<>();
 
             @JsonProperty("nullable_int_array")
@@ -501,7 +501,7 @@ internal static class ArrayTypes
             private List<Integer> nullableIntArray = new ArrayList<>();
 
             @JsonProperty("float_array")
-            @NotNull
+            @Nonnull
             private List<Float> floatArray = new ArrayList<>();
 
             @JsonProperty("nullable_float_array")
@@ -509,7 +509,7 @@ internal static class ArrayTypes
             private List<Float> nullableFloatArray = new ArrayList<>();
 
             @JsonProperty("string_array")
-            @NotNull
+            @Nonnull
             private List<String> stringArray = new ArrayList<>();
 
             @JsonProperty("nullable_string_array")
@@ -517,7 +517,7 @@ internal static class ArrayTypes
             private List<String> nullableStringArray = new ArrayList<>();
 
             @JsonProperty("mixed_array")
-            @NotNull
+            @Nonnull
             private List<Object> mixedArray = new ArrayList<>();
 
             @JsonProperty("nullable_mixed_array")
@@ -525,7 +525,7 @@ internal static class ArrayTypes
             private List<Object> nullableMixedArray = new ArrayList<>();
 
             @JsonProperty("thing_array")
-            @NotNull
+            @Nonnull
             private List<ThingArray> thingArray = new ArrayList<>();
 
             @JsonProperty("nullable_thing_array")
@@ -537,7 +537,7 @@ internal static class ArrayTypes
             private List<Object> nullArray = new ArrayList<>();
 
             @JsonProperty("objects_array")
-            @NotNull
+            @Nonnull
             private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @JsonProperty("nullable_objects_array")
@@ -659,7 +659,7 @@ internal static class ArrayTypes
 
         public class ThingArray {
             @JsonProperty("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -673,7 +673,7 @@ internal static class ArrayTypes
 
         public class NullableThingArray {
             @JsonProperty("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -1842,18 +1842,18 @@ internal static class ArrayTypes
 
     public const string GsonJakartaOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.util.ArrayList;
         import java.util.List;
 
         public class Root {
             @SerializedName("empty_array")
-            @NotNull
+            @Nonnull
             private List<Object> emptyArray = new ArrayList<>();
 
             @SerializedName("int_array")
-            @NotNull
+            @Nonnull
             private List<Integer> intArray = new ArrayList<>();
 
             @SerializedName("nullable_int_array")
@@ -1861,7 +1861,7 @@ internal static class ArrayTypes
             private List<Integer> nullableIntArray = new ArrayList<>();
 
             @SerializedName("float_array")
-            @NotNull
+            @Nonnull
             private List<Float> floatArray = new ArrayList<>();
 
             @SerializedName("nullable_float_array")
@@ -1869,7 +1869,7 @@ internal static class ArrayTypes
             private List<Float> nullableFloatArray = new ArrayList<>();
 
             @SerializedName("string_array")
-            @NotNull
+            @Nonnull
             private List<String> stringArray = new ArrayList<>();
 
             @SerializedName("nullable_string_array")
@@ -1877,7 +1877,7 @@ internal static class ArrayTypes
             private List<String> nullableStringArray = new ArrayList<>();
 
             @SerializedName("mixed_array")
-            @NotNull
+            @Nonnull
             private List<Object> mixedArray = new ArrayList<>();
 
             @SerializedName("nullable_mixed_array")
@@ -1885,7 +1885,7 @@ internal static class ArrayTypes
             private List<Object> nullableMixedArray = new ArrayList<>();
 
             @SerializedName("thing_array")
-            @NotNull
+            @Nonnull
             private List<ThingArray> thingArray = new ArrayList<>();
 
             @SerializedName("nullable_thing_array")
@@ -1897,7 +1897,7 @@ internal static class ArrayTypes
             private List<Object> nullArray = new ArrayList<>();
 
             @SerializedName("objects_array")
-            @NotNull
+            @Nonnull
             private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @SerializedName("nullable_objects_array")
@@ -2019,7 +2019,7 @@ internal static class ArrayTypes
 
         public class ThingArray {
             @SerializedName("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -2033,7 +2033,7 @@ internal static class ArrayTypes
 
         public class NullableThingArray {
             @SerializedName("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -3202,18 +3202,18 @@ internal static class ArrayTypes
 
     public const string MoshiJakartaOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.util.ArrayList;
         import java.util.List;
 
         public class Root {
             @Json(name = "empty_array")
-            @NotNull
+            @Nonnull
             private List<Object> emptyArray = new ArrayList<>();
 
             @Json(name = "int_array")
-            @NotNull
+            @Nonnull
             private List<Integer> intArray = new ArrayList<>();
 
             @Json(name = "nullable_int_array")
@@ -3221,7 +3221,7 @@ internal static class ArrayTypes
             private List<Integer> nullableIntArray = new ArrayList<>();
 
             @Json(name = "float_array")
-            @NotNull
+            @Nonnull
             private List<Float> floatArray = new ArrayList<>();
 
             @Json(name = "nullable_float_array")
@@ -3229,7 +3229,7 @@ internal static class ArrayTypes
             private List<Float> nullableFloatArray = new ArrayList<>();
 
             @Json(name = "string_array")
-            @NotNull
+            @Nonnull
             private List<String> stringArray = new ArrayList<>();
 
             @Json(name = "nullable_string_array")
@@ -3237,7 +3237,7 @@ internal static class ArrayTypes
             private List<String> nullableStringArray = new ArrayList<>();
 
             @Json(name = "mixed_array")
-            @NotNull
+            @Nonnull
             private List<Object> mixedArray = new ArrayList<>();
 
             @Json(name = "nullable_mixed_array")
@@ -3245,7 +3245,7 @@ internal static class ArrayTypes
             private List<Object> nullableMixedArray = new ArrayList<>();
 
             @Json(name = "thing_array")
-            @NotNull
+            @Nonnull
             private List<ThingArray> thingArray = new ArrayList<>();
 
             @Json(name = "nullable_thing_array")
@@ -3257,7 +3257,7 @@ internal static class ArrayTypes
             private List<Object> nullArray = new ArrayList<>();
 
             @Json(name = "objects_array")
-            @NotNull
+            @Nonnull
             private List<ObjectsArray> objectsArray = new ArrayList<>();
 
             @Json(name = "nullable_objects_array")
@@ -3379,7 +3379,7 @@ internal static class ArrayTypes
 
         public class ThingArray {
             @Json(name = "text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -3393,7 +3393,7 @@ internal static class ArrayTypes
 
         public class NullableThingArray {
             @Json(name = "text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -4406,33 +4406,33 @@ internal static class ArrayTypes
 
     public const string JacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.util.List;
 
         public record Root(
-            @JsonProperty("empty_array") @NotNull List<Object> emptyArray,
-            @JsonProperty("int_array") @NotNull List<Integer> intArray,
+            @JsonProperty("empty_array") @Nonnull List<Object> emptyArray,
+            @JsonProperty("int_array") @Nonnull List<Integer> intArray,
             @JsonProperty("nullable_int_array") @Nullable List<Integer> nullableIntArray,
-            @JsonProperty("float_array") @NotNull List<Float> floatArray,
+            @JsonProperty("float_array") @Nonnull List<Float> floatArray,
             @JsonProperty("nullable_float_array") @Nullable List<Float> nullableFloatArray,
-            @JsonProperty("string_array") @NotNull List<String> stringArray,
+            @JsonProperty("string_array") @Nonnull List<String> stringArray,
             @JsonProperty("nullable_string_array") @Nullable List<String> nullableStringArray,
-            @JsonProperty("mixed_array") @NotNull List<Object> mixedArray,
+            @JsonProperty("mixed_array") @Nonnull List<Object> mixedArray,
             @JsonProperty("nullable_mixed_array") @Nullable List<Object> nullableMixedArray,
-            @JsonProperty("thing_array") @NotNull List<ThingArray> thingArray,
+            @JsonProperty("thing_array") @Nonnull List<ThingArray> thingArray,
             @JsonProperty("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @JsonProperty("null_array") @Nullable List<Object> nullArray,
-            @JsonProperty("objects_array") @NotNull List<ObjectsArray> objectsArray,
+            @JsonProperty("objects_array") @Nonnull List<ObjectsArray> objectsArray,
             @JsonProperty("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
-            @JsonProperty("text") @NotNull String text
+            @JsonProperty("text") @Nonnull String text
         ) {}
 
         public record NullableThingArray(
-            @JsonProperty("text") @NotNull String text
+            @JsonProperty("text") @Nonnull String text
         ) {}
 
         public record ObjectsArray(
@@ -4655,33 +4655,33 @@ internal static class ArrayTypes
 
     public const string GsonJakartaRecordOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.util.List;
 
         public record Root(
-            @SerializedName("empty_array") @NotNull List<Object> emptyArray,
-            @SerializedName("int_array") @NotNull List<Integer> intArray,
+            @SerializedName("empty_array") @Nonnull List<Object> emptyArray,
+            @SerializedName("int_array") @Nonnull List<Integer> intArray,
             @SerializedName("nullable_int_array") @Nullable List<Integer> nullableIntArray,
-            @SerializedName("float_array") @NotNull List<Float> floatArray,
+            @SerializedName("float_array") @Nonnull List<Float> floatArray,
             @SerializedName("nullable_float_array") @Nullable List<Float> nullableFloatArray,
-            @SerializedName("string_array") @NotNull List<String> stringArray,
+            @SerializedName("string_array") @Nonnull List<String> stringArray,
             @SerializedName("nullable_string_array") @Nullable List<String> nullableStringArray,
-            @SerializedName("mixed_array") @NotNull List<Object> mixedArray,
+            @SerializedName("mixed_array") @Nonnull List<Object> mixedArray,
             @SerializedName("nullable_mixed_array") @Nullable List<Object> nullableMixedArray,
-            @SerializedName("thing_array") @NotNull List<ThingArray> thingArray,
+            @SerializedName("thing_array") @Nonnull List<ThingArray> thingArray,
             @SerializedName("nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @SerializedName("null_array") @Nullable List<Object> nullArray,
-            @SerializedName("objects_array") @NotNull List<ObjectsArray> objectsArray,
+            @SerializedName("objects_array") @Nonnull List<ObjectsArray> objectsArray,
             @SerializedName("nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
-            @SerializedName("text") @NotNull String text
+            @SerializedName("text") @Nonnull String text
         ) {}
 
         public record NullableThingArray(
-            @SerializedName("text") @NotNull String text
+            @SerializedName("text") @Nonnull String text
         ) {}
 
         public record ObjectsArray(
@@ -4904,33 +4904,33 @@ internal static class ArrayTypes
 
     public const string MoshiJakartaRecordOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.util.List;
 
         public record Root(
-            @Json(name = "empty_array") @NotNull List<Object> emptyArray,
-            @Json(name = "int_array") @NotNull List<Integer> intArray,
+            @Json(name = "empty_array") @Nonnull List<Object> emptyArray,
+            @Json(name = "int_array") @Nonnull List<Integer> intArray,
             @Json(name = "nullable_int_array") @Nullable List<Integer> nullableIntArray,
-            @Json(name = "float_array") @NotNull List<Float> floatArray,
+            @Json(name = "float_array") @Nonnull List<Float> floatArray,
             @Json(name = "nullable_float_array") @Nullable List<Float> nullableFloatArray,
-            @Json(name = "string_array") @NotNull List<String> stringArray,
+            @Json(name = "string_array") @Nonnull List<String> stringArray,
             @Json(name = "nullable_string_array") @Nullable List<String> nullableStringArray,
-            @Json(name = "mixed_array") @NotNull List<Object> mixedArray,
+            @Json(name = "mixed_array") @Nonnull List<Object> mixedArray,
             @Json(name = "nullable_mixed_array") @Nullable List<Object> nullableMixedArray,
-            @Json(name = "thing_array") @NotNull List<ThingArray> thingArray,
+            @Json(name = "thing_array") @Nonnull List<ThingArray> thingArray,
             @Json(name = "nullable_thing_array") @Nullable List<NullableThingArray> nullableThingArray,
             @Json(name = "null_array") @Nullable List<Object> nullArray,
-            @Json(name = "objects_array") @NotNull List<ObjectsArray> objectsArray,
+            @Json(name = "objects_array") @Nonnull List<ObjectsArray> objectsArray,
             @Json(name = "nullable_objects_array") @Nullable List<NullableObjectsArray> nullableObjectsArray
         ) {}
 
         public record ThingArray(
-            @Json(name = "text") @NotNull String text
+            @Json(name = "text") @Nonnull String text
         ) {}
 
         public record NullableThingArray(
-            @Json(name = "text") @NotNull String text
+            @Json(name = "text") @Nonnull String text
         ) {}
 
         public record ObjectsArray(

@@ -133,7 +133,7 @@ internal abstract class JavaEmitter(Json2SharpJavaOptions options, FrozenSet<str
 
         return NullabilityAnnotation switch
         {
-            JavaNullabilityAnnotation.Jakarta => ("jakarta.validation.constraints", (isNullable) ? "Nullable" : "NotNull"),
+            JavaNullabilityAnnotation.Jakarta => ("jakarta.annotation", (isNullable) ? "Nullable" : "Nonnull"),
             JavaNullabilityAnnotation.JSpecify => ("org.jspecify.annotations", (isNullable) ? "Nullable" : "NonNull"),
             JavaNullabilityAnnotation.JetBrains => ("org.jetbrains.annotations", (isNullable) ? "Nullable" : "NotNull"),
             JavaNullabilityAnnotation.Lombok when !isNullable => ("lombok", "NonNull"),

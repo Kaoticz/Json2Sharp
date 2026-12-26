@@ -11,7 +11,7 @@ public enum JavaNullabilityAnnotation : byte
     NoAnnotation,
 
     /// <summary>
-    /// Jakarta validation annotations.
+    /// Jakarta Annotations nullability annotations (<c>jakarta.annotation</c>).
     /// </summary>
     Jakarta,
 

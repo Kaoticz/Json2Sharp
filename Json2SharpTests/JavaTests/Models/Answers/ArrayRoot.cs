@@ -46,11 +46,11 @@ internal static class ArrayRoot
 
     public const string JacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public class Root {
             @JsonProperty("id")
-            @NotNull
+            @Nonnull
             private Integer id;
 
             public Integer getId() {
@@ -152,11 +152,11 @@ internal static class ArrayRoot
 
     public const string GsonJakartaOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public class Root {
             @SerializedName("id")
-            @NotNull
+            @Nonnull
             private Integer id;
 
             public Integer getId() {
@@ -258,11 +258,11 @@ internal static class ArrayRoot
 
     public const string MoshiJakartaOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public class Root {
             @Json(name = "id")
-            @NotNull
+            @Nonnull
             private Integer id;
 
             public Integer getId() {
@@ -362,10 +362,10 @@ internal static class ArrayRoot
 
     public const string JacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public record Root(
-            @JsonProperty("id") @NotNull Integer id
+            @JsonProperty("id") @Nonnull Integer id
         ) {}
         """;
 
@@ -415,10 +415,10 @@ internal static class ArrayRoot
 
     public const string GsonJakartaRecordOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public record Root(
-            @SerializedName("id") @NotNull Integer id
+            @SerializedName("id") @Nonnull Integer id
         ) {}
         """;
 
@@ -468,10 +468,10 @@ internal static class ArrayRoot
 
     public const string MoshiJakartaRecordOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public record Root(
-            @Json(name = "id") @NotNull Integer id
+            @Json(name = "id") @Nonnull Integer id
         ) {}
         """;
 

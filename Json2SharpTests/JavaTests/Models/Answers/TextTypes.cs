@@ -64,12 +64,12 @@ internal static class TextTypes
 
     public const string JacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @JsonProperty("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             @JsonProperty("nullable_text")
@@ -236,12 +236,12 @@ internal static class TextTypes
 
     public const string GsonJakartaOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @SerializedName("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             @SerializedName("nullable_text")
@@ -408,12 +408,12 @@ internal static class TextTypes
 
     public const string MoshiJakartaOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @Json(name = "text")
-            @NotNull
+            @Nonnull
             private String text;
 
             @Json(name = "nullable_text")
@@ -569,11 +569,11 @@ internal static class TextTypes
 
     public const string JacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @JsonProperty("text") @NotNull String text,
+            @JsonProperty("text") @Nonnull String text,
             @JsonProperty("nullable_text") @Nullable Object nullableText
         ) {}
         """;
@@ -632,11 +632,11 @@ internal static class TextTypes
 
     public const string GsonJakartaRecordOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @SerializedName("text") @NotNull String text,
+            @SerializedName("text") @Nonnull String text,
             @SerializedName("nullable_text") @Nullable Object nullableText
         ) {}
         """;
@@ -695,11 +695,11 @@ internal static class TextTypes
 
     public const string MoshiJakartaRecordOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @Json(name = "text") @NotNull String text,
+            @Json(name = "text") @Nonnull String text,
             @Json(name = "nullable_text") @Nullable Object nullableText
         ) {}
         """;

@@ -204,20 +204,20 @@ internal static class ObjectTypes
 
     public const string JacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @JsonProperty("empty_object")
-            @NotNull
+            @Nonnull
             private Object emptyObject;
 
             @JsonProperty("simple_object")
-            @NotNull
+            @Nonnull
             private SimpleObject simpleObject;
 
             @JsonProperty("nested_object")
-            @NotNull
+            @Nonnull
             private NestedObject nestedObject;
 
             @JsonProperty("nullable_object")
@@ -259,7 +259,7 @@ internal static class ObjectTypes
 
         public class SimpleObject {
             @JsonProperty("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -273,11 +273,11 @@ internal static class ObjectTypes
 
         public class NestedObject {
             @JsonProperty("id")
-            @NotNull
+            @Nonnull
             private Integer id;
 
             @JsonProperty("data")
-            @NotNull
+            @Nonnull
             private Data data;
 
             public Integer getId() {
@@ -299,7 +299,7 @@ internal static class ObjectTypes
 
         public class Data {
             @JsonProperty("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -792,20 +792,20 @@ internal static class ObjectTypes
 
     public const string GsonJakartaOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @SerializedName("empty_object")
-            @NotNull
+            @Nonnull
             private Object emptyObject;
 
             @SerializedName("simple_object")
-            @NotNull
+            @Nonnull
             private SimpleObject simpleObject;
 
             @SerializedName("nested_object")
-            @NotNull
+            @Nonnull
             private NestedObject nestedObject;
 
             @SerializedName("nullable_object")
@@ -847,7 +847,7 @@ internal static class ObjectTypes
 
         public class SimpleObject {
             @SerializedName("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -861,11 +861,11 @@ internal static class ObjectTypes
 
         public class NestedObject {
             @SerializedName("id")
-            @NotNull
+            @Nonnull
             private Integer id;
 
             @SerializedName("data")
-            @NotNull
+            @Nonnull
             private Data data;
 
             public Integer getId() {
@@ -887,7 +887,7 @@ internal static class ObjectTypes
 
         public class Data {
             @SerializedName("text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -1380,20 +1380,20 @@ internal static class ObjectTypes
 
     public const string MoshiJakartaOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @Json(name = "empty_object")
-            @NotNull
+            @Nonnull
             private Object emptyObject;
 
             @Json(name = "simple_object")
-            @NotNull
+            @Nonnull
             private SimpleObject simpleObject;
 
             @Json(name = "nested_object")
-            @NotNull
+            @Nonnull
             private NestedObject nestedObject;
 
             @Json(name = "nullable_object")
@@ -1435,7 +1435,7 @@ internal static class ObjectTypes
 
         public class SimpleObject {
             @Json(name = "text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -1449,11 +1449,11 @@ internal static class ObjectTypes
 
         public class NestedObject {
             @Json(name = "id")
-            @NotNull
+            @Nonnull
             private Integer id;
 
             @Json(name = "data")
-            @NotNull
+            @Nonnull
             private Data data;
 
             public Integer getId() {
@@ -1475,7 +1475,7 @@ internal static class ObjectTypes
 
         public class Data {
             @Json(name = "text")
-            @NotNull
+            @Nonnull
             private String text;
 
             public String getText() {
@@ -1915,27 +1915,27 @@ internal static class ObjectTypes
 
     public const string JacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @JsonProperty("empty_object") @NotNull Object emptyObject,
-            @JsonProperty("simple_object") @NotNull SimpleObject simpleObject,
-            @JsonProperty("nested_object") @NotNull NestedObject nestedObject,
+            @JsonProperty("empty_object") @Nonnull Object emptyObject,
+            @JsonProperty("simple_object") @Nonnull SimpleObject simpleObject,
+            @JsonProperty("nested_object") @Nonnull NestedObject nestedObject,
             @JsonProperty("nullable_object") @Nullable Object nullableObject
         ) {}
 
         public record SimpleObject(
-            @JsonProperty("text") @NotNull String text
+            @JsonProperty("text") @Nonnull String text
         ) {}
 
         public record NestedObject(
-            @JsonProperty("id") @NotNull Integer id,
-            @JsonProperty("data") @NotNull Data data
+            @JsonProperty("id") @Nonnull Integer id,
+            @JsonProperty("data") @Nonnull Data data
         ) {}
 
         public record Data(
-            @JsonProperty("text") @NotNull String text
+            @JsonProperty("text") @Nonnull String text
         ) {}
         """;
 
@@ -2068,27 +2068,27 @@ internal static class ObjectTypes
 
     public const string GsonJakartaRecordOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @SerializedName("empty_object") @NotNull Object emptyObject,
-            @SerializedName("simple_object") @NotNull SimpleObject simpleObject,
-            @SerializedName("nested_object") @NotNull NestedObject nestedObject,
+            @SerializedName("empty_object") @Nonnull Object emptyObject,
+            @SerializedName("simple_object") @Nonnull SimpleObject simpleObject,
+            @SerializedName("nested_object") @Nonnull NestedObject nestedObject,
             @SerializedName("nullable_object") @Nullable Object nullableObject
         ) {}
 
         public record SimpleObject(
-            @SerializedName("text") @NotNull String text
+            @SerializedName("text") @Nonnull String text
         ) {}
 
         public record NestedObject(
-            @SerializedName("id") @NotNull Integer id,
-            @SerializedName("data") @NotNull Data data
+            @SerializedName("id") @Nonnull Integer id,
+            @SerializedName("data") @Nonnull Data data
         ) {}
 
         public record Data(
-            @SerializedName("text") @NotNull String text
+            @SerializedName("text") @Nonnull String text
         ) {}
         """;
 
@@ -2221,27 +2221,27 @@ internal static class ObjectTypes
 
     public const string MoshiJakartaRecordOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @Json(name = "empty_object") @NotNull Object emptyObject,
-            @Json(name = "simple_object") @NotNull SimpleObject simpleObject,
-            @Json(name = "nested_object") @NotNull NestedObject nestedObject,
+            @Json(name = "empty_object") @Nonnull Object emptyObject,
+            @Json(name = "simple_object") @Nonnull SimpleObject simpleObject,
+            @Json(name = "nested_object") @Nonnull NestedObject nestedObject,
             @Json(name = "nullable_object") @Nullable Object nullableObject
         ) {}
 
         public record SimpleObject(
-            @Json(name = "text") @NotNull String text
+            @Json(name = "text") @Nonnull String text
         ) {}
 
         public record NestedObject(
-            @Json(name = "id") @NotNull Integer id,
-            @Json(name = "data") @NotNull Data data
+            @Json(name = "id") @Nonnull Integer id,
+            @Json(name = "data") @Nonnull Data data
         ) {}
 
         public record Data(
-            @Json(name = "text") @NotNull String text
+            @Json(name = "text") @Nonnull String text
         ) {}
         """;
 

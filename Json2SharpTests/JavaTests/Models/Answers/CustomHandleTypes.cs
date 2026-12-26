@@ -304,8 +304,8 @@ internal static class CustomHandleTypes
 
     public const string JacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.time.Duration;
         import java.time.OffsetDateTime;
         import java.util.ArrayList;
@@ -314,15 +314,15 @@ internal static class CustomHandleTypes
         
         public class custom_handle_types {
             @JsonProperty("id")
-            @NotNull
+            @Nonnull
             private UUID id;
         
             @JsonProperty("date")
-            @NotNull
+            @Nonnull
             private OffsetDateTime date;
         
             @JsonProperty("duration")
-            @NotNull
+            @Nonnull
             private Duration duration;
         
             @JsonProperty("null_thing")
@@ -330,11 +330,11 @@ internal static class CustomHandleTypes
             private Object nullThing;
         
             @JsonProperty("empty_thing")
-            @NotNull
+            @Nonnull
             private Object emptyThing;
         
             @JsonProperty("thing")
-            @NotNull
+            @Nonnull
             private List<thing> thing = new ArrayList<>();
         
             public UUID getId() {
@@ -388,23 +388,23 @@ internal static class CustomHandleTypes
         
         public class thing {
             @JsonProperty("text")
-            @NotNull
+            @Nonnull
             private String text;
         
             @JsonProperty("number")
-            @NotNull
+            @Nonnull
             private Integer number;
         
             @JsonProperty("int_array")
-            @NotNull
+            @Nonnull
             private List<Integer> intArray = new ArrayList<>();
         
             @JsonProperty("prop_base:colon")
-            @NotNull
+            @Nonnull
             private Integer propBaseColon;
         
             @JsonProperty("prop_custom:colon")
-            @NotNull
+            @Nonnull
             private prop_custom_colon propCustomColon;
         
             public String getText() {
@@ -450,7 +450,7 @@ internal static class CustomHandleTypes
         
         public class prop_custom_colon {
             @JsonProperty("blep")
-            @NotNull
+            @Nonnull
             private String blep;
         
             public String getBlep() {
@@ -1162,8 +1162,8 @@ internal static class CustomHandleTypes
 
     public const string GsonJakartaOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.time.Duration;
         import java.time.OffsetDateTime;
         import java.util.ArrayList;
@@ -1172,15 +1172,15 @@ internal static class CustomHandleTypes
         
         public class custom_handle_types {
             @SerializedName("id")
-            @NotNull
+            @Nonnull
             private UUID id;
         
             @SerializedName("date")
-            @NotNull
+            @Nonnull
             private OffsetDateTime date;
         
             @SerializedName("duration")
-            @NotNull
+            @Nonnull
             private Duration duration;
         
             @SerializedName("null_thing")
@@ -1188,11 +1188,11 @@ internal static class CustomHandleTypes
             private Object nullThing;
         
             @SerializedName("empty_thing")
-            @NotNull
+            @Nonnull
             private Object emptyThing;
         
             @SerializedName("thing")
-            @NotNull
+            @Nonnull
             private List<thing> thing = new ArrayList<>();
         
             public UUID getId() {
@@ -1246,23 +1246,23 @@ internal static class CustomHandleTypes
         
         public class thing {
             @SerializedName("text")
-            @NotNull
+            @Nonnull
             private String text;
         
             @SerializedName("number")
-            @NotNull
+            @Nonnull
             private Integer number;
         
             @SerializedName("int_array")
-            @NotNull
+            @Nonnull
             private List<Integer> intArray = new ArrayList<>();
         
             @SerializedName("prop_base:colon")
-            @NotNull
+            @Nonnull
             private Integer propBaseColon;
         
             @SerializedName("prop_custom:colon")
-            @NotNull
+            @Nonnull
             private prop_custom_colon propCustomColon;
         
             public String getText() {
@@ -1308,7 +1308,7 @@ internal static class CustomHandleTypes
         
         public class prop_custom_colon {
             @SerializedName("blep")
-            @NotNull
+            @Nonnull
             private String blep;
         
             public String getBlep() {
@@ -2020,8 +2020,8 @@ internal static class CustomHandleTypes
 
     public const string MoshiJakartaOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.time.Duration;
         import java.time.OffsetDateTime;
         import java.util.ArrayList;
@@ -2030,15 +2030,15 @@ internal static class CustomHandleTypes
         
         public class custom_handle_types {
             @Json(name = "id")
-            @NotNull
+            @Nonnull
             private UUID id;
         
             @Json(name = "date")
-            @NotNull
+            @Nonnull
             private OffsetDateTime date;
         
             @Json(name = "duration")
-            @NotNull
+            @Nonnull
             private Duration duration;
         
             @Json(name = "null_thing")
@@ -2046,11 +2046,11 @@ internal static class CustomHandleTypes
             private Object nullThing;
         
             @Json(name = "empty_thing")
-            @NotNull
+            @Nonnull
             private Object emptyThing;
         
             @Json(name = "thing")
-            @NotNull
+            @Nonnull
             private List<thing> thing = new ArrayList<>();
         
             public UUID getId() {
@@ -2104,23 +2104,23 @@ internal static class CustomHandleTypes
         
         public class thing {
             @Json(name = "text")
-            @NotNull
+            @Nonnull
             private String text;
         
             @Json(name = "number")
-            @NotNull
+            @Nonnull
             private Integer number;
         
             @Json(name = "int_array")
-            @NotNull
+            @Nonnull
             private List<Integer> intArray = new ArrayList<>();
         
             @Json(name = "prop_base:colon")
-            @NotNull
+            @Nonnull
             private Integer propBaseColon;
         
             @Json(name = "prop_custom:colon")
-            @NotNull
+            @Nonnull
             private prop_custom_colon propCustomColon;
         
             public String getText() {
@@ -2166,7 +2166,7 @@ internal static class CustomHandleTypes
         
         public class prop_custom_colon {
             @Json(name = "blep")
-            @NotNull
+            @Nonnull
             private String blep;
         
             public String getBlep() {
@@ -2788,32 +2788,32 @@ internal static class CustomHandleTypes
 
     public const string JacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.time.Duration;
         import java.time.OffsetDateTime;
         import java.util.List;
         import java.util.UUID;
         
         public record custom_handle_types(
-            @JsonProperty("id") @NotNull UUID id,
-            @JsonProperty("date") @NotNull OffsetDateTime date,
-            @JsonProperty("duration") @NotNull Duration duration,
+            @JsonProperty("id") @Nonnull UUID id,
+            @JsonProperty("date") @Nonnull OffsetDateTime date,
+            @JsonProperty("duration") @Nonnull Duration duration,
             @JsonProperty("null_thing") @Nullable Object nullThing,
-            @JsonProperty("empty_thing") @NotNull Object emptyThing,
-            @JsonProperty("thing") @NotNull List<thing> thing
+            @JsonProperty("empty_thing") @Nonnull Object emptyThing,
+            @JsonProperty("thing") @Nonnull List<thing> thing
         ) {}
         
         public record thing(
-            @JsonProperty("text") @NotNull String text,
-            @JsonProperty("number") @NotNull Integer number,
-            @JsonProperty("int_array") @NotNull List<Integer> intArray,
-            @JsonProperty("prop_base:colon") @NotNull Integer propBaseColon,
-            @JsonProperty("prop_custom:colon") @NotNull prop_custom_colon propCustomColon
+            @JsonProperty("text") @Nonnull String text,
+            @JsonProperty("number") @Nonnull Integer number,
+            @JsonProperty("int_array") @Nonnull List<Integer> intArray,
+            @JsonProperty("prop_base:colon") @Nonnull Integer propBaseColon,
+            @JsonProperty("prop_custom:colon") @Nonnull prop_custom_colon propCustomColon
         ) {}
         
         public record prop_custom_colon(
-            @JsonProperty("blep") @NotNull String blep
+            @JsonProperty("blep") @Nonnull String blep
         ) {}
         """;
 
@@ -2971,32 +2971,32 @@ internal static class CustomHandleTypes
 
     public const string GsonJakartaRecordOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.time.Duration;
         import java.time.OffsetDateTime;
         import java.util.List;
         import java.util.UUID;
         
         public record custom_handle_types(
-            @SerializedName("id") @NotNull UUID id,
-            @SerializedName("date") @NotNull OffsetDateTime date,
-            @SerializedName("duration") @NotNull Duration duration,
+            @SerializedName("id") @Nonnull UUID id,
+            @SerializedName("date") @Nonnull OffsetDateTime date,
+            @SerializedName("duration") @Nonnull Duration duration,
             @SerializedName("null_thing") @Nullable Object nullThing,
-            @SerializedName("empty_thing") @NotNull Object emptyThing,
-            @SerializedName("thing") @NotNull List<thing> thing
+            @SerializedName("empty_thing") @Nonnull Object emptyThing,
+            @SerializedName("thing") @Nonnull List<thing> thing
         ) {}
         
         public record thing(
-            @SerializedName("text") @NotNull String text,
-            @SerializedName("number") @NotNull Integer number,
-            @SerializedName("int_array") @NotNull List<Integer> intArray,
-            @SerializedName("prop_base:colon") @NotNull Integer propBaseColon,
-            @SerializedName("prop_custom:colon") @NotNull prop_custom_colon propCustomColon
+            @SerializedName("text") @Nonnull String text,
+            @SerializedName("number") @Nonnull Integer number,
+            @SerializedName("int_array") @Nonnull List<Integer> intArray,
+            @SerializedName("prop_base:colon") @Nonnull Integer propBaseColon,
+            @SerializedName("prop_custom:colon") @Nonnull prop_custom_colon propCustomColon
         ) {}
         
         public record prop_custom_colon(
-            @SerializedName("blep") @NotNull String blep
+            @SerializedName("blep") @Nonnull String blep
         ) {}
         """;
 
@@ -3154,32 +3154,32 @@ internal static class CustomHandleTypes
 
     public const string MoshiJakartaRecordOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.time.Duration;
         import java.time.OffsetDateTime;
         import java.util.List;
         import java.util.UUID;
         
         public record custom_handle_types(
-            @Json(name = "id") @NotNull UUID id,
-            @Json(name = "date") @NotNull OffsetDateTime date,
-            @Json(name = "duration") @NotNull Duration duration,
+            @Json(name = "id") @Nonnull UUID id,
+            @Json(name = "date") @Nonnull OffsetDateTime date,
+            @Json(name = "duration") @Nonnull Duration duration,
             @Json(name = "null_thing") @Nullable Object nullThing,
-            @Json(name = "empty_thing") @NotNull Object emptyThing,
-            @Json(name = "thing") @NotNull List<thing> thing
+            @Json(name = "empty_thing") @Nonnull Object emptyThing,
+            @Json(name = "thing") @Nonnull List<thing> thing
         ) {}
         
         public record thing(
-            @Json(name = "text") @NotNull String text,
-            @Json(name = "number") @NotNull Integer number,
-            @Json(name = "int_array") @NotNull List<Integer> intArray,
-            @Json(name = "prop_base:colon") @NotNull Integer propBaseColon,
-            @Json(name = "prop_custom:colon") @NotNull prop_custom_colon propCustomColon
+            @Json(name = "text") @Nonnull String text,
+            @Json(name = "number") @Nonnull Integer number,
+            @Json(name = "int_array") @Nonnull List<Integer> intArray,
+            @Json(name = "prop_base:colon") @Nonnull Integer propBaseColon,
+            @Json(name = "prop_custom:colon") @Nonnull prop_custom_colon propCustomColon
         ) {}
         
         public record prop_custom_colon(
-            @Json(name = "blep") @NotNull String blep
+            @Json(name = "blep") @Nonnull String blep
         ) {}
         """;
 

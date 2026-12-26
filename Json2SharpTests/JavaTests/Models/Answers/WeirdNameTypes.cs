@@ -86,19 +86,19 @@ internal static class WeirdNameTypes
 
     public const string JacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public class Root {
             @JsonProperty("1-weird-name")
-            @NotNull
+            @Nonnull
             private String _1WeirdName;
 
             @JsonProperty("class")
-            @NotNull
+            @Nonnull
             private String classValue;
 
             @JsonProperty("for")
-            @NotNull
+            @Nonnull
             private String forValue;
 
             public String get_1WeirdName() {
@@ -318,19 +318,19 @@ internal static class WeirdNameTypes
 
     public const string GsonJakartaOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public class Root {
             @SerializedName("1-weird-name")
-            @NotNull
+            @Nonnull
             private String _1WeirdName;
 
             @SerializedName("class")
-            @NotNull
+            @Nonnull
             private String classValue;
 
             @SerializedName("for")
-            @NotNull
+            @Nonnull
             private String forValue;
 
             public String get_1WeirdName() {
@@ -550,19 +550,19 @@ internal static class WeirdNameTypes
 
     public const string MoshiJakartaOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public class Root {
             @Json(name = "1-weird-name")
-            @NotNull
+            @Nonnull
             private String _1WeirdName;
 
             @Json(name = "class")
-            @NotNull
+            @Nonnull
             private String classValue;
 
             @Json(name = "for")
-            @NotNull
+            @Nonnull
             private String forValue;
 
             public String get_1WeirdName() {
@@ -762,12 +762,12 @@ internal static class WeirdNameTypes
 
     public const string JacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public record Root(
-            @JsonProperty("1-weird-name") @NotNull String _1WeirdName,
-            @JsonProperty("class") @NotNull String classValue,
-            @JsonProperty("for") @NotNull String forValue
+            @JsonProperty("1-weird-name") @Nonnull String _1WeirdName,
+            @JsonProperty("class") @Nonnull String classValue,
+            @JsonProperty("for") @Nonnull String forValue
         ) {}
         """;
 
@@ -827,12 +827,12 @@ internal static class WeirdNameTypes
 
     public const string GsonJakartaRecordOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public record Root(
-            @SerializedName("1-weird-name") @NotNull String _1WeirdName,
-            @SerializedName("class") @NotNull String classValue,
-            @SerializedName("for") @NotNull String forValue
+            @SerializedName("1-weird-name") @Nonnull String _1WeirdName,
+            @SerializedName("class") @Nonnull String classValue,
+            @SerializedName("for") @Nonnull String forValue
         ) {}
         """;
 
@@ -892,12 +892,12 @@ internal static class WeirdNameTypes
 
     public const string MoshiJakartaRecordOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
+        import jakarta.annotation.Nonnull;
 
         public record Root(
-            @Json(name = "1-weird-name") @NotNull String _1WeirdName,
-            @Json(name = "class") @NotNull String classValue,
-            @Json(name = "for") @NotNull String forValue
+            @Json(name = "1-weird-name") @Nonnull String _1WeirdName,
+            @Json(name = "class") @Nonnull String classValue,
+            @Json(name = "for") @Nonnull String forValue
         ) {}
         """;
 

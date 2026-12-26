@@ -111,21 +111,21 @@ internal static class IntegerTypes
 
     public const string JacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.math.BigInteger;
 
         public class Root {
             @JsonProperty("int")
-            @NotNull
+            @Nonnull
             private Integer intValue;
 
             @JsonProperty("long")
-            @NotNull
+            @Nonnull
             private Long longValue;
 
             @JsonProperty("big_int")
-            @NotNull
+            @Nonnull
             private BigInteger bigInt;
 
             @JsonProperty("nullable_int")
@@ -415,21 +415,21 @@ internal static class IntegerTypes
 
     public const string GsonJakartaOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.math.BigInteger;
 
         public class Root {
             @SerializedName("int")
-            @NotNull
+            @Nonnull
             private Integer intValue;
 
             @SerializedName("long")
-            @NotNull
+            @Nonnull
             private Long longValue;
 
             @SerializedName("big_int")
-            @NotNull
+            @Nonnull
             private BigInteger bigInt;
 
             @SerializedName("nullable_int")
@@ -719,21 +719,21 @@ internal static class IntegerTypes
 
     public const string MoshiJakartaOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.math.BigInteger;
 
         public class Root {
             @Json(name = "int")
-            @NotNull
+            @Nonnull
             private Integer intValue;
 
             @Json(name = "long")
-            @NotNull
+            @Nonnull
             private Long longValue;
 
             @Json(name = "big_int")
-            @NotNull
+            @Nonnull
             private BigInteger bigInt;
 
             @Json(name = "nullable_int")
@@ -996,14 +996,14 @@ internal static class IntegerTypes
 
     public const string JacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.math.BigInteger;
 
         public record Root(
-            @JsonProperty("int") @NotNull Integer intValue,
-            @JsonProperty("long") @NotNull Long longValue,
-            @JsonProperty("big_int") @NotNull BigInteger bigInt,
+            @JsonProperty("int") @Nonnull Integer intValue,
+            @JsonProperty("long") @Nonnull Long longValue,
+            @JsonProperty("big_int") @Nonnull BigInteger bigInt,
             @JsonProperty("nullable_int") @Nullable Object nullableInt
         ) {}
         """;
@@ -1077,14 +1077,14 @@ internal static class IntegerTypes
 
     public const string GsonJakartaRecordOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.math.BigInteger;
 
         public record Root(
-            @SerializedName("int") @NotNull Integer intValue,
-            @SerializedName("long") @NotNull Long longValue,
-            @SerializedName("big_int") @NotNull BigInteger bigInt,
+            @SerializedName("int") @Nonnull Integer intValue,
+            @SerializedName("long") @Nonnull Long longValue,
+            @SerializedName("big_int") @Nonnull BigInteger bigInt,
             @SerializedName("nullable_int") @Nullable Object nullableInt
         ) {}
         """;
@@ -1158,14 +1158,14 @@ internal static class IntegerTypes
 
     public const string MoshiJakartaRecordOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
         import java.math.BigInteger;
 
         public record Root(
-            @Json(name = "int") @NotNull Integer intValue,
-            @Json(name = "long") @NotNull Long longValue,
-            @Json(name = "big_int") @NotNull BigInteger bigInt,
+            @Json(name = "int") @Nonnull Integer intValue,
+            @Json(name = "long") @Nonnull Long longValue,
+            @Json(name = "big_int") @Nonnull BigInteger bigInt,
             @Json(name = "nullable_int") @Nullable Object nullableInt
         ) {}
         """;

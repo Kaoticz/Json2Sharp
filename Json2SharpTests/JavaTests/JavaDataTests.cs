@@ -10,6 +10,40 @@ namespace Json2SharpTests.JavaTests;
 public sealed class JavaDataTests
 {
     [Theory]
+    [InlineData(JavaNullabilityAnnotation.Jakarta, "jakarta.annotation", "Nonnull", "Nullable")]
+    internal void NullabilityAnnotationTest(JavaNullabilityAnnotation annotation, string package, string nonNullName, string nullableName)
+    {
+        foreach (var (json, name) in new[] { ("1", nonNullName), ("null", nullableName) })
+        {
+            var type = (json is "null") ? "Object" : "Integer";
+            var recordOutput = ParseMember(json, true, annotation);
+            var classOutput = ParseMember(json, false, annotation);
+
+            // The annotation that is not used must not be imported.
+            Assert.StartsWith($"import {package}.{name};\n\npublic record Root(\n", recordOutput);
+            Assert.StartsWith($"import {package}.{name};\n\npublic class Root {{\n", classOutput);
+            Assert.Contains($"    @{name} {type} v\n", recordOutput);
+            Assert.Contains($"    @{name}\n    private {type} v;\n", classOutput);
+        }
+
+        static string ParseMember(string json, bool useRecord, JavaNullabilityAnnotation annotation)
+        {
+            var options = new Json2SharpOptions()
+            {
+                TargetLanguage = Language.Java,
+                JavaOptions = new()
+                {
+                    UseRecord = useRecord,
+                    SerializationAnnotation = JavaSerializationAnnotation.NoAnnotation,
+                    NullabilityAnnotation = annotation
+                }
+            };
+
+            return Json2Sharp.Parse("Root", $$"""{"v":{{json}}}""", options).ReplaceLineEndings("\n");
+        }
+    }
+
+    [Theory]
     [InlineData(KeywordTypes.Input, KeywordTypes.Output, false, JavaSerializationAnnotation.Jackson, JavaNullabilityAnnotation.NoAnnotation)]
     [InlineData(KeywordTypes.Input, KeywordTypes.RecordOutput, true, JavaSerializationAnnotation.Jackson, JavaNullabilityAnnotation.NoAnnotation)]
     internal void KeywordTest(string input, string expectedOutput, bool useRecord, JavaSerializationAnnotation serializationAnnotation, JavaNullabilityAnnotation nullabilityAnnotation)

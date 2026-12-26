@@ -108,20 +108,20 @@ internal static class FloatTypes
 
     public const string JacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @JsonProperty("float")
-            @NotNull
+            @Nonnull
             private Float floatValue;
 
             @JsonProperty("double")
-            @NotNull
+            @Nonnull
             private Float doubleValue;
 
             @JsonProperty("decimal")
-            @NotNull
+            @Nonnull
             private Float decimal;
 
             @JsonProperty("nullable_float")
@@ -406,20 +406,20 @@ internal static class FloatTypes
 
     public const string GsonJakartaOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @SerializedName("float")
-            @NotNull
+            @Nonnull
             private Float floatValue;
 
             @SerializedName("double")
-            @NotNull
+            @Nonnull
             private Float doubleValue;
 
             @SerializedName("decimal")
-            @NotNull
+            @Nonnull
             private Float decimal;
 
             @SerializedName("nullable_float")
@@ -704,20 +704,20 @@ internal static class FloatTypes
 
     public const string MoshiJakartaOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @Json(name = "float")
-            @NotNull
+            @Nonnull
             private Float floatValue;
 
             @Json(name = "double")
-            @NotNull
+            @Nonnull
             private Float doubleValue;
 
             @Json(name = "decimal")
-            @NotNull
+            @Nonnull
             private Float decimal;
 
             @Json(name = "nullable_float")
@@ -973,13 +973,13 @@ internal static class FloatTypes
 
     public const string JacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @JsonProperty("float") @NotNull Float floatValue,
-            @JsonProperty("double") @NotNull Float doubleValue,
-            @JsonProperty("decimal") @NotNull Float decimal,
+            @JsonProperty("float") @Nonnull Float floatValue,
+            @JsonProperty("double") @Nonnull Float doubleValue,
+            @JsonProperty("decimal") @Nonnull Float decimal,
             @JsonProperty("nullable_float") @Nullable Object nullableFloat
         ) {}
         """;
@@ -1048,13 +1048,13 @@ internal static class FloatTypes
 
     public const string GsonJakartaRecordOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @SerializedName("float") @NotNull Float floatValue,
-            @SerializedName("double") @NotNull Float doubleValue,
-            @SerializedName("decimal") @NotNull Float decimal,
+            @SerializedName("float") @Nonnull Float floatValue,
+            @SerializedName("double") @Nonnull Float doubleValue,
+            @SerializedName("decimal") @Nonnull Float decimal,
             @SerializedName("nullable_float") @Nullable Object nullableFloat
         ) {}
         """;
@@ -1123,13 +1123,13 @@ internal static class FloatTypes
 
     public const string MoshiJakartaRecordOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @Json(name = "float") @NotNull Float floatValue,
-            @Json(name = "double") @NotNull Float doubleValue,
-            @Json(name = "decimal") @NotNull Float decimal,
+            @Json(name = "float") @Nonnull Float floatValue,
+            @Json(name = "double") @Nonnull Float doubleValue,
+            @Json(name = "decimal") @Nonnull Float decimal,
             @Json(name = "nullable_float") @Nullable Object nullableFloat
         ) {}
         """;

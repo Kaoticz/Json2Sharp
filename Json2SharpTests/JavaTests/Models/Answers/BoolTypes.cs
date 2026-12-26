@@ -64,12 +64,12 @@ internal static class BoolTypes
 
     public const string JacksonJakartaOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @JsonProperty("bool")
-            @NotNull
+            @Nonnull
             private Boolean bool;
 
             @JsonProperty("nullable_bool")
@@ -236,12 +236,12 @@ internal static class BoolTypes
 
     public const string GsonJakartaOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @SerializedName("bool")
-            @NotNull
+            @Nonnull
             private Boolean bool;
 
             @SerializedName("nullable_bool")
@@ -408,12 +408,12 @@ internal static class BoolTypes
 
     public const string MoshiJakartaOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public class Root {
             @Json(name = "bool")
-            @NotNull
+            @Nonnull
             private Boolean bool;
 
             @Json(name = "nullable_bool")
@@ -569,11 +569,11 @@ internal static class BoolTypes
 
     public const string JacksonJakartaRecordOutput = """
         import com.fasterxml.jackson.annotation.JsonProperty;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @JsonProperty("bool") @NotNull Boolean bool,
+            @JsonProperty("bool") @Nonnull Boolean bool,
             @JsonProperty("nullable_bool") @Nullable Object nullableBool
         ) {}
         """;
@@ -632,11 +632,11 @@ internal static class BoolTypes
 
     public const string GsonJakartaRecordOutput = """
         import com.google.gson.annotations.SerializedName;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @SerializedName("bool") @NotNull Boolean bool,
+            @SerializedName("bool") @Nonnull Boolean bool,
             @SerializedName("nullable_bool") @Nullable Object nullableBool
         ) {}
         """;
@@ -695,11 +695,11 @@ internal static class BoolTypes
 
     public const string MoshiJakartaRecordOutput = """
         import com.squareup.moshi.Json;
-        import jakarta.validation.constraints.NotNull;
-        import jakarta.validation.constraints.Nullable;
+        import jakarta.annotation.Nonnull;
+        import jakarta.annotation.Nullable;
 
         public record Root(
-            @Json(name = "bool") @NotNull Boolean bool,
+            @Json(name = "bool") @Nonnull Boolean bool,
             @Json(name = "nullable_bool") @Nullable Object nullableBool
         ) {}
         """;
