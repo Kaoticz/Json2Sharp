@@ -57,6 +57,7 @@ public sealed class RootNameTests
     [InlineData(Language.Python, "None", "UUID", "datetime", "Self", "\uff33elf")]
     [InlineData(Language.Rust, "struct", "Uuid", "Self", "_", "i32", "serde")]
     [InlineData(Language.TypeScript, "typeof", "Record", "Readonly", "Date", "z", "string", "undefined", "await", "let", "keyof", "Object", "globalThis")]
+    [InlineData(Language.JavaScript, "typeof", "Record", "Readonly", "Date", "z", "string", "undefined", "await", "let", "keyof", "Object", "globalThis")]
     [InlineData(Language.Go, "type", "func", "string", "any", "nil", "len", "_", "init", "main", "time", "uuid", "\u2160a", "a\u0301", "a\u203fb", "a$")]
     [InlineData(Language.Dart, "class", "typedef", "Function", "String", "Object", "DateTime", "Type", "int", "dynamic", "JsonKey", "_", "_a", "a\u0301", "a\u0663")]
     internal void ReservedNameTest(Language language, params string[] names)
@@ -69,6 +70,7 @@ public sealed class RootNameTests
     [InlineData(Language.Python, "String", "Guid", "_", "record")]
     [InlineData(Language.Rust, "Guid", "None", "record")]
     [InlineData(Language.TypeScript, "Guid", "String", "Array", "record", "type", "_", "$a", "a$", "\u2160a")]
+    [InlineData(Language.JavaScript, "Function", "Promise", "Guid", "String", "Array", "record", "type", "_", "$a", "a$", "\u2160a")]
     [InlineData(Language.Go, "Type", "String", "Time", "UUID", "Main", "class", "record", "a\u0663", "__", "𝒜")]
     [InlineData(Language.Dart, "Guid", "MappableClass", "Class", "type", "async", "await", "$a", "a$", "a_")]
     internal void UnreservedNameTest(Language language, params string[] names)

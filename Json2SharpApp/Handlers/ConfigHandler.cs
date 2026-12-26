@@ -47,6 +47,7 @@ internal sealed class ConfigHandler
                 TypeScriptOptions = (language is Language.TypeScript) ? ParseTypeScriptOptions(tokens) : new(),
                 GoOptions = (language is Language.Go) ? ParseGoOptions(tokens) : new(),
                 DartOptions = (language is Language.Dart) ? ParseDartOptions(tokens) : new(),
+                JavaScriptOptions = (language is Language.JavaScript) ? ParseJavaScriptOptions(tokens) : new(),
             };
 
         return result is not null;
@@ -112,6 +113,7 @@ internal sealed class ConfigHandler
             {
                 Language.CSharp => GetCSharpCombinationErrors(tokens),
                 Language.Dart => GetDartCombinationErrors(tokens),
+                Language.JavaScript => GetJavaScriptCombinationErrors(tokens),
                 Language.Kotlin => GetKotlinCombinationErrors(tokens),
                 Language.Python => GetPythonCombinationErrors(tokens),
                 Language.Rust => GetRustCombinationErrors(tokens),
@@ -183,6 +185,26 @@ internal sealed class ConfigHandler
             && DartStatics.FreezedClassStyles.TryGetValue(tokens, out _)
             && DartStatics.FreezedClassStyles.Find(tokens) is { Count: > 0 } classStyleTokens)
             yield return $"Error: {Quote(classStyleTokens)} has no effect on this serialization, because it only changes the code generated for \"freezed\".";
+    }
+
+    /// <summary>
+    /// Gets the problems caused by JavaScript options that have no effect when used together.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The error messages.</returns>
+    private static IEnumerable<string> GetJavaScriptCombinationErrors(IReadOnlyList<string> tokens)
+    {
+        foreach (var group in new[] { SharedStatics.DateDetection, SharedStatics.GuidDetection })
+        {
+            if (group.TryGetValue(tokens, out _) && group.Find(tokens) is { Count: > 0 } detectionTokens)
+                yield return $"Error: {Quote(detectionTokens)} has no effect on JSDoc type definitions, because their dates and GUIDs are always strings.";
+        }
+
+        if (JavaScriptStatics.JsDocLayouts.TryGetValue(tokens, out var layout)
+            && layout is JsDocLayout.Property
+            && JavaScriptStatics.Mutabilities.TryGetValue(tokens, out var isReadOnly)
+            && isReadOnly)
+            yield return $"Error: {Quote(JavaScriptStatics.Mutabilities.Find(tokens))} cannot be used with {Quote(JavaScriptStatics.JsDocLayouts.Find(tokens))}, because \"@property\" tags cannot be read-only. It needs \"inline\".";
     }
 
     /// <summary>
@@ -508,6 +530,29 @@ internal sealed class ConfigHandler
             DetectDates = SharedStatics.DateDetection.GetValue(tokens),
             IndentationCharacterAmount = indentationAmount,
             IndentationPaddingCharacter = indentationCharacter
+        };
+    }
+
+    /// <summary>
+    /// Parse the JavaScript options.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The parsed JavaScript options.</returns>
+    private static Json2SharpJavaScriptOptions ParseJavaScriptOptions(IReadOnlyList<string> tokens)
+    {
+        return new()
+        {
+            TargetType = JavaScriptStatics.ObjectTypes.GetValue(tokens),
+            JsDocLayout = JavaScriptStatics.JsDocLayouts.GetValue(tokens),
+            IsReadOnly = JavaScriptStatics.Mutabilities.GetValue(tokens),
+            UseAny = JavaScriptStatics.UnknownTypes.GetValue(tokens),
+            MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
+            DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
+            DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
+            DetectDates = SharedStatics.DateDetection.GetValue(tokens),
+            DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
+            IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
+            IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
     }
 }

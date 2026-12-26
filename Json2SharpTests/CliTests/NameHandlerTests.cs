@@ -56,6 +56,7 @@ public sealed class NameHandlerTests
     [InlineData(Language.Rust, "self.json", "RootSelf")]
     [InlineData(Language.TypeScript, "record.json", "RootRecord")]
     [InlineData(Language.TypeScript, "object.json", "RootObject")]
+    [InlineData(Language.JavaScript, "record.json", "RootRecord")]
     [InlineData(Language.Dart, "string.json", "RootString")]
     [InlineData(Language.Dart, "json-key.json", "RootJsonKey")]
     [InlineData(Language.Dart, "日本.json", "RootType")]
@@ -63,6 +64,7 @@ public sealed class NameHandlerTests
     [InlineData(Language.Rust, "list.json", "List")]
     [InlineData(Language.CSharp, "none.json", "None")]
     [InlineData(Language.TypeScript, "string.json", "String")]
+    [InlineData(Language.JavaScript, "string.json", "String")]
     [InlineData(Language.Go, "string.json", "String")]
     // Go has its own naming convention
     [InlineData(Language.Go, "user-id.json", "UserID")]
@@ -98,6 +100,7 @@ public sealed class NameHandlerTests
     [InlineData(Language.Python, "my-file.py", "MyFile")]
     [InlineData(Language.Python, "my-file", "MyFile")]
     [InlineData(Language.TypeScript, "my-file.ts", "MyFile")]
+    [InlineData(Language.JavaScript, "my-file.js", "MyFile")]
     [InlineData(Language.Go, "my-file.go", "MyFile")]
     [InlineData(Language.Dart, "my-file.dart", "MyFile")]
     // These paths don't have the extension of the language, so it is added to them

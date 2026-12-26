@@ -2,24 +2,19 @@ using Json2SharpLib.Emitters.Abstractions;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
-using Json2SharpLib.Models.LanguageOptions;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Text;
 
 namespace Json2SharpLib.Emitters.TypeScript;
 
 /// <summary>
-/// Contains the logic shared by all TypeScript emitters.
+/// Contains the logic shared by all TypeScript and JavaScript emitters.
 /// </summary>
 /// <param name="options">The parsing options.</param>
 /// <param name="rules">The rules of the target structure.</param>
-internal abstract class TypeScriptEmitter(Json2SharpTypeScriptOptions options, TypeScriptRules rules) : MultiSampleCodeEmitter(rules)
+internal abstract class TypeScriptEmitter(BaseLanguageOptions options, TypeScriptRules rules) : MultiSampleCodeEmitter(rules)
 {
     private readonly TypeScriptRules _rules = rules;
-
-    /// <summary>
-    /// The text that comes before all declarations.
-    /// </summary>
-    protected string ExportModifier { get; } = (options.IsExported) ? "export " : string.Empty;
 
     /// <summary>
     /// The text that comes before member declarations.

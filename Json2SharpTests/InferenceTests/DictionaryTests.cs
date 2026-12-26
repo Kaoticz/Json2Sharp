@@ -96,7 +96,7 @@ public sealed class DictionaryTests
                 Language.Java => "Map<String, Object>",
                 Language.Kotlin => "Map<String, @Contextual Any",
                 Language.Python => "dict[str, object",
-                Language.TypeScript => "Record<string, unknown>",
+                Language.TypeScript or Language.JavaScript => "Record<string, unknown>",
                 Language.Go => "map[string]any",
                 Language.Dart => "Map<String, Object?>",
                 _ => "serde_json::Value"
@@ -248,6 +248,7 @@ public sealed class DictionaryTests
         Assert.Contains($"    v: {python}\n", Parse(Language.Python, input, options));
         Assert.Contains($"pub v: {rust},", Parse(Language.Rust, input, options));
         Assert.Contains($"    v: {typeScript};\n", Parse(Language.TypeScript, input, options));
+        Assert.Contains($" *     v: {typeScript};\n", Parse(Language.JavaScript, input, options));
         Assert.Contains($"\tV {go} `json", Parse(Language.Go, input, options));
         Assert.Contains($"  final {dart} v;\n", Parse(Language.Dart, input, options));
     }
@@ -269,7 +270,8 @@ public sealed class DictionaryTests
             RustOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names },
             TypeScriptOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names },
             GoOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names },
-            DartOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names }
+            DartOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names },
+            JavaScriptOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names }
         }).ReplaceLineEndings("\n");
     }
 }

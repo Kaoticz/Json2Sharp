@@ -36,6 +36,8 @@ public sealed class ConfigHandlerTests
     [InlineData("go", Language.Go)]
     [InlineData("golang", Language.Go)]
     [InlineData("dart", Language.Dart)]
+    [InlineData("js", Language.JavaScript)]
+    [InlineData("JavaScript", Language.JavaScript)]
     public void LanguageParsing(string langArg, Language expectedLanguage)
     {
         var result = ConfigHandler.Handle([langArg], out var options, out _);
@@ -308,8 +310,23 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("js", JavaScriptObjectType.JsDoc, JsDocLayout.Inline, false, false)]
+    [InlineData("js jsdoc inline mutable unknown", JavaScriptObjectType.JsDoc, JsDocLayout.Inline, false, false)]
+    [InlineData("javascript Property", JavaScriptObjectType.JsDoc, JsDocLayout.Property, false, false)]
+    [InlineData("js property mutable any", JavaScriptObjectType.JsDoc, JsDocLayout.Property, false, true)]
+    [InlineData("js readonly", JavaScriptObjectType.JsDoc, JsDocLayout.Inline, true, false)]
+    [InlineData("js inline readonly any", JavaScriptObjectType.JsDoc, JsDocLayout.Inline, true, true)]
+    public void JavaScriptTokenParsing(string args, JavaScriptObjectType expectedType, JsDocLayout expectedLayout, bool expectedReadOnly, bool expectedAny)
+    {
+        var options = ParseValid(args).JavaScriptOptions;
+
+        Assert.Equal((expectedType, expectedLayout, expectedReadOnly, expectedAny), (options.TargetType, options.JsDocLayout, options.IsReadOnly, options.UseAny));
+    }
+
+    [Theory]
     [InlineData("cs")]
     [InlineData("java")]
+    [InlineData("js")]
     [InlineData("kt")]
     [InlineData("py")]
     [InlineData("rs")]
@@ -374,7 +391,7 @@ public sealed class ConfigHandlerTests
     {
         var errors = ParseInvalid("go bogus");
 
-        Assert.Contains("  Language: cs, csharp (default); dart; go, golang; java; kt, kotlin; py, python; rs, rust; ts, typescript", errors);
+        Assert.Contains("  Language: cs, csharp (default); dart; go, golang; java; js, javascript; kt, kotlin; py, python; rs, rust; ts, typescript", errors);
         Assert.Contains("  Tags: json (default); noann, noannotation", errors);
         Assert.Contains("  Visibility: exported (default); unexported", errors);
         Assert.Contains("  Package name: package: followed by the name of the package, case-sensitive (default: package:main)", errors);
@@ -446,6 +463,7 @@ public sealed class ConfigHandlerTests
     [InlineData("ts")]
     [InlineData("go")]
     [InlineData("dart")]
+    [InlineData("js")]
     public void TypeMergingParsing(string language)
     {
         Assert.False(GetOptions(ParseValid(language)).MergeIdenticalTypes);
@@ -464,7 +482,7 @@ public sealed class ConfigHandlerTests
     [InlineData("dict:ind:2", true, "ind:2")]
     public void DictionaryParsing(string args, bool expectedDetection, params string[] expectedNames)
     {
-        foreach (var language in new[] { "cs", "java", "kt", "py", "rs", "ts", "dart" })
+        foreach (var language in new[] { "cs", "java", "kt", "py", "rs", "ts", "dart", "js" })
         {
             var options = GetOptions(ParseValid($"{language} {args}".TrimEnd()));
 
@@ -518,6 +536,7 @@ public sealed class ConfigHandlerTests
     [InlineData("ts")]
     [InlineData("go")]
     [InlineData("dart")]
+    [InlineData("js")]
     public void DefaultsMatchLibraryDefaults(string language)
     {
         var options = ParseValid(language);
@@ -531,6 +550,7 @@ public sealed class ConfigHandlerTests
         Assert.Equal(expected.TypeScriptOptions with { TypeNameHandler = options.TypeScriptOptions.TypeNameHandler }, options.TypeScriptOptions);
         Assert.Equal(expected.GoOptions with { TypeNameHandler = options.GoOptions.TypeNameHandler }, options.GoOptions);
         Assert.Equal(expected.DartOptions with { TypeNameHandler = options.DartOptions.TypeNameHandler }, options.DartOptions);
+        Assert.Equal(expected.JavaScriptOptions with { TypeNameHandler = options.JavaScriptOptions.TypeNameHandler }, options.JavaScriptOptions);
     }
 
     [Theory]
@@ -573,6 +593,7 @@ public sealed class ConfigHandlerTests
     [InlineData("ts Bogus", "TypeScript")]
     [InlineData("golang Bogus", "Go")]
     [InlineData("dart Bogus", "Dart")]
+    [InlineData("js Bogus", "JavaScript")]
     public void UnknownToken(string args, string languageName)
     {
         var errors = ParseInvalid(args);
@@ -635,14 +656,18 @@ public sealed class ConfigHandlerTests
     [InlineData("contextual", "contextual", "C#", "Kotlin")]
     [InlineData("ts noduration", "noduration", "TypeScript", "C#, Java, Kotlin")]
     [InlineData("ts class", "class", "TypeScript", "C#, Java, Python")]
-    [InlineData("readonly", "readonly", "C#", "TypeScript")]
+    [InlineData("readonly", "readonly", "C#", "JavaScript, TypeScript")]
     [InlineData("kt interface", "interface", "Kotlin", "TypeScript")]
     [InlineData("go noduration", "noduration", "Go", "C#, Java, Kotlin")]
     [InlineData("go struct", "struct", "Go", "C#")]
-    [InlineData("dart guid", "guid", "Dart", "C#, Go, Java, Kotlin, Python, Rust, TypeScript")]
-    [InlineData("dart noguid", "noguid", "Dart", "C#, Go, Java, Kotlin, Python, Rust, TypeScript")]
+    [InlineData("dart guid", "guid", "Dart", "C#, Go, Java, JavaScript, Kotlin, Python, Rust, TypeScript")]
+    [InlineData("dart noguid", "noguid", "Dart", "C#, Go, Java, JavaScript, Kotlin, Python, Rust, TypeScript")]
     [InlineData("dart noduration", "noduration", "Dart", "C#, Java, Kotlin")]
-    [InlineData("mutable", "mutable", "C#", "Dart, TypeScript")]
+    [InlineData("mutable", "mutable", "C#", "Dart, JavaScript, TypeScript")]
+    [InlineData("ts property", "property", "TypeScript", "JavaScript")]
+    [InlineData("jsdoc", "jsdoc", "C#", "JavaScript")]
+    [InlineData("js interface", "interface", "JavaScript", "TypeScript")]
+    [InlineData("js noduration", "noduration", "JavaScript", "C#, Java, Kotlin")]
     public void ForeignToken(string args, string token, string languageName, string acceptedBy)
     {
         var errors = ParseInvalid(args);
@@ -691,6 +716,11 @@ public sealed class ConfigHandlerTests
     [InlineData("ts export noexport", "export", "noexport")]
     [InlineData("ts mutable readonly", "mutable", "readonly")]
     [InlineData("ts unknown any", "unknown", "any")]
+    [InlineData("js inline property", "inline", "property")]
+    [InlineData("js inline property readonly", "inline", "property")]
+    [InlineData("js property mutable readonly", "mutable", "readonly")]
+    [InlineData("js unknown any", "unknown", "any")]
+    [InlineData("js date nodate", "date", "nodate")]
     [InlineData("tab space", "tab", "space")]
     [InlineData("go tab space", "tab", "space")]
     [InlineData("go json noann", "json", "noann")]
@@ -745,6 +775,7 @@ public sealed class ConfigHandlerTests
     [InlineData("ts")]
     [InlineData("go")]
     [InlineData("dart")]
+    [InlineData("js")]
     public void IndentationLimit(string language)
     {
         Assert.Equal((16, (language is "go") ? IndentationCharacterType.Tab : IndentationCharacterType.Space), GetIndentation(ParseValid($"{language} ind:16")));
@@ -788,6 +819,12 @@ public sealed class ConfigHandlerTests
     [InlineData("ts type jsdate", "jsdate", "zod")]
     [InlineData("ts zod nodate isodate", "isodate", "nodate")]
     [InlineData("ts zod jsdate nodate", "jsdate", "nodate")]
+    [InlineData("js date", "date")]
+    [InlineData("js nodate", "nodate")]
+    [InlineData("js jsdoc guid", "guid")]
+    [InlineData("js property noguid", "noguid")]
+    [InlineData("js property readonly", "readonly", "property", "inline")]
+    [InlineData("js jsdoc readonly property any", "readonly", "property", "inline")]
     [InlineData("notrequired", "notrequired", "class", "struct", "set")]
     [InlineData("record notrequired", "notrequired", "class", "struct", "set")]
     [InlineData("record init notrequired", "notrequired", "class", "struct", "set")]
@@ -811,6 +848,13 @@ public sealed class ConfigHandlerTests
 
         Assert.Equal(3, errors.Count);
         Assert.Contains(errors, x => x.Contains("\"jsdate\""));
+        Assert.Contains(errors, x => x.Contains("\"nodate\""));
+        Assert.Contains(errors, x => x.Contains("\"guid\""));
+
+        errors = ParseInvalid("js property readonly nodate guid");
+
+        Assert.Equal(3, errors.Count);
+        Assert.Contains(errors, x => x.Contains("\"readonly\""));
         Assert.Contains(errors, x => x.Contains("\"nodate\""));
         Assert.Contains(errors, x => x.Contains("\"guid\""));
 
@@ -893,6 +937,7 @@ public sealed class ConfigHandlerTests
             Language.TypeScript => options.TypeScriptOptions,
             Language.Go => options.GoOptions,
             Language.Dart => options.DartOptions,
+            Language.JavaScript => options.JavaScriptOptions,
             _ => options.CSharpOptions
         };
     }
@@ -914,6 +959,7 @@ public sealed class ConfigHandlerTests
             Language.TypeScript => (options.TypeScriptOptions.IndentationCharacterAmount, options.TypeScriptOptions.IndentationPaddingCharacter),
             Language.Go => (options.GoOptions.IndentationCharacterAmount, options.GoOptions.IndentationPaddingCharacter),
             Language.Dart => (options.DartOptions.IndentationCharacterAmount, options.DartOptions.IndentationPaddingCharacter),
+            Language.JavaScript => (options.JavaScriptOptions.IndentationCharacterAmount, options.JavaScriptOptions.IndentationPaddingCharacter),
             _ => (options.CSharpOptions.IndentationCharacterAmount, options.CSharpOptions.IndentationPaddingCharacter)
         };
     }

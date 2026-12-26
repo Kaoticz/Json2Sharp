@@ -1,6 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Models.LanguageOptions;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Collections.Frozen;
 using System.Text;
 using System.Text.Json;
@@ -9,10 +10,12 @@ using System.Text.RegularExpressions;
 namespace Json2SharpLib.Emitters.TypeScript;
 
 /// <summary>
-/// Defines how interfaces and type aliases represent inferred types and names.
+/// Defines how interfaces and type aliases represent inferred types and names. JavaScript shares these rules.
 /// </summary>
 /// <param name="options">The parsing options.</param>
-internal partial class TypeScriptRules(Json2SharpTypeScriptOptions options) : LanguageRules(options)
+/// <param name="isReadOnly">Whether arrays and dictionaries are read-only.</param>
+/// <param name="useAny">Whether the type of values that cannot be inferred is "any".</param>
+internal partial class TypeScriptRules(BaseLanguageOptions options, bool isReadOnly, bool useAny) : LanguageRules(options)
 {
     /// <summary>
     /// The names that are not keywords, but would hide something used by the generated code or are rejected by the compiler. <br />
@@ -28,7 +31,15 @@ internal partial class TypeScriptRules(Json2SharpTypeScriptOptions options) : La
         "globalThis", "Object", "exports", "require"
     }.ToFrozenSet();
 
-    private readonly bool _isReadOnly = options.IsReadOnly;
+    private readonly bool _isReadOnly = isReadOnly;
+
+    /// <summary>
+    /// Defines how interfaces and type aliases represent inferred types and names.
+    /// </summary>
+    /// <param name="options">The parsing options.</param>
+    public TypeScriptRules(Json2SharpTypeScriptOptions options) : this(options, options.IsReadOnly, options.UseAny)
+    {
+    }
 
     /// <inheritdoc />
     public override string LanguageName
@@ -43,7 +54,7 @@ internal partial class TypeScriptRules(Json2SharpTypeScriptOptions options) : La
         => "string";
 
     /// <inheritdoc />
-    public override string UnknownType { get; } = (options.UseAny) ? "any" : "unknown";
+    public override string UnknownType { get; } = (useAny) ? "any" : "unknown";
 
     /// <inheritdoc />
     public override bool SeparatesMissingAndNull

@@ -5,6 +5,7 @@ using Json2SharpLib.Emitters.Go;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Emitters.Python;
 using Json2SharpLib.Emitters.Java;
+using Json2SharpLib.Emitters.JavaScript;
 using Json2SharpLib.Emitters.Kotlin;
 using Json2SharpLib.Emitters.Rust;
 using Json2SharpLib.Emitters.TypeScript;
@@ -681,6 +682,7 @@ public static class Json2Sharp
                 DartSerializationLibrary.None => new DartPlainEmitter(options.DartOptions),
                 _ => throw new UnreachableException($"Dart serialization library of type \"{options.DartOptions.SerializationLibrary}\" was not implemented.")
             },
+            Language.JavaScript => new JavaScriptJsDocEmitter(options.JavaScriptOptions),
             _ => throw new UnreachableException($"Emitter for language {options.TargetLanguage} was not implemented."),
         };
     }

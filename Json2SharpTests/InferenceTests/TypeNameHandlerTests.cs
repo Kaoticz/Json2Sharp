@@ -151,7 +151,8 @@ public sealed class TypeNameHandlerTests
             RustOptions = new() { TypeNameHandler = handler },
             TypeScriptOptions = new() { TypeNameHandler = handler },
             GoOptions = new() { TypeNameHandler = handler },
-            DartOptions = new() { TypeNameHandler = handler }
+            DartOptions = new() { TypeNameHandler = handler },
+            JavaScriptOptions = new() { TypeNameHandler = handler }
         };
     }
 }

@@ -3,6 +3,7 @@ using Json2SharpLib.Emitters.Dart;
 using Json2SharpLib.Emitters.Go;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Emitters.Java;
+using Json2SharpLib.Emitters.JavaScript;
 using Json2SharpLib.Emitters.Kotlin;
 using Json2SharpLib.Emitters.Python;
 using Json2SharpLib.Emitters.Rust;
@@ -92,6 +93,7 @@ public sealed class TypeMergingTests
         yield return static (x, y) => new TypeScriptZodRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
         yield return static (x, y) => new GoRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
         yield return static (x, y) => new DartRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
+        yield return static (x, y) => new JavaScriptRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
     }
 
     /// <summary>

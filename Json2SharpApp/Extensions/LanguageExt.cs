@@ -26,6 +26,7 @@ internal static class LanguageExt
             Language.TypeScript => ".ts",
             Language.Go => ".go",
             Language.Dart => ".dart",
+            Language.JavaScript => ".js",
             _ => throw new UnreachableException($"Extension for language {language} has not been implemented."),
         };
     }

@@ -98,6 +98,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("my-file", "py", "Python")]
     [InlineData("String", "rs", "Rust")]
     [InlineData("Record", "ts", "TypeScript")]
+    [InlineData("Record", "js", "JavaScript")]
     [InlineData("string", "go", "Go")]
     [InlineData("String", "go unexported", "Go")]
     [InlineData("JsonKey", "dart", "Dart")]
@@ -314,6 +315,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("Thing.rs", ".rs", "golang", "Go")]
     [InlineData("Thing.dart", ".dart", "cs", "C#")]
     [InlineData("Thing.go", ".go", "dart", "Dart")]
+    [InlineData("Thing.js", ".js", "ts", "TypeScript")]
+    [InlineData("Thing.ts", ".ts", "js", "JavaScript")]
     internal async Task MismatchedExtensionTestAsync(string fileName, string extension, string? config, string languageName)
     {
         var outputPath = Path.Combine(_directory, "folder", fileName);
@@ -337,6 +340,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("Foo.go", "Foo.go", "golang")]
     [InlineData("Foo", "Foo.dart", "dart")]
     [InlineData("Foo.dart", "Foo.dart", "dart")]
+    [InlineData("Foo", "Foo.js", "js")]
+    [InlineData("Foo.js", "Foo.js", "javascript property")]
     [InlineData("Foo.cs", "Foo.cs", "cs")]
     [InlineData("Foo.CS", "Foo.CS.cs", "cs")]
     internal async Task AcceptedExtensionTestAsync(string fileName, string expectedFileName, string config)

@@ -43,5 +43,10 @@ public enum Language : byte
     /// <summary>
     /// The Dart language.
     /// </summary>
-    Dart
+    Dart,
+
+    /// <summary>
+    /// The JavaScript language.
+    /// </summary>
+    JavaScript
 }

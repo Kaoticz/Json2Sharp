@@ -11,6 +11,7 @@ namespace Json2SharpLib.Emitters.TypeScript;
 /// <param name="options">The parsing options.</param>
 internal sealed class TypeScriptZodEmitter(Json2SharpTypeScriptOptions options) : TypeScriptEmitter(options, new TypeScriptZodRules(options))
 {
+    private readonly string _exportModifier = (options.IsExported) ? "export " : string.Empty;
     private readonly string _objectModifier = (options.IsReadOnly) ? TypeScriptZodRules.ReadOnlyModifier : string.Empty;
 
     /// <inheritdoc />
@@ -23,7 +24,7 @@ internal sealed class TypeScriptZodEmitter(Json2SharpTypeScriptOptions options) 
     /// <inheritdoc />
     protected override void AppendType(StringBuilder stringBuilder, InferredObject type)
     {
-        stringBuilder.AppendLine($"{ExportModifier}const {type.Name} = z.object({{");
+        stringBuilder.AppendLine($"{_exportModifier}const {type.Name} = z.object({{");
 
         foreach (var member in type.Members)
         {
@@ -33,6 +34,6 @@ internal sealed class TypeScriptZodEmitter(Json2SharpTypeScriptOptions options) 
         }
 
         stringBuilder.AppendLine($"}}){_objectModifier};");
-        stringBuilder.AppendLine($"{ExportModifier}type {type.Name} = z.infer<typeof {type.Name}>;");
+        stringBuilder.AppendLine($"{_exportModifier}type {type.Name} = z.infer<typeof {type.Name}>;");
     }
 }

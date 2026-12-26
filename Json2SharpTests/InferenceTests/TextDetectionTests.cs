@@ -153,6 +153,21 @@ public sealed class TextDetectionTests
             [],
             [],
             "String {0};"
+        ),
+        // Everything is already text
+        ["JSDoc"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { DetectDates = x, DetectGuids = y } },
+            [],
+            [],
+            [],
+            "{0}: string;"
+        ),
+        ["JSDoc properties"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { JsDocLayout = JsDocLayout.Property, DetectDates = x, DetectGuids = y } },
+            [],
+            [],
+            [],
+            "{{string}} {0}\n"
         )
     };
 
@@ -223,6 +238,8 @@ public sealed class TextDetectionTests
             "Go" => new() { TargetLanguage = Language.Go },
             "Go without tags" => new() { TargetLanguage = Language.Go, GoOptions = new() { StructTag = GoStructTag.None } },
             "Dart" => new() { TargetLanguage = Language.Dart },
+            "JSDoc" => new() { TargetLanguage = Language.JavaScript },
+            "JSDoc properties" => new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { JsDocLayout = JsDocLayout.Property } },
             _ => new() { TargetLanguage = Language.Rust }
         };
     }
