@@ -87,6 +87,11 @@ jobs:
         with:
           python-version: "3.14"
 
+      - name: "Setup Node.js"
+        uses: "actions/setup-node@v7"
+        with:
+          node-version: "26"
+
       - name: "Setup Kotlin"
         run: |
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/kotlin.zip" "https://github.com/JetBrains/kotlin/releases/download/v$KOTLIN_VERSION/kotlin-compiler-$KOTLIN_VERSION.zip"

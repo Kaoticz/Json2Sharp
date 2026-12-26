@@ -32,6 +32,7 @@
     <!-- The files are read from the source code, so that they never differ from the ones that are versioned. -->
     <AssemblyMetadata Include="TestDataFolder" Value="$(MSBuildProjectDirectory)/TestData" />
     <AssemblyMetadata Include="RustCrateFolder" Value="$(MSBuildProjectDirectory)/CompilerTests/Rust" />
+    <AssemblyMetadata Include="NodePackageFolder" Value="$(MSBuildProjectDirectory)/CompilerTests/TypeScript" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Json2SharpLib\Json2SharpLib.csproj" />

@@ -39,8 +39,11 @@ All test cases are generated with every supported combination of options and com
 | Kotlin | `kotlinc` | 2.4 |
 | Python | `python3` or `python` | 3.11 |
 | Rust | `cargo` | 1.85 |
+| TypeScript | `node` and `npm` | 20.10 and 7 |
 
-If a tool is missing or too old, the tests of its language are skipped and the reason is shown with `--verbosity normal`. The libraries used by the generated code are downloaded the first time the tests run and are stored in `Json2SharpTests`, inside the local application data folder of the user.
+If a tool is missing or too old, the tests of its language are skipped and the reason is shown with `--verbosity normal`. The TypeScript compiler is installed by the tests, so it is not needed in `PATH`. The Zod schemas are also used to parse the JSON data they were generated from.
+
+The libraries used by the generated code are downloaded the first time the tests run and are stored in `Json2SharpTests`, inside the local application data folder of the user.
 
 ## Environment variables
 
