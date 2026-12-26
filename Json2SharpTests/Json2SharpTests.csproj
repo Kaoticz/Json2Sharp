@@ -33,6 +33,7 @@
     <AssemblyMetadata Include="TestDataFolder" Value="$(MSBuildProjectDirectory)/TestData" />
     <AssemblyMetadata Include="RustCrateFolder" Value="$(MSBuildProjectDirectory)/CompilerTests/Rust" />
     <AssemblyMetadata Include="NodePackageFolder" Value="$(MSBuildProjectDirectory)/CompilerTests/TypeScript" />
+    <AssemblyMetadata Include="DartPackageFolder" Value="$(MSBuildProjectDirectory)/CompilerTests/Dart" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Json2SharpLib\Json2SharpLib.csproj" />
