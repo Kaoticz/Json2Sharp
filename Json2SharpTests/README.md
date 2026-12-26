@@ -31,7 +31,7 @@ The tests are reported as skipped, because the files are rewritten instead of co
 
 ## Compiler checks
 
-All test cases are generated with every supported combination of options and compiled. C# is compiled in memory, so it is always checked. The other languages need these tools in `PATH`:
+All test cases are generated with all supported options, combined with each other where they interact, and compiled. C# is compiled in memory, so it is always checked. The other languages need these tools in `PATH`:
 
 | Language | Tool | Minimum version |
 |---|---|---|

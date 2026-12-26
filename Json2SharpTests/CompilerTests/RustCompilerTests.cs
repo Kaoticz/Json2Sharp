@@ -24,22 +24,45 @@ public sealed class RustCompilerTests : ExternalCompilerTests
     [Fact]
     internal Task CompilationTest()
     {
-        var derives = Enum.GetValues<RustDerives>();
-        var variants = Enum.GetValues<RustVisibility>()
-            .Select(x => new Json2SharpRustOptions() { Visibility = x })
-            .SelectMany(_ => derives.Append(derives.Aggregate((x, y) => x | y)), (x, y) => x with { Derives = y })
-            .Select(x => ($"visibility {x.Visibility}, derives {x.Derives}", x))
-            .Append(("merge", new() { MergeIdenticalTypes = true }))
-            .Append(("no dictionaries", new() { DetectDictionaries = false }))
-            .Append(("named dictionaries", new() { DictionaryNames = ["named", "named_unknown", "named_empty"] }))
-            .Append(("named dictionaries, all derives", new() { Derives = derives.Aggregate((x, y) => x | y), DictionaryNames = ["named", "named_unknown", "named_empty"] }))
-            .Append(("no dates", new() { DetectDates = false }))
-            .Append(("no GUIDs", new() { DetectGuids = false }))
-            .Append(("no special text", new() { DetectDates = false, DetectGuids = false }));
+        var variants = Enum.GetValues<RustSerializationFramework>().SelectMany(GetVariants);
 
         return AssertCompilesAsync(
             GeneratedCode.Generate(variants, static (x, handler) => new() { TargetLanguage = Language.Rust, RustOptions = x with { TypeNameHandler = handler } })
         );
+    }
+
+    /// <summary>
+    /// Gets the options to test with the specified framework.
+    /// </summary>
+    /// <param name="framework">The serialization framework.</param>
+    /// <returns>The options and the text that describes them.</returns>
+    private static IEnumerable<(string Description, Json2SharpRustOptions Options)> GetVariants(RustSerializationFramework framework)
+    {
+        var options = new Json2SharpRustOptions() { SerializationFramework = framework };
+        var derives = Enum.GetValues<RustDerives>();
+        var allDerives = derives.Aggregate(static (x, y) => x | y);
+        var visibilities = Enum.GetValues<RustVisibility>();
+
+        // The visibility does not interact with the framework, so it is only combined with every trait for one of them.
+        var derivesVisibilities = (framework is RustSerializationFramework.Serde) ? visibilities : [options.Visibility];
+
+        IEnumerable<(string Description, Json2SharpRustOptions Options)> variants =
+        [
+            .. derives
+                .Append(allDerives)
+                .SelectMany(_ => derivesVisibilities, (x, y) => options with { Derives = x, Visibility = y })
+                .Concat(visibilities.Select(x => options with { Visibility = x }))
+                .Select(x => ($"visibility {x.Visibility}, derives {x.Derives}", x)),
+            ("merge", options with { MergeIdenticalTypes = true }),
+            ("no dictionaries", options with { DetectDictionaries = false }),
+            ("named dictionaries", options with { DictionaryNames = ["named", "named_unknown", "named_empty"] }),
+            ("named dictionaries, all derives", options with { Derives = allDerives, DictionaryNames = ["named", "named_unknown", "named_empty"] }),
+            ("no dates", options with { DetectDates = false }),
+            ("no GUIDs", options with { DetectGuids = false }),
+            ("no special text", options with { DetectDates = false, DetectGuids = false })
+        ];
+
+        return variants.Select(x => ($"framework {framework}, {x.Description}", x.Options));
     }
 
     /// <inheritdoc />
