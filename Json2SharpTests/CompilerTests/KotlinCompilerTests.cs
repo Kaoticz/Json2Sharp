@@ -26,7 +26,11 @@ public sealed partial class KotlinCompilerTests : ExternalCompilerTests
             .Concat(
                 Enum.GetValues<KotlinxTypeHandling>()
                     .Select(x => ($"serialization Kotlinx, type handling {x}", new Json2SharpKotlinOptions() { KotlinxTypeHandling = x }))
-            );
+            )
+            .Append(("no dates", new() { DetectDates = false }))
+            .Append(("no GUIDs", new() { DetectGuids = false }))
+            .Append(("no durations", new() { DetectDurations = false }))
+            .Append(("type handling BuiltIn, no special text", new() { KotlinxTypeHandling = KotlinxTypeHandling.BuiltIn, DetectDates = false, DetectGuids = false, DetectDurations = false }));
 
         return AssertCompilesAsync(
             GeneratedCode.Generate(variants, static (x, handler) => new() { TargetLanguage = Language.Kotlin, KotlinOptions = x with { TypeNameHandler = handler } })

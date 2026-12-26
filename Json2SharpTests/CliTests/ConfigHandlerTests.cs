@@ -277,6 +277,33 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("", true, true, true)]
+    [InlineData("date guid duration", true, true, true)]
+    [InlineData("nodate", false, true, true)]
+    [InlineData("noguid", true, false, true)]
+    [InlineData("noduration", true, true, false)]
+    [InlineData("NoDate NOGUID noduration", false, false, false)]
+    public void TextDetectionParsing(string args, bool expectedDates, bool expectedGuids, bool expectedDurations)
+    {
+        var tokens = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var csharp = ParseValid(string.Join(' ', tokens.Append("cs"))).CSharpOptions;
+        var java = ParseValid(string.Join(' ', tokens.Append("java"))).JavaOptions;
+        var kotlin = ParseValid(string.Join(' ', tokens.Append("kt"))).KotlinOptions;
+
+        Assert.Equal((expectedDates, expectedGuids, expectedDurations), (csharp.DetectDates, csharp.DetectGuids, csharp.DetectDurations));
+        Assert.Equal((expectedDates, expectedGuids, expectedDurations), (java.DetectDates, java.DetectGuids, java.DetectDurations));
+        Assert.Equal((expectedDates, expectedGuids, expectedDurations), (kotlin.DetectDates, kotlin.DetectGuids, kotlin.DetectDurations));
+
+        // These languages don't have durations.
+        var sharedTokens = tokens.Where(x => !x.EndsWith("duration", StringComparison.Ordinal)).ToArray();
+        var python = ParseValid(string.Join(' ', sharedTokens.Append("py"))).PythonOptions;
+        var rust = ParseValid(string.Join(' ', sharedTokens.Append("rs"))).RustOptions;
+
+        Assert.Equal((expectedDates, expectedGuids), (python.DetectDates, python.DetectGuids));
+        Assert.Equal((expectedDates, expectedGuids), (rust.DetectDates, rust.DetectGuids));
+    }
+
+    [Theory]
     [InlineData("cs")]
     [InlineData("java")]
     [InlineData("kt")]
@@ -306,6 +333,7 @@ public sealed class ConfigHandlerTests
     [InlineData("py nth")]
     [InlineData("py nth class")]
     [InlineData("py nth nopt")]
+    [InlineData("py nth nodate noguid")]
     [InlineData("py nth nooptional")]
     [InlineData("required")]
     [InlineData("record init required")]
@@ -364,6 +392,9 @@ public sealed class ConfigHandlerTests
     [InlineData("pydantic", "pydantic", "C#", "Python")]
     [InlineData("cs crate", "crate", "C#", "Rust")]
     [InlineData("cs derive:invalid", "derive:invalid", "C#", "Rust")]
+    [InlineData("py noduration", "noduration", "Python", "C#, Java, Kotlin")]
+    [InlineData("rs noduration", "noduration", "Rust", "C#, Java, Kotlin")]
+    [InlineData("rs duration", "duration", "Rust", "C#, Java, Kotlin")]
     [InlineData("cs noann", "noann", "C#", "Java, Kotlin")]
     [InlineData("java struct", "struct", "Java", "C#")]
     [InlineData("java private", "private", "Java", "Rust")]
@@ -410,6 +441,9 @@ public sealed class ConfigHandlerTests
     [InlineData("rs pub crate", "pub", "crate")]
     [InlineData("rs derive:eq derive:hash", "derive:eq", "derive:hash")]
     [InlineData("tab space", "tab", "space")]
+    [InlineData("date nodate", "date", "nodate")]
+    [InlineData("rs guid noguid", "guid", "noguid")]
+    [InlineData("kt duration noduration", "duration", "noduration")]
     [InlineData("ind:2 ind:8", "ind:2", "ind:8")]
     public void GroupConflict(string args, params string[] expectedTokens)
     {

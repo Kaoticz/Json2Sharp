@@ -22,6 +22,33 @@ internal static class SharedStatics
     );
 
     /// <summary>
+    /// Defines CLI options for whether dates are detected.
+    /// </summary>
+    public static ChoiceGroup<bool> DateDetection { get; } = new(
+        "Date detection",
+        (true, ["date"]),
+        (false, ["nodate"])
+    );
+
+    /// <summary>
+    /// Defines CLI options for whether GUIDs are detected.
+    /// </summary>
+    public static ChoiceGroup<bool> GuidDetection { get; } = new(
+        "GUID detection",
+        (true, ["guid"]),
+        (false, ["noguid"])
+    );
+
+    /// <summary>
+    /// Defines CLI options for whether durations are detected. They are only valid for the languages that have durations.
+    /// </summary>
+    public static ChoiceGroup<bool> DurationDetection { get; } = new(
+        "Duration detection",
+        (true, ["duration"]),
+        (false, ["noduration"])
+    );
+
+    /// <summary>
     /// Defines CLI options for the indentation character.
     /// </summary>
     public static ChoiceGroup<IndentationCharacterType> IndentationCharacters { get; } = new(
@@ -40,10 +67,10 @@ internal static class SharedStatics
     /// </summary>
     public static FrozenDictionary<Language, IReadOnlyList<ConfigGroup>> LanguageGroups { get; } = new Dictionary<Language, IReadOnlyList<ConfigGroup>>()
     {
-        [Language.CSharp] = [Languages, .. CSharpStatics.Groups, IndentationCharacters, IndentationAmount],
-        [Language.Java] = [Languages, .. JavaStatics.Groups, IndentationCharacters, IndentationAmount],
-        [Language.Kotlin] = [Languages, .. KotlinStatics.Groups, IndentationCharacters, IndentationAmount],
-        [Language.Python] = [Languages, .. PythonStatics.Groups, IndentationCharacters, IndentationAmount],
-        [Language.Rust] = [Languages, .. RustStatics.Groups, IndentationCharacters, IndentationAmount]
+        [Language.CSharp] = [Languages, .. CSharpStatics.Groups, DateDetection, GuidDetection, DurationDetection, IndentationCharacters, IndentationAmount],
+        [Language.Java] = [Languages, .. JavaStatics.Groups, DateDetection, GuidDetection, DurationDetection, IndentationCharacters, IndentationAmount],
+        [Language.Kotlin] = [Languages, .. KotlinStatics.Groups, DateDetection, GuidDetection, DurationDetection, IndentationCharacters, IndentationAmount],
+        [Language.Python] = [Languages, .. PythonStatics.Groups, DateDetection, GuidDetection, IndentationCharacters, IndentationAmount],
+        [Language.Rust] = [Languages, .. RustStatics.Groups, DateDetection, GuidDetection, IndentationCharacters, IndentationAmount]
     }.ToFrozenDictionary();
 }

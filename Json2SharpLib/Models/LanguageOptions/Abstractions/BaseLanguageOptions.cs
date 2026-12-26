@@ -28,6 +28,18 @@ public abstract record BaseLanguageOptions
     public Func<TypeNameContext, string> TypeNameHandler { get; init; } = static context => context.DefaultName;
 
     /// <summary>
+    /// Defines whether text that represents a date, with or without time and offset, should have a date type. Otherwise, it is plain text. <br />
+    /// Default is <see langword="true"/>.
+    /// </summary>
+    public bool DetectDates { get; init; } = true;
+
+    /// <summary>
+    /// Defines whether text that represents a GUID should have a GUID type. Otherwise, it is plain text. <br />
+    /// Default is <see langword="true"/>.
+    /// </summary>
+    public bool DetectGuids { get; init; } = true;
+
+    /// <summary>
     /// Defines the amount of <see cref="IndentationPaddingCharacter"/> that should be prepended to member declarations.
     /// <br />
     /// Default is 4.

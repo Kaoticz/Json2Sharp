@@ -47,4 +47,10 @@ public sealed record Json2SharpCSharpOptions : BaseLanguageOptions
     /// are never required.
     /// </remarks>
     public bool IsPropertyRequired { get; init; } = true;
+
+    /// <summary>
+    /// Defines whether text that represents a duration, such as "01:30:00", should have a duration type. Otherwise, it is plain text. <br />
+    /// Default is <see langword="true"/>.
+    /// </summary>
+    public bool DetectDurations { get; init; } = true;
 }

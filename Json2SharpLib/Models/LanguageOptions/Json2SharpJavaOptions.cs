@@ -37,4 +37,10 @@ public sealed record Json2SharpJavaOptions : BaseLanguageOptions
     /// Default is 4.
     /// </summary>
     public new int IndentationCharacterAmount { get; init; } = 4;
+
+    /// <summary>
+    /// Defines whether text that represents a duration, such as "01:30:00", should have a duration type. Otherwise, it is plain text. <br />
+    /// Default is <see langword="true"/>.
+    /// </summary>
+    public bool DetectDurations { get; init; } = true;
 }

@@ -250,6 +250,9 @@ internal sealed class ConfigHandler
             SetterType = CSharpStatics.SetterTypes.GetValue(tokens),
             IsSealed = CSharpStatics.SealedTypes.GetValue(tokens),
             IsPropertyRequired = CSharpStatics.RequiredProperties.GetValue(tokens),
+            DetectDates = SharedStatics.DateDetection.GetValue(tokens),
+            DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
+            DetectDurations = SharedStatics.DurationDetection.GetValue(tokens),
             IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
             IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
@@ -267,6 +270,8 @@ internal sealed class ConfigHandler
             TargetType = PythonStatics.ObjectTypes.GetValue(tokens),
             AddTypeHints = PythonStatics.TypeHints.GetValue(tokens),
             UseOptional = PythonStatics.OptionalTypes.GetValue(tokens),
+            DetectDates = SharedStatics.DateDetection.GetValue(tokens),
+            DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
             IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
             IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
@@ -284,6 +289,9 @@ internal sealed class ConfigHandler
             UseRecord = JavaStatics.RecordTypes.GetValue(tokens),
             SerializationAnnotation = JavaStatics.SerializationAnnotations.GetValue(tokens),
             NullabilityAnnotation = JavaStatics.NullabilityAnnotations.GetValue(tokens),
+            DetectDates = SharedStatics.DateDetection.GetValue(tokens),
+            DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
+            DetectDurations = SharedStatics.DurationDetection.GetValue(tokens),
             IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
             IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
@@ -300,6 +308,9 @@ internal sealed class ConfigHandler
         {
             SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens),
             KotlinxTypeHandling = KotlinStatics.KotlinxTypeHandlings.GetValue(tokens),
+            DetectDates = SharedStatics.DateDetection.GetValue(tokens),
+            DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
+            DetectDurations = SharedStatics.DurationDetection.GetValue(tokens),
             IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
             IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };
@@ -316,6 +327,8 @@ internal sealed class ConfigHandler
         {
             Visibility = RustStatics.Visibilities.GetValue(tokens),
             Derives = RustStatics.Derives.GetValue(tokens),
+            DetectDates = SharedStatics.DateDetection.GetValue(tokens),
+            DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
             IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
             IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };

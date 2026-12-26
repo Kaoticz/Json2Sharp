@@ -28,7 +28,10 @@ public sealed class RustCompilerTests : ExternalCompilerTests
         var variants = Enum.GetValues<RustVisibility>()
             .Select(x => new Json2SharpRustOptions() { Visibility = x })
             .SelectMany(_ => derives.Append(derives.Aggregate((x, y) => x | y)), (x, y) => x with { Derives = y })
-            .Select(x => ($"visibility {x.Visibility}, derives {x.Derives}", x));
+            .Select(x => ($"visibility {x.Visibility}, derives {x.Derives}", x))
+            .Append(("no dates", new() { DetectDates = false }))
+            .Append(("no GUIDs", new() { DetectGuids = false }))
+            .Append(("no special text", new() { DetectDates = false, DetectGuids = false }));
 
         return AssertCompilesAsync(
             GeneratedCode.Generate(variants, static (x, handler) => new() { TargetLanguage = Language.Rust, RustOptions = x with { TypeNameHandler = handler } })

@@ -1,7 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models.LanguageOptions.Abstractions;
+using Json2SharpLib.Models.LanguageOptions;
 using System.Collections.Frozen;
 using System.Globalization;
 using System.Text;
@@ -14,8 +14,8 @@ namespace Json2SharpLib.Emitters.Java;
 /// <param name="options">The parsing options.</param>
 /// <param name="hasNullabilityAnnotations">Whether the nullability of the members is part of the generated code.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
-internal sealed class JavaRules(BaseLanguageOptions options, bool hasNullabilityAnnotations, FrozenSet<string> reservedMemberNames)
-    : AliasedLanguageRules(Language.Java, options)
+internal sealed class JavaRules(Json2SharpJavaOptions options, bool hasNullabilityAnnotations, FrozenSet<string> reservedMemberNames)
+    : AliasedLanguageRules(Language.Java, options, options.DetectDurations)
 {
     private readonly bool _hasNullabilityAnnotations = hasNullabilityAnnotations;
     private readonly FrozenSet<string> _reservedMemberNames = reservedMemberNames;

@@ -1,7 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models.LanguageOptions.Abstractions;
+using Json2SharpLib.Models.LanguageOptions;
 using System.Collections.Frozen;
 using System.Text;
 
@@ -13,8 +13,8 @@ namespace Json2SharpLib.Emitters.CSharp;
 /// <param name="options">The parsing options.</param>
 /// <param name="hasMissingKeySyntax">Whether members whose key can be missing are declared differently from nullable members.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
-internal sealed class CSharpRules(BaseLanguageOptions options, bool hasMissingKeySyntax, FrozenSet<string> reservedMemberNames)
-    : AliasedLanguageRules(Language.CSharp, options)
+internal sealed class CSharpRules(Json2SharpCSharpOptions options, bool hasMissingKeySyntax, FrozenSet<string> reservedMemberNames)
+    : AliasedLanguageRules(Language.CSharp, options, options.DetectDurations)
 {
     /// <summary>
     /// The names that would hide something used by the generated code, common BCL names,

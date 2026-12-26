@@ -1,0 +1,170 @@
+using Json2SharpLib;
+using Json2SharpLib.Enums;
+using Json2SharpLib.Models;
+
+namespace Json2SharpTests.InferenceTests;
+
+/// <summary>
+/// Tests the options that turn off the detection of special text.
+/// </summary>
+public sealed class TextDetectionTests
+{
+    private const string _input = """
+        {
+            "day": "2024-05-19",
+            "local": "2024-05-19T01:23:10",
+            "instant": "2024-05-19T01:23:10Z",
+            "guid": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df",
+            "duration": "01:23:10",
+            "days": [ [ "2024-05-19" ] ],
+            "guids": [ [ "6c33ac26-953b-46bf-8a5d-a34e1b99e5df" ] ],
+            "durations": [ [ "01:23:10" ] ],
+            "text": "a"
+        }
+        """;
+
+    private static readonly bool[] _boolValues = [true, false];
+
+    /// <summary>
+    /// The options of each target and the text that only its output has when a kind of text is detected.
+    /// </summary>
+    private static readonly Dictionary<string, (Func<bool, bool, bool, Json2SharpOptions> CreateOptions, string[] Dates, string[] Guids, string[] Durations, string PlainMember)> _targets = new()
+    {
+        ["C# record"] = (
+            static (x, y, z) => new() { CSharpOptions = new() { DetectDates = x, DetectGuids = y, DetectDurations = z } },
+            ["DateTimeOffset Day", "DateTimeOffset Local", "DateTimeOffset Instant", "DateTimeOffset[][] Days"],
+            ["Guid Guid", "Guid[][] Guids"],
+            ["TimeSpan Duration", "TimeSpan[][] Durations"],
+            "string {0},"
+        ),
+        ["C# class"] = (
+            static (x, y, z) => new() { CSharpOptions = new() { TargetType = CSharpObjectType.Class, DetectDates = x, DetectGuids = y, DetectDurations = z } },
+            ["DateTimeOffset Day", "DateTimeOffset Local", "DateTimeOffset Instant", "DateTimeOffset[][] Days"],
+            ["Guid Guid", "Guid[][] Guids"],
+            ["TimeSpan Duration", "TimeSpan[][] Durations"],
+            "string {0} {{"
+        ),
+        ["Java record"] = (
+            static (x, y, z) => CreateJavaOptions(true, x, y, z),
+            ["import java.time.OffsetDateTime;", "OffsetDateTime day,", "OffsetDateTime instant,", "List<List<OffsetDateTime>> days"],
+            ["import java.util.UUID;", "UUID guid,", "List<List<UUID>> guids"],
+            ["import java.time.Duration;", "Duration duration,", "List<List<Duration>> durations"],
+            "String {0},"
+        ),
+        ["Java class"] = (
+            static (x, y, z) => CreateJavaOptions(false, x, y, z),
+            ["import java.time.OffsetDateTime;", "OffsetDateTime day;", "OffsetDateTime instant;", "List<List<OffsetDateTime>> days"],
+            ["import java.util.UUID;", "UUID guid;", "List<List<UUID>> guids"],
+            ["import java.time.Duration;", "Duration duration;", "List<List<Duration>> durations"],
+            "String {0};"
+        ),
+        ["Kotlin"] = (
+            static (x, y, z) => CreateKotlinOptions(KotlinxTypeHandling.Contextual, x, y, z),
+            ["import java.time.OffsetDateTime", "day: @Contextual OffsetDateTime", "days: List<List<@Contextual OffsetDateTime>>"],
+            ["import java.util.UUID", "guid: @Contextual UUID", "guids: List<List<@Contextual UUID>>"],
+            ["import java.time.Duration", "duration: @Contextual Duration", "durations: List<List<@Contextual Duration>>"],
+            "{0}: String,"
+        ),
+        // Dates and durations are already text
+        ["Kotlin built-in"] = (
+            static (x, y, z) => CreateKotlinOptions(KotlinxTypeHandling.BuiltIn, x, y, z),
+            [],
+            ["import kotlin.uuid.Uuid", "guid: Uuid", "guids: List<List<Uuid>>"],
+            [],
+            "{0}: String,"
+        ),
+        ["Python"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.Python, PythonOptions = new() { DetectDates = x, DetectGuids = y } },
+            ["from datetime import datetime", "day: datetime", "instant: datetime", "days: list[list[datetime]]"],
+            ["from uuid import UUID", "guid: UUID", "guids: list[list[UUID]]"],
+            [],
+            "{0}: str\n"
+        ),
+        ["Pydantic"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Pydantic, DetectDates = x, DetectGuids = y } },
+            ["from datetime import datetime", "day: Annotated[datetime,", "days: Annotated[list[list[datetime]],"],
+            ["from uuid import UUID", "guid: Annotated[UUID,", "guids: Annotated[list[list[UUID]],"],
+            [],
+            "{0}: Annotated[str,"
+        ),
+        ["Rust"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.Rust, RustOptions = new() { DetectDates = x, DetectGuids = y } },
+            ["use chrono::", "day: NaiveDate,", "local: NaiveDateTime,", "instant: DateTime<FixedOffset>,", "days: Vec<Vec<NaiveDate>>,"],
+            ["use uuid::Uuid;", "guid: Uuid,", "guids: Vec<Vec<Uuid>>,"],
+            [],
+            "{0}: String,"
+        )
+    };
+
+    public static MatrixTheoryData<string, bool, bool, bool> Data
+        => new(_targets.Keys, _boolValues, _boolValues, _boolValues);
+
+    [Theory]
+    [MemberData(nameof(Data))]
+    internal void SwitchTest(string target, bool detectDates, bool detectGuids, bool detectDurations)
+    {
+        var (createOptions, dates, guids, durations, plainMember) = _targets[target];
+        var output = Json2Sharp.Parse(_input, createOptions(detectDates, detectGuids, detectDurations)).ReplaceLineEndings("\n");
+
+        AssertDetection(dates, detectDates, "day", "local", "instant");
+        AssertDetection(guids, detectGuids, "guid");
+        AssertDetection(durations, detectDurations, "duration");
+        AssertDetection([], false, "text");
+
+        void AssertDetection(string[] snippets, bool isDetected, params string[] members)
+        {
+            Assert.All(snippets, x => Assert.Equal(isDetected, output.Contains(x, StringComparison.Ordinal)));
+
+            if (isDetected)
+                return;
+
+            // The members of C# are written in another casing.
+            Assert.All(members.Where(x => x is not "text"), x => Assert.Contains(string.Format(plainMember, x), output, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Targets))]
+    internal void DefaultTest(string target)
+        => Assert.Equal(Json2Sharp.Parse(_input, _targets[target].CreateOptions(true, true, true)), Json2Sharp.Parse(_input, CreateDefaultOptions(target)));
+
+    public static TheoryData<string> Targets
+        => new(_targets.Keys);
+
+    /// <summary>
+    /// Gets the options of a target without setting any of the switches.
+    /// </summary>
+    private static Json2SharpOptions CreateDefaultOptions(string target)
+    {
+        return target switch
+        {
+            "C# record" => new(),
+            "C# class" => new() { CSharpOptions = new() { TargetType = CSharpObjectType.Class } },
+            "Java record" => new() { TargetLanguage = Language.Java },
+            "Java class" => new() { TargetLanguage = Language.Java, JavaOptions = new() { UseRecord = false } },
+            "Kotlin" => new() { TargetLanguage = Language.Kotlin },
+            "Kotlin built-in" => new() { TargetLanguage = Language.Kotlin, KotlinOptions = new() { KotlinxTypeHandling = KotlinxTypeHandling.BuiltIn } },
+            "Python" => new() { TargetLanguage = Language.Python },
+            "Pydantic" => new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Pydantic } },
+            _ => new() { TargetLanguage = Language.Rust }
+        };
+    }
+
+    private static Json2SharpOptions CreateJavaOptions(bool useRecord, bool detectDates, bool detectGuids, bool detectDurations)
+    {
+        return new()
+        {
+            TargetLanguage = Language.Java,
+            JavaOptions = new() { UseRecord = useRecord, DetectDates = detectDates, DetectGuids = detectGuids, DetectDurations = detectDurations }
+        };
+    }
+
+    private static Json2SharpOptions CreateKotlinOptions(KotlinxTypeHandling typeHandling, bool detectDates, bool detectGuids, bool detectDurations)
+    {
+        return new()
+        {
+            TargetLanguage = Language.Kotlin,
+            KotlinOptions = new() { KotlinxTypeHandling = typeHandling, DetectDates = detectDates, DetectGuids = detectGuids, DetectDurations = detectDurations }
+        };
+    }
+}

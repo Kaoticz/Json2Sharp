@@ -85,8 +85,11 @@ internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageR
     /// <inheritdoc />
     public override string GetTextType(JsonElement jsonElement)
     {
-        if (jsonElement.TryGetGuid(out _))
+        if (DetectGuids && jsonElement.TryGetGuid(out _))
             return Uuid;
+
+        if (!DetectDates)
+            return TextType;
 
         var match = DateRegex().Match(jsonElement.GetString()!);
 

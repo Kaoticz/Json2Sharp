@@ -27,7 +27,11 @@ public sealed partial class JavaCompilerTests : ExternalCompilerTests
             .Select(x => new Json2SharpJavaOptions() { UseRecord = x })
             .SelectMany(_ => Enum.GetValues<JavaSerializationAnnotation>(), (x, y) => x with { SerializationAnnotation = y })
             .SelectMany(_ => Enum.GetValues<JavaNullabilityAnnotation>(), (x, y) => x with { NullabilityAnnotation = y })
-            .Select(x => ($"{((x.UseRecord) ? "record" : "class")}, serialization {x.SerializationAnnotation}, nullability {x.NullabilityAnnotation}", x));
+            .Select(x => ($"{((x.UseRecord) ? "record" : "class")}, serialization {x.SerializationAnnotation}, nullability {x.NullabilityAnnotation}", x))
+            .Append(("no dates", new() { DetectDates = false }))
+            .Append(("no GUIDs", new() { DetectGuids = false }))
+            .Append(("no durations", new() { DetectDurations = false }))
+            .Append(("class, no special text", new() { UseRecord = false, DetectDates = false, DetectGuids = false, DetectDurations = false }));
 
         return AssertCompilesAsync(
             GeneratedCode.Generate(variants, static (x, handler) => new() { TargetLanguage = Language.Java, JavaOptions = x with { TypeNameHandler = handler } })

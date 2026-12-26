@@ -12,7 +12,8 @@ namespace Json2SharpLib.Emitters.Inference;
 /// </summary>
 /// <param name="language">The target language.</param>
 /// <param name="options">The parsing options.</param>
-internal abstract class AliasedLanguageRules(Language language, BaseLanguageOptions options) : LanguageRules(options)
+/// <param name="detectDurations">Whether text that represents a duration should have a duration type.</param>
+internal abstract class AliasedLanguageRules(Language language, BaseLanguageOptions options, bool detectDurations) : LanguageRules(options)
 {
     /// <summary>
     /// The integer types, in order of preference.
@@ -26,6 +27,7 @@ internal abstract class AliasedLanguageRules(Language language, BaseLanguageOpti
     ];
 
     private readonly Language _language = language;
+    private readonly bool _detectDurations = detectDurations;
 
     /// <inheritdoc />
     public override string LanguageName
@@ -45,7 +47,15 @@ internal abstract class AliasedLanguageRules(Language language, BaseLanguageOpti
 
     /// <inheritdoc />
     public override string GetTextType(JsonElement jsonElement)
-        => J2SUtils.GetAliasName(jsonElement.ToBclType(), _language);
+    {
+        var type = jsonElement.ToBclType();
+
+        var isTextType = (type == typeof(Guid)) ? !DetectGuids
+            : (type == typeof(DateTimeOffset) || type == typeof(DateTime)) ? !DetectDates
+            : type == typeof(TimeSpan) && !_detectDurations;
+
+        return (isTextType) ? TextType : J2SUtils.GetAliasName(type, _language);
+    }
 
     /// <inheritdoc />
     public override string GetNumberType(NumberSamples numbers)

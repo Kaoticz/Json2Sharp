@@ -21,6 +21,16 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     private readonly Func<TypeNameContext, string> _typeNameHandler = options.TypeNameHandler;
 
     /// <summary>
+    /// Whether text that represents a date should have a date type.
+    /// </summary>
+    protected bool DetectDates { get; } = options.DetectDates;
+
+    /// <summary>
+    /// Whether text that represents a GUID should have a GUID type.
+    /// </summary>
+    protected bool DetectGuids { get; } = options.DetectGuids;
+
+    /// <summary>
     /// The name of the language, as it should be shown to the user.
     /// </summary>
     public abstract string LanguageName { get; }

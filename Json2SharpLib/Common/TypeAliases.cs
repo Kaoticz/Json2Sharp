@@ -44,7 +44,6 @@ internal static class TypeAliases
         [typeof(object)] = "object",
         [typeof(bool)] = "bool",
         [typeof(Guid)] = "UUID",
-        [typeof(TimeSpan)] = "str",
         [typeof(DateTime)] = "datetime",
         [typeof(DateTimeOffset)] = "datetime",
         [typeof(BigInteger)] = "int",

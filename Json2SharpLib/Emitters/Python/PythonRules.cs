@@ -16,7 +16,7 @@ namespace Json2SharpLib.Emitters.Python;
 /// <param name="isPydantic">Whether the members are fields of a Pydantic model.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
 internal sealed partial class PythonRules(BaseLanguageOptions options, bool useOptional, bool isPydantic, FrozenSet<string> reservedMemberNames)
-    : AliasedLanguageRules(Language.Python, options)
+    : AliasedLanguageRules(Language.Python, options, false)
 {
     /// <summary>
     /// The names that would hide something used by the generated code. <br />

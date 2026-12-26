@@ -49,7 +49,12 @@ public sealed class PythonCompilerTests : ExternalCompilerTests
             .SelectMany(_ => new[] { true, false }, (x, y) => x with { UseOptional = y })
             // The command-line interface rejects the other combinations.
             .Where(x => x.AddTypeHints || x is { TargetType: PythonObjectType.Class, UseOptional: false })
-            .Select(x => ($"{x.TargetType}, type hints {x.AddTypeHints}, optional {x.UseOptional}", x));
+            .Select(x => ($"{x.TargetType}, type hints {x.AddTypeHints}, optional {x.UseOptional}", x))
+            .Append(("no dates", new() { DetectDates = false }))
+            .Append(("no GUIDs", new() { DetectGuids = false }))
+            .Append(("no special text", new() { DetectDates = false, DetectGuids = false }))
+            .Append(("Class, no type hints, no special text", new() { AddTypeHints = false, DetectDates = false, DetectGuids = false }))
+            .Append(("Pydantic, no special text", new() { TargetType = PythonObjectType.Pydantic, DetectDates = false, DetectGuids = false }));
 
         return AssertCompilesAsync(
             GeneratedCode.Generate(variants, static (x, handler) => new() { TargetLanguage = Language.Python, PythonOptions = x with { TypeNameHandler = handler } })

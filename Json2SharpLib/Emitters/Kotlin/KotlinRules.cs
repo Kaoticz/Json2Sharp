@@ -1,7 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models.LanguageOptions.Abstractions;
+using Json2SharpLib.Models.LanguageOptions;
 using System.Collections.Frozen;
 using System.Text;
 using System.Text.Json;
@@ -15,8 +15,8 @@ namespace Json2SharpLib.Emitters.Kotlin;
 /// <param name="kotlinxTypeHandling">
 /// How to handle the types kotlinx.serialization does not support or <see langword="null"/> if the generated code does not use it.
 /// </param>
-internal sealed class KotlinRules(BaseLanguageOptions options, KotlinxTypeHandling? kotlinxTypeHandling)
-    : AliasedLanguageRules(Language.Kotlin, options)
+internal sealed class KotlinRules(Json2SharpKotlinOptions options, KotlinxTypeHandling? kotlinxTypeHandling)
+    : AliasedLanguageRules(Language.Kotlin, options, options.DetectDurations)
 {
     /// <summary>
     /// The types kotlinx.serialization has no serializer for and the types that can replace them.
