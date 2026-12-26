@@ -11,6 +11,7 @@ namespace Json2SharpLib.Emitters.Kotlin;
 /// </summary>
 internal sealed class KotlinDataClassEmitter : MultiSampleCodeEmitter
 {
+    private readonly KotlinRules _rules;
     private readonly KotlinSerializationAnnotation _serializationAnnotation;
     private readonly string _indentationPadding;
 
@@ -18,8 +19,19 @@ internal sealed class KotlinDataClassEmitter : MultiSampleCodeEmitter
     /// Parses JSON data into a Kotlin data class.
     /// </summary>
     /// <param name="options">The parsing options.</param>
-    internal KotlinDataClassEmitter(Json2SharpKotlinOptions options) : base(new KotlinRules(options.TypeNameHandler))
+    internal KotlinDataClassEmitter(Json2SharpKotlinOptions options)
+        : this(options, new(options.TypeNameHandler, (options.SerializationAnnotation is KotlinSerializationAnnotation.Kotlinx) ? options.KotlinxTypeHandling : null))
     {
+    }
+
+    /// <summary>
+    /// Parses JSON data into a Kotlin data class.
+    /// </summary>
+    /// <param name="options">The parsing options.</param>
+    /// <param name="rules">The rules of the language.</param>
+    private KotlinDataClassEmitter(Json2SharpKotlinOptions options, KotlinRules rules) : base(rules)
+    {
+        _rules = rules;
         _serializationAnnotation = options.SerializationAnnotation;
         _indentationPadding = new string(
             options.IndentationPaddingCharacter is IndentationCharacterType.Space ? ' ' : '\t',
@@ -110,14 +122,24 @@ internal sealed class KotlinDataClassEmitter : MultiSampleCodeEmitter
             _ => []
         };
 
-        var typeImports = types
+        var innermostTypes = types
             .SelectMany(x => x.Members)
-            .Select(x => x.Type.Innermost.Scalar switch
+            .Select(x => x.Type.Innermost)
+            .ToArray();
+
+        if (innermostTypes.Any(_rules.IsContextual))
+            annotationImports = [.. annotationImports, "kotlinx.serialization.Contextual"];
+
+        var typeImports = innermostTypes
+            .Select(x => x.Scalar switch
             {
                 "OffsetDateTime" => "java.time.OffsetDateTime",
                 "Duration" => "java.time.Duration",
                 "UUID" => "java.util.UUID",
                 "BigInteger" => "java.math.BigInteger",
+                "Uuid" => "kotlin.uuid.Uuid",
+                "JsonPrimitive" => "kotlinx.serialization.json.JsonPrimitive",
+                "JsonElement" => "kotlinx.serialization.json.JsonElement",
                 _ => null
             })
             .OfType<string>();

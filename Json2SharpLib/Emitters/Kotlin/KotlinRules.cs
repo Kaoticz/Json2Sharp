@@ -2,6 +2,7 @@ using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using System.Collections.Frozen;
+using System.Text.Json;
 
 namespace Json2SharpLib.Emitters.Kotlin;
 
@@ -9,8 +10,24 @@ namespace Json2SharpLib.Emitters.Kotlin;
 /// Defines how Kotlin represents inferred types and names.
 /// </summary>
 /// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
-internal sealed class KotlinRules(Func<string, string> typeNameHandler) : AliasedLanguageRules(Language.Kotlin, typeNameHandler)
+/// <param name="kotlinxTypeHandling">
+/// How to handle the types kotlinx.serialization does not support or <see langword="null"/> if the generated code does not use it.
+/// </param>
+internal sealed class KotlinRules(Func<string, string> typeNameHandler, KotlinxTypeHandling? kotlinxTypeHandling)
+    : AliasedLanguageRules(Language.Kotlin, typeNameHandler)
 {
+    /// <summary>
+    /// The types kotlinx.serialization has no serializer for and the types that can replace them.
+    /// </summary>
+    private static readonly FrozenDictionary<string, string> _kotlinxBuiltInTypes = new Dictionary<string, string>()
+    {
+        ["UUID"] = "Uuid",
+        ["OffsetDateTime"] = "String",
+        ["Duration"] = "String",
+        ["BigInteger"] = "JsonPrimitive",
+        ["Any"] = "JsonElement"
+    }.ToFrozenDictionary();
+
     /// <summary>
     /// The names that would hide something used by the generated code.
     /// </summary>
@@ -21,13 +38,47 @@ internal sealed class KotlinRules(Func<string, string> typeNameHandler) : Aliase
         "SerialName", "Serializable", "JsonProperty", "SerializedName", "Json", "JsonClass"
     }.ToFrozenSet();
 
+    /// <summary>
+    /// The names that would only hide something used by the generated code if it uses kotlinx.serialization.
+    /// </summary>
+    private static readonly FrozenSet<string> _reservedKotlinxTypeNames = new[]
+    {
+        "Contextual", "Uuid", "JsonPrimitive", "JsonElement"
+    }.ToFrozenSet();
+
+    private readonly KotlinxTypeHandling? _kotlinxTypeHandling = kotlinxTypeHandling;
+
+    /// <inheritdoc />
+    public override string UnknownType
+        => ToSupportedType(base.UnknownType);
+
     /// <inheritdoc />
     protected override bool HasMissingKeySyntax
         => true;
 
     /// <inheritdoc />
     public override bool IsReservedTypeName(string typeName)
-        => _reservedTypeNames.Contains(typeName) || Keywords.Kotlin.Contains(typeName);
+    {
+        return _reservedTypeNames.Contains(typeName)
+            || Keywords.Kotlin.Contains(typeName)
+            || (_kotlinxTypeHandling is not null && _reservedKotlinxTypeNames.Contains(typeName));
+    }
+
+    /// <summary>
+    /// Checks if the specified type must be annotated with "@Contextual".
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns><see langword="true"/> if the type must be annotated, <see langword="false"/> otherwise.</returns>
+    public bool IsContextual(InferredType type)
+        => _kotlinxTypeHandling is KotlinxTypeHandling.Contextual && type.Scalar is not null && _kotlinxBuiltInTypes.ContainsKey(type.Scalar);
+
+    /// <inheritdoc />
+    public override string GetTextType(JsonElement jsonElement)
+        => ToSupportedType(base.GetTextType(jsonElement));
+
+    /// <inheritdoc />
+    public override string GetNumberType(NumberSamples numbers)
+        => ToSupportedType(base.GetNumberType(numbers));
 
     /// <inheritdoc />
     public override string ToIdentifier(string memberName)
@@ -47,12 +98,20 @@ internal sealed class KotlinRules(Func<string, string> typeNameHandler) : Aliase
     /// <inheritdoc />
     protected override string GetTypeCode(InferredType type, string innermostName)
     {
-        var typeCode = (type.Element is null)
-            ? innermostName
-            : $"List<{GetTypeCode(type.Element, innermostName)}>";
+        var typeCode = (type.Element is not null) ? $"List<{GetTypeCode(type.Element, innermostName)}>"
+            : (IsContextual(type)) ? $"@Contextual {innermostName}"
+            : innermostName;
 
         return (type.IsNullable)
             ? typeCode + '?'
             : typeCode;
     }
+
+    /// <summary>
+    /// Replaces a type that kotlinx.serialization has no serializer for, if that was requested.
+    /// </summary>
+    /// <param name="typeName">The name of the type.</param>
+    /// <returns>The name of the type that should be used.</returns>
+    private string ToSupportedType(string typeName)
+        => (_kotlinxTypeHandling is KotlinxTypeHandling.BuiltIn) ? _kotlinxBuiltInTypes.GetValueOrDefault(typeName, typeName) : typeName;
 }

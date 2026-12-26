@@ -52,16 +52,17 @@ internal static class CustomHandleTypes
         import java.time.Duration
         import java.time.OffsetDateTime
         import java.util.UUID
+        import kotlinx.serialization.Contextual
         import kotlinx.serialization.Serializable
         import kotlinx.serialization.SerialName
 
         @Serializable
         data class custom_handle_types(
-            @SerialName("id") val id: UUID,
-            @SerialName("date") val date: OffsetDateTime,
-            @SerialName("duration") val duration: Duration,
-            @SerialName("null_thing") val nullThing: Any?,
-            @SerialName("empty_thing") val emptyThing: Any,
+            @SerialName("id") val id: @Contextual UUID,
+            @SerialName("date") val date: @Contextual OffsetDateTime,
+            @SerialName("duration") val duration: @Contextual Duration,
+            @SerialName("null_thing") val nullThing: @Contextual Any?,
+            @SerialName("empty_thing") val emptyThing: @Contextual Any,
             @SerialName("thing") val thing: List<thing>
         )
 

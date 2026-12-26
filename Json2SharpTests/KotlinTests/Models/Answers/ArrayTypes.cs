@@ -66,23 +66,24 @@ internal static class ArrayTypes
         """;
 
     public const string KotlinxOutput = """
+        import kotlinx.serialization.Contextual
         import kotlinx.serialization.Serializable
         import kotlinx.serialization.SerialName
 
         @Serializable
         data class Root(
-            @SerialName("empty_array") val emptyArray: List<Any>,
+            @SerialName("empty_array") val emptyArray: List<@Contextual Any>,
             @SerialName("int_array") val intArray: List<Int>,
             @SerialName("nullable_int_array") val nullableIntArray: List<Int?>,
             @SerialName("float_array") val floatArray: List<Float>,
             @SerialName("nullable_float_array") val nullableFloatArray: List<Float?>,
             @SerialName("string_array") val stringArray: List<String>,
             @SerialName("nullable_string_array") val nullableStringArray: List<String?>,
-            @SerialName("mixed_array") val mixedArray: List<Any>,
-            @SerialName("nullable_mixed_array") val nullableMixedArray: List<Any?>,
+            @SerialName("mixed_array") val mixedArray: List<@Contextual Any>,
+            @SerialName("nullable_mixed_array") val nullableMixedArray: List<@Contextual Any?>,
             @SerialName("thing_array") val thingArray: List<ThingArray>,
             @SerialName("nullable_thing_array") val nullableThingArray: List<NullableThingArray?>,
-            @SerialName("null_array") val nullArray: List<Any?>,
+            @SerialName("null_array") val nullArray: List<@Contextual Any?>,
             @SerialName("objects_array") val objectsArray: List<ObjectsArray>,
             @SerialName("nullable_objects_array") val nullableObjectsArray: List<NullableObjectsArray?>
         )

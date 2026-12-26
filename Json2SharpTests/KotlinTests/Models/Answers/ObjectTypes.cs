@@ -37,13 +37,14 @@ internal static class ObjectTypes
         """;
 
     public const string KotlinxOutput = """
+        import kotlinx.serialization.Contextual
         import kotlinx.serialization.Serializable
         import kotlinx.serialization.SerialName
 
         @Serializable
         data class Root(
-            @SerialName("null_thing") val nullThing: Any?,
-            @SerialName("empty_thing") val emptyThing: Any,
+            @SerialName("null_thing") val nullThing: @Contextual Any?,
+            @SerialName("empty_thing") val emptyThing: @Contextual Any,
             @SerialName("thing") val thing: Thing
         )
 

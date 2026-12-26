@@ -26,6 +26,7 @@ internal static class IntegerTypes
 
     public const string KotlinxOutput = """
         import java.math.BigInteger
+        import kotlinx.serialization.Contextual
         import kotlinx.serialization.Serializable
         import kotlinx.serialization.SerialName
 
@@ -34,8 +35,8 @@ internal static class IntegerTypes
             @SerialName("int_number") val intNumber: Int,
             @SerialName("uint_number") val uintNumber: Long,
             @SerialName("long_number") val longNumber: Long,
-            @SerialName("ulong_number") val ulongNumber: BigInteger,
-            @SerialName("big_int") val bigInt: BigInteger
+            @SerialName("ulong_number") val ulongNumber: @Contextual BigInteger,
+            @SerialName("big_int") val bigInt: @Contextual BigInteger
         )
         """;
 

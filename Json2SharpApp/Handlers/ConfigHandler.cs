@@ -85,6 +85,7 @@ internal sealed class ConfigHandler
             language switch
             {
                 Language.CSharp => GetCSharpCombinationErrors(tokens),
+                Language.Kotlin => GetKotlinCombinationErrors(tokens),
                 Language.Python => GetPythonCombinationErrors(tokens),
                 _ => []
             }
@@ -136,6 +137,21 @@ internal sealed class ConfigHandler
             && CSharpStatics.RequiredProperties.TryGetValue(tokens, out var isRequired)
             && !isRequired)
             yield return $"Error: {Quote(CSharpStatics.RequiredProperties.Find(tokens))} has no effect on positional records. It needs \"class\", \"struct\" or \"set\".";
+    }
+
+    /// <summary>
+    /// Gets the problems caused by Kotlin options that have no effect when used together.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The error messages.</returns>
+    private static IEnumerable<string> GetKotlinCombinationErrors(IReadOnlyList<string> tokens)
+    {
+        // If the options are in conflict, there is no way to know what has no effect.
+        if (KotlinStatics.SerializationAnnotations.TryGetValue(tokens, out var serializationAnnotation)
+            && serializationAnnotation is not KotlinSerializationAnnotation.Kotlinx
+            && KotlinStatics.KotlinxTypeHandlings.TryGetValue(tokens, out _)
+            && KotlinStatics.KotlinxTypeHandlings.Find(tokens) is { Count: > 0 } typeHandlingTokens)
+            yield return $"Error: {Quote(typeHandlingTokens)} has no effect with {Quote(KotlinStatics.SerializationAnnotations.Find(tokens))}, because it only changes the code generated for \"kotlinx\".";
     }
 
     /// <summary>
@@ -265,6 +281,7 @@ internal sealed class ConfigHandler
         return new()
         {
             SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens),
+            KotlinxTypeHandling = KotlinStatics.KotlinxTypeHandlings.GetValue(tokens),
             IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
             IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
         };

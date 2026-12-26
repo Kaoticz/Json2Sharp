@@ -97,15 +97,106 @@ public sealed partial class KotlinInferenceTests
     internal void ArrayImportTest(string input, string expectedImport)
         => Assert.StartsWith($"import {expectedImport}\n\ndata class Root(", Parse(input));
 
+    [Theory]
+    [InlineData(_guid, "UUID", "java.util.UUID", "Uuid", "kotlin.uuid.Uuid")]
+    [InlineData(_date, "OffsetDateTime", "java.time.OffsetDateTime", "String", null)]
+    [InlineData("\"00:00:01\"", "Duration", "java.time.Duration", "String", null)]
+    [InlineData("18446744073709551616", "BigInteger", "java.math.BigInteger", "JsonPrimitive", "kotlinx.serialization.json.JsonPrimitive")]
+    [InlineData("{}", "Any", null, "JsonElement", "kotlinx.serialization.json.JsonElement")]
+    [InlineData("[1,\"a\"]", "List<Any>", null, "List<JsonElement>", "kotlinx.serialization.json.JsonElement")]
+    internal void KotlinxTypeHandlingTest(string value, string type, string? import, string builtInType, string? builtInImport)
+    {
+        var contextualType = (type is "List<Any>") ? "List<@Contextual Any>" : $"@Contextual {type}";
+        string[] contextualImports = [.. new[] { import }.OfType<string>(), "kotlinx.serialization.Contextual"];
+        string[] builtInImports = [.. new[] { builtInImport }.OfType<string>()];
+
+        AssertTypes(contextualType, contextualImports, KotlinxTypeHandling.Contextual);
+        AssertTypes(builtInType, builtInImports, KotlinxTypeHandling.BuiltIn);
+
+        void AssertTypes(string expectedType, string[] expectedImports, KotlinxTypeHandling typeHandling)
+        {
+            foreach (var (input, member) in new[]
+            {
+                ($$"""{"v":{{value}}}""", $"val v: {expectedType}\n"),
+                ($$"""{"v":[{{value}}]}""", $"val v: List<{expectedType}>\n"),
+                ($$"""{"v":[[[{{value}}]]]}""", $"val v: List<List<List<{expectedType}>>>\n"),
+                ($$"""{"v":[[{{value}},null],null]}""", $"val v: List<List<{expectedType}?>?>\n"),
+                ($$"""[{"v":{{value}}},{"v":null}]""", $"val v: {expectedType}?\n"),
+                ($$"""[{"v":{{value}}},{}]""", $"val v: {expectedType}? = null\n"),
+                ($$"""[{"v":[{{value}}]},{}]""", $"val v: List<{expectedType}>? = null\n")
+            })
+            {
+                var output = Parse(input, KotlinSerializationAnnotation.Kotlinx, typeHandling);
+
+                Assert.Contains($"    @SerialName(\"v\") {member}", output);
+                Assert.Equal(
+                    expectedImports.Concat(["kotlinx.serialization.SerialName", "kotlinx.serialization.Serializable"]).Order(StringComparer.Ordinal),
+                    ImportRegex().Matches(output).Select(x => x.Groups[1].Value).Order(StringComparer.Ordinal)
+                );
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("null", "@Contextual Any?", "JsonElement?")]
+    [InlineData("[]", "List<@Contextual Any>", "List<JsonElement>")]
+    [InlineData("[null]", "List<@Contextual Any?>", "List<JsonElement?>")]
+    [InlineData($"[{_guid},\"text\"]", "List<String>", "List<String>")]
+    [InlineData($"[{_guid},{_date}]", "List<String>", "List<String>")]
+    [InlineData("""{"a":1}""", "V", "V")]
+    [InlineData("1", "Int", "Int")]
+    internal void KotlinxValueTest(string value, string contextualType, string builtInType)
+    {
+        var input = $$"""{"v":{{value}}}""";
+        var contextualOutput = Parse(input, KotlinSerializationAnnotation.Kotlinx);
+
+        Assert.Contains($"val v: {contextualType}\n", contextualOutput);
+        Assert.Contains($"val v: {builtInType}\n", Parse(input, KotlinSerializationAnnotation.Kotlinx, KotlinxTypeHandling.BuiltIn));
+        Assert.Equal(contextualType.Contains('@'), contextualOutput.Contains("import kotlinx.serialization.Contextual\n", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(KotlinSerializationAnnotation.NoAnnotation)]
+    [InlineData(KotlinSerializationAnnotation.Jackson)]
+    [InlineData(KotlinSerializationAnnotation.Gson)]
+    [InlineData(KotlinSerializationAnnotation.Moshi)]
+    internal void KotlinxTypeHandlingIsIgnoredTest(KotlinSerializationAnnotation annotation)
+    {
+        const string input = $$"""{"a":{{_guid}},"b":[{{_date}}],"c":"00:00:01","d":18446744073709551616,"e":null,"uuid":{"x":1},"contextual":{"x":1} }""";
+        var output = Parse(input, annotation);
+
+        Assert.Equal(output, Parse(input, annotation, KotlinxTypeHandling.BuiltIn));
+        Assert.Contains("val a: UUID,", output);
+        Assert.Contains("val uuid: Uuid,", output);
+        Assert.Contains("val contextual: Contextual\n", output);
+        Assert.DoesNotContain("@Contextual", output);
+    }
+
+    [Theory]
+    [InlineData(KotlinxTypeHandling.Contextual)]
+    [InlineData(KotlinxTypeHandling.BuiltIn)]
+    internal void KotlinxReservedTypeNameTest(KotlinxTypeHandling typeHandling)
+    {
+        const string input = """{"contextual":{"a":1},"uuid":{"b":1},"json_primitive":{"c":1},"json_element":{"d":1}}""";
+        var output = Parse(input, KotlinSerializationAnnotation.Kotlinx, typeHandling);
+
+        foreach (var name in new[] { "Contextual", "Uuid", "JsonPrimitive", "JsonElement" })
+            Assert.Contains($"data class Root{name}(\n", output);
+    }
+
     /// <summary>
     /// Converts JSON data to Kotlin, with normalized line endings. There are no annotations by default.
     /// </summary>
-    private static string Parse(string input, KotlinSerializationAnnotation annotation = KotlinSerializationAnnotation.NoAnnotation)
+    private static string Parse(
+        string input,
+        KotlinSerializationAnnotation annotation = KotlinSerializationAnnotation.NoAnnotation,
+        KotlinxTypeHandling typeHandling = KotlinxTypeHandling.Contextual
+    )
     {
         var options = new Json2SharpOptions()
         {
             TargetLanguage = Language.Kotlin,
-            KotlinOptions = new Json2SharpKotlinOptions() { SerializationAnnotation = annotation }
+            KotlinOptions = new Json2SharpKotlinOptions() { SerializationAnnotation = annotation, KotlinxTypeHandling = typeHandling }
         };
 
         return Json2Sharp.Parse("Root", input, options).ReplaceLineEndings("\n");
@@ -121,6 +212,9 @@ public sealed partial class KotlinInferenceTests
             TypeRegex().Matches(output).Select(x => $"{x.Groups[1].Value}{{{string.Join(',', MemberRegex().Matches(x.Groups[2].Value).Select(y => $"{y.Groups[1].Value}:{y.Groups[2].Value}"))}}}")
         );
     }
+
+    [GeneratedRegex(@"^import (\S+)$", RegexOptions.Multiline)]
+    private static partial Regex ImportRegex();
 
     [GeneratedRegex(@"data class (\w+)\(\n(.*?)^\)", RegexOptions.Singleline | RegexOptions.Multiline)]
     private static partial Regex TypeRegex();

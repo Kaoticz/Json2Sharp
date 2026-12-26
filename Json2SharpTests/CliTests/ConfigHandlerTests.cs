@@ -232,6 +232,19 @@ public sealed class ConfigHandlerTests
         => Assert.Equal(expected, ParseValid($"kt {token}").KotlinOptions.SerializationAnnotation);
 
     [Theory]
+    [InlineData("kt", KotlinxTypeHandling.Contextual)]
+    [InlineData("kt contextual", KotlinxTypeHandling.Contextual)]
+    [InlineData("kt builtin", KotlinxTypeHandling.BuiltIn)]
+    [InlineData("kt kotlinx contextual", KotlinxTypeHandling.Contextual)]
+    [InlineData("kt BuiltIn kotlinx", KotlinxTypeHandling.BuiltIn)]
+    public void KotlinxTypeHandlingParsing(string args, KotlinxTypeHandling expected)
+    {
+        var options = ParseValid(args).KotlinOptions;
+
+        Assert.Equal((KotlinSerializationAnnotation.Kotlinx, expected), (options.SerializationAnnotation, options.KotlinxTypeHandling));
+    }
+
+    [Theory]
     [InlineData("dc", PythonObjectType.DataClass, true, false)]
     [InlineData("dataclass", PythonObjectType.DataClass, true, false)]
     [InlineData("pyd", PythonObjectType.Pydantic, true, false)]
@@ -351,6 +364,8 @@ public sealed class ConfigHandlerTests
     [InlineData("py jackson", "jackson", "Python", "Java, Kotlin")]
     [InlineData("rs kotlinx", "kotlinx", "Rust", "Kotlin")]
     [InlineData("rs lombok", "lombok", "Rust", "Java")]
+    [InlineData("java builtin", "builtin", "Java", "Kotlin")]
+    [InlineData("contextual", "contextual", "C#", "Kotlin")]
     public void ForeignToken(string args, string token, string languageName, string acceptedBy)
     {
         var errors = ParseInvalid(args);
@@ -375,6 +390,9 @@ public sealed class ConfigHandlerTests
     [InlineData("java jackson gson", "jackson", "gson")]
     [InlineData("java nonull lombok", "nonull", "lombok")]
     [InlineData("kt kotlinx moshi", "kotlinx", "moshi")]
+    [InlineData("kt contextual builtin", "contextual", "builtin")]
+    [InlineData("kt jackson contextual builtin", "contextual", "builtin")]
+    [InlineData("kt jackson gson builtin", "jackson", "gson")]
     [InlineData("py dc class", "dc", "class")]
     [InlineData("py dc pyd nth", "dc", "pyd")]
     [InlineData("py opt nopt", "opt", "nopt")]
@@ -421,6 +439,12 @@ public sealed class ConfigHandlerTests
     [Theory]
     [InlineData("struct sealed", "struct", "sealed")]
     [InlineData("struct notsealed", "struct", "notsealed")]
+    [InlineData("kt jackson contextual", "contextual", "jackson")]
+    [InlineData("kt jackson builtin", "builtin", "jackson")]
+    [InlineData("kt gson builtin", "builtin", "gson")]
+    [InlineData("kt moshi builtin", "builtin", "moshi")]
+    [InlineData("kt noann contextual", "contextual", "noann")]
+    [InlineData("kt noannotation builtin", "builtin", "noannotation")]
     [InlineData("py nth pyd", "nth", "pyd")]
     [InlineData("py notypehints pydantic", "notypehints", "pydantic")]
     [InlineData("py nth dc", "nth", "dc")]

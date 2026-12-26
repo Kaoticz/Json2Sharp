@@ -21,7 +21,16 @@ internal static class KotlinStatics
     );
 
     /// <summary>
+    /// Defines CLI options for the types kotlinx.serialization has no serializer for.
+    /// </summary>
+    public static ChoiceGroup<KotlinxTypeHandling> KotlinxTypeHandlings { get; } = new(
+        "Kotlinx type handling",
+        (KotlinxTypeHandling.Contextual, ["contextual"]),
+        (KotlinxTypeHandling.BuiltIn, ["builtin"])
+    );
+
+    /// <summary>
     /// Defines all option groups that are specific to Kotlin.
     /// </summary>
-    public static IReadOnlyList<ConfigGroup> Groups { get; } = [SerializationAnnotations];
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [SerializationAnnotations, KotlinxTypeHandlings];
 }

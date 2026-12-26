@@ -42,6 +42,7 @@ internal static class TextTypes
         import java.time.Duration
         import java.time.OffsetDateTime
         import java.util.UUID
+        import kotlinx.serialization.Contextual
         import kotlinx.serialization.Serializable
         import kotlinx.serialization.SerialName
 
@@ -49,15 +50,15 @@ internal static class TextTypes
         data class Root(
             @SerialName("text") val text: String,
             @SerialName("empty_text") val emptyText: String,
-            @SerialName("timespan") val timespan: Duration,
-            @SerialName("timespans") val timespans: List<Duration>,
-            @SerialName("nullable_timespans") val nullableTimespans: List<Duration?>,
-            @SerialName("date_time_offset") val dateTimeOffset: OffsetDateTime,
-            @SerialName("date_time_offset_array") val dateTimeOffsetArray: List<OffsetDateTime>,
-            @SerialName("date_time_offset_nullable_array") val dateTimeOffsetNullableArray: List<OffsetDateTime?>,
-            @SerialName("id") val id: UUID,
-            @SerialName("ids") val ids: List<UUID>,
-            @SerialName("nullable_ids") val nullableIds: List<UUID?>
+            @SerialName("timespan") val timespan: @Contextual Duration,
+            @SerialName("timespans") val timespans: List<@Contextual Duration>,
+            @SerialName("nullable_timespans") val nullableTimespans: List<@Contextual Duration?>,
+            @SerialName("date_time_offset") val dateTimeOffset: @Contextual OffsetDateTime,
+            @SerialName("date_time_offset_array") val dateTimeOffsetArray: List<@Contextual OffsetDateTime>,
+            @SerialName("date_time_offset_nullable_array") val dateTimeOffsetNullableArray: List<@Contextual OffsetDateTime?>,
+            @SerialName("id") val id: @Contextual UUID,
+            @SerialName("ids") val ids: List<@Contextual UUID>,
+            @SerialName("nullable_ids") val nullableIds: List<@Contextual UUID?>
         )
         """;
 
