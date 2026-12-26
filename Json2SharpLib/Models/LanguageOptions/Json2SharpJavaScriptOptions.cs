@@ -36,7 +36,8 @@ public sealed record Json2SharpJavaScriptOptions : BaseLanguageOptions
     /// <remarks>
     /// With <see cref="JavaScriptObjectType.JsDoc"/>, the empty export makes the file an ES module, so CommonJS modules and classic scripts
     /// cannot contain it. Without it, most configurations of the TypeScript compiler consider a file that only has type definitions a global
-    /// script. Its types cannot be imported and can clash with the ones of other files. <br />
+    /// script. Its types cannot be imported, and can clash with the ones of other files and with the built-in types that have the same name,
+    /// such as <c>Node</c>, <c>Event</c> and <c>Map</c>. <br />
     /// With <see cref="JavaScriptObjectType.Zod"/>, the type definitions have no export keyword, and TypeScript tools always treat them as
     /// exported, even if this is disabled.
     /// </remarks>

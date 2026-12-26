@@ -153,9 +153,16 @@ public abstract class NodeCompilerTests : ExternalCompilerTests
     /// <param name="modulesFolder">The folder that contains the packages.</param>
     /// <param name="folder">The folder that contains the project.</param>
     /// <param name="cancellationToken">The token that stops the compiler.</param>
+    /// <param name="arguments">The arguments that replace settings of the project.</param>
     /// <returns>The result of the compilation.</returns>
-    private protected static Task<CompilerResult> RunCompilerAsync(Tool node, string modulesFolder, string folder, CancellationToken cancellationToken)
-        => RunNodeAsync(node, folder, [Path.Combine(modulesFolder, "typescript", "bin", "tsc"), "--project", folder, "--pretty", "false"], cancellationToken);
+    private protected static Task<CompilerResult> RunCompilerAsync(
+        Tool node,
+        string modulesFolder,
+        string folder,
+        CancellationToken cancellationToken,
+        params string[] arguments
+    )
+        => RunNodeAsync(node, folder, [Path.Combine(modulesFolder, "typescript", "bin", "tsc"), "--project", folder, "--pretty", "false", .. arguments], cancellationToken);
 
     /// <summary>
     /// Runs a script.

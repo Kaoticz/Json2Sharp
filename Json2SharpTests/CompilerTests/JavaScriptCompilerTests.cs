@@ -39,6 +39,19 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
     ];
 
     /// <summary>
+    /// An input whose types would have the names that JSDoc comments interpret as built-in types.
+    /// </summary>
+    private static readonly TestCase _builtInNameCase = TestCase.FromJson(
+        "Names of built-in types in comments",
+        """
+        {
+            "String": { "a": 1 }, "Number": { "b": 1 }, "BigInt": { "c": 1 }, "Boolean": { "d": 1 }, "Void": { "e": 1 }, "Undefined": { "f": 1 }, "Null": { "g": 1 },
+            "Function": { "h": 1 }, "array": { "i": 1 }, "promise": { "j": 1 }, "Array": { "k": 1 }, "Promise": { "l": 1 }, "Symbol": { "m": 1 }
+        }
+        """
+    ) with { TypeNameHandler = static x => x.JsonName };
+
+    /// <summary>
     /// Code that checks which values are accepted by the types. The compiler fails if a line that should be an error is not one.
     /// </summary>
     private const string _typeChecks = """
@@ -210,8 +223,7 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
             new() { TargetType = JavaScriptObjectType.Zod }
         ];
 
-        // The command-line interface rejects the other combinations, except for JSDoc without exports. Those files are global scripts, whose
-        // types would clash with each other, so they are in the other test.
+        // The command-line interface rejects the other combinations, except for JSDoc without exports, which has its own test.
         var variants = structures
             .SelectMany(_ => switches, (x, y) => x with { IsReadOnly = y })
             .Where(x => x is not { JsDocLayout: JsDocLayout.Property, IsReadOnly: true })
@@ -238,7 +250,7 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
             GeneratedCode.Generate(
                 variants,
                 static (x, handler) => new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = x with { TypeNameHandler = handler } },
-                _commentCases
+                [.. _commentCases, _builtInNameCase]
             )
         );
     }
@@ -254,8 +266,6 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
                 (new() { JsDocLayout = JsDocLayout.Inline, IsReadOnly = true }, _typeChecks + _prototypeChecks + _readOnlyChecks),
                 // The command-line interface rejects this combination, but the library doesn't.
                 (new() { JsDocLayout = JsDocLayout.Property, IsReadOnly = true }, _typeChecks + _prototypeChecks + _readOnlyChecks),
-                // Only one file can be like this, because its types are global.
-                (new() { IsExported = false }, _typeChecks + _prototypeChecks + _mutableChecks),
                 (new() { TargetType = JavaScriptObjectType.Zod }, _typeChecks + _mutableChecks + _schemaChecks + _mutableTextChecks),
                 (
                     new() { TargetType = JavaScriptObjectType.Zod, IsReadOnly = true, ZodDateHandling = ZodDateHandling.JsDate },
@@ -274,6 +284,50 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
                 x.Options,
                 x.Checks.ReplaceLineEndings("\n")
             ))
+            .ToArray();
+
+        return AssertCompilesAsync(outputs);
+    }
+
+    [Fact]
+    internal Task GlobalScriptTest()
+    {
+        var behaviorCase = TestCase.FromJson("Accepted and rejected values", BehaviorInput);
+
+        // Without exports, the types of all files are global, so their names have to be different.
+        var outputs = TestCase.ReadAll()
+            .Concat(_commentCases)
+            .Append(behaviorCase)
+            .SelectMany(_ => Enum.GetValues<JsDocLayout>(), (testCase, layout) => (TestCase: testCase, Layout: layout))
+            .SelectMany(_ => new[] { true, false }, (x, isReadOnly) => (x.TestCase, x.Layout, IsReadOnly: isReadOnly))
+            .Select((x, index) =>
+            {
+                var testCase = x.TestCase with { ObjectName = $"Script{index}" };
+                var options = new Json2SharpOptions()
+                {
+                    TargetLanguage = Language.JavaScript,
+                    JavaScriptOptions = new()
+                    {
+                        JsDocLayout = x.Layout,
+                        IsReadOnly = x.IsReadOnly,
+                        IsExported = false,
+                        TypeNameHandler = y => $"Script{index}_{y.DefaultName}"
+                    }
+                };
+
+                var checks = (x.TestCase == behaviorCase)
+                    ? _typeChecks + _prototypeChecks + ((x.IsReadOnly) ? _readOnlyChecks : _mutableChecks)
+                    : string.Empty;
+
+                return new GeneratedCode(
+                    $"{GeneratedCode.IdPrefix}{index}",
+                    $"input: {testCase.Name}; options: {Describe(options.JavaScriptOptions)}, not exported",
+                    GeneratedCode.GenerateCode(testCase, options),
+                    testCase,
+                    options,
+                    checks.ReplaceLineEndings("\n")
+                );
+            })
             .ToArray();
 
         return AssertCompilesAsync(outputs);
@@ -303,6 +357,10 @@ public sealed class JavaScriptCompilerTests : NodeCompilerTests
         }
 
         var compilation = await RunCompilerAsync(node, modulesFolder, folder, cancellationToken);
+
+        // Comments interpret more names as built-in types if "any" can be implicit.
+        if (compilation.IsSuccess)
+            compilation = await RunCompilerAsync(node, modulesFolder, folder, cancellationToken, "--noImplicitAny", "false");
 
         return (compilation.IsSuccess)
             ? await RunNodeAsync(node, folder, [WriteFile(CheckScript, folder, "check_all.cjs"), folder, "module"], cancellationToken)
