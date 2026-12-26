@@ -4,6 +4,7 @@
 |---|---|
 | `<Language>Tests` | Focused tests for the behaviour and options of each language |
 | `InferenceTests` | Tests for the behaviour shared by all languages |
+| `ApiTests` | Calls every public overload, and `ParseProperties` |
 | `ExpectedOutputTests` | Compares full outputs with the files in `TestData` |
 | `CompilerTests` | Compiles the generated code with the compiler of each language |
 | `CliTests` | Tests for the command-line interface |

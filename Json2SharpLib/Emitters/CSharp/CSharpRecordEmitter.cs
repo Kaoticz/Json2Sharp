@@ -31,9 +31,11 @@ internal sealed class CSharpRecordEmitter : CSharpEmitter
     internal CSharpRecordEmitter(Json2SharpCSharpOptions options) : base(options, false, _reservedMemberNames)
     {
         _accessibility = options.AccessibilityLevel.ToCode() + (options.IsSealed ? " sealed" : string.Empty);
-        _serializationAttribute = (options.SerializationAttribute is CSharpSerializationAttribute.SystemTextJson)
-            ? "property: " + options.SerializationAttribute.ToCode()
-            : options.SerializationAttribute.ToCode();
+
+        // Without the "property" target, the attribute only applies to the parameter and the original name is not used for writing.
+        _serializationAttribute = (options.SerializationAttribute is CSharpSerializationAttribute.NoAttribute)
+            ? string.Empty
+            : "property: " + options.SerializationAttribute.ToCode();
     }
 
     /// <inheritdoc />
@@ -52,7 +54,7 @@ internal sealed class CSharpRecordEmitter : CSharpEmitter
     /// </summary>
     /// <param name="member">The member the parameter represents.</param>
     /// <param name="identifier">The C# name of the member.</param>
-    /// <remarks>Example: [JsonProperty("prop_name")] int PropName</remarks>
+    /// <remarks>Example: [property: JsonProperty("prop_name")] int PropName</remarks>
     /// <returns>The parameter.</returns>
     private string CreateParameter(InferredMember member, string identifier)
     {

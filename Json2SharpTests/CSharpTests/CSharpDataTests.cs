@@ -8,7 +8,7 @@ public sealed class CSharpDataTests
 
     [Theory]
     [InlineData(CSharpSerializationAttribute.SystemTextJson, "using System.Text.Json.Serialization;\n\n", "[property: JsonPropertyName(\"some_id\")] ", "    [JsonPropertyName(\"some_id\")]\n")]
-    [InlineData(CSharpSerializationAttribute.NewtonsoftJson, "using Newtonsoft.Json;\n\n", "[JsonProperty(\"some_id\")] ", "    [JsonProperty(\"some_id\")]\n")]
+    [InlineData(CSharpSerializationAttribute.NewtonsoftJson, "using Newtonsoft.Json;\n\n", "[property: JsonProperty(\"some_id\")] ", "    [JsonProperty(\"some_id\")]\n")]
     [InlineData(CSharpSerializationAttribute.NoAttribute, "", "", "")]
     internal void SerializationAttributeTest(CSharpSerializationAttribute attribute, string expectedUsing, string expectedParameterAttribute, string expectedPropertyAttribute)
     {
