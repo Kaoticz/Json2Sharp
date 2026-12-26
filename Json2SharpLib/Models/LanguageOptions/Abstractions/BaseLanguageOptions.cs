@@ -50,6 +50,23 @@ public abstract record BaseLanguageOptions
     public bool MergeIdenticalTypes { get; init; }
 
     /// <summary>
+    /// Defines whether objects whose keys look like data should be dictionaries instead of types with one member per key. <br />
+    /// Default is <see langword="true"/>.
+    /// </summary>
+    /// <remarks>
+    /// Keys look like data if they are whole numbers, GUIDs, or ISO 8601 dates with or without time. This must be true for all keys in all
+    /// samples of the object, and their values must be of a single kind. The root is never a dictionary.
+    /// </remarks>
+    public bool DetectDictionaries { get; init; } = true;
+
+    /// <summary>
+    /// Defines the JSON keys whose objects are always dictionaries, at any depth, even if <see cref="DetectDictionaries"/> is disabled. <br />
+    /// Default is an empty collection.
+    /// </summary>
+    /// <remarks>Keys are case-sensitive. Keys that are not found or whose value is not an object are ignored.</remarks>
+    public IReadOnlyCollection<string> DictionaryNames { get; init; } = [];
+
+    /// <summary>
     /// Defines the amount of <see cref="IndentationPaddingCharacter"/> that should be prepended to member declarations.
     /// <br />
     /// Default is 4.

@@ -28,6 +28,8 @@ public sealed partial class KotlinCompilerTests : ExternalCompilerTests
                     .Select(x => ($"serialization Kotlinx, type handling {x}", new Json2SharpKotlinOptions() { KotlinxTypeHandling = x }))
             )
             .Append(("merge", new() { MergeIdenticalTypes = true }))
+            .Append(("no dictionaries", new() { DetectDictionaries = false }))
+            .Append(("named dictionaries", new() { DictionaryNames = ["named", "named_unknown", "named_empty"] }))
             .Append(("no dates", new() { DetectDates = false }))
             .Append(("no GUIDs", new() { DetectGuids = false }))
             .Append(("no durations", new() { DetectDurations = false }))

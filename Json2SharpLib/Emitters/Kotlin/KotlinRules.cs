@@ -36,7 +36,7 @@ internal sealed class KotlinRules(Json2SharpKotlinOptions options, KotlinxTypeHa
     private static readonly FrozenSet<string> _reservedTypeNames = new[]
     {
         "String", "Int", "Long", "Float", "Double", "Boolean", "Any",
-        "BigInteger", "UUID", "Duration", "OffsetDateTime", "List",
+        "BigInteger", "UUID", "Duration", "OffsetDateTime", "List", "Map",
         "SerialName", "Serializable", "JsonProperty", "SerializedName", "Json", "JsonClass"
     }.ToFrozenSet();
 
@@ -112,7 +112,8 @@ internal sealed class KotlinRules(Json2SharpKotlinOptions options, KotlinxTypeHa
     /// <inheritdoc />
     protected override string GetTypeCode(InferredType type, string innermostName)
     {
-        var typeCode = (type.Element is not null) ? $"List<{GetTypeCode(type.Element, innermostName)}>"
+        var typeCode = (type.IsDictionary) ? $"Map<String, {GetTypeCode(type.Element!, innermostName)}>"
+            : (type.IsArray) ? $"List<{GetTypeCode(type.Element!, innermostName)}>"
             : (IsContextual(type)) ? $"@Contextual {innermostName}"
             : innermostName;
 

@@ -1,6 +1,7 @@
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models;
 using Json2SharpLib.Models.LanguageOptions.Abstractions;
+using System.Collections.Frozen;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -19,6 +20,13 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     private const string _itemSuffix = "Item";
 
     private readonly Func<TypeNameContext, string> _typeNameHandler = options.TypeNameHandler;
+
+    private readonly FrozenSet<string> _dictionaryNames = options.DictionaryNames.ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Whether objects whose keys look like data should be dictionaries.
+    /// </summary>
+    public bool DetectDictionaries { get; } = options.DetectDictionaries;
 
     /// <summary>
     /// Whether text that represents a date should have a date type.
@@ -82,6 +90,14 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     public abstract string GetNumberType(NumberSamples numbers);
 
     /// <summary>
+    /// Checks if the objects of a JSON key are always dictionaries.
+    /// </summary>
+    /// <param name="jsonName">The JSON key.</param>
+    /// <returns><see langword="true"/> if the objects are dictionaries, <see langword="false"/> if that depends on their contents.</returns>
+    public bool IsDictionaryName(string jsonName)
+        => _dictionaryNames.Contains(jsonName);
+
+    /// <summary>
     /// Checks if a generated type cannot have the specified name.
     /// </summary>
     /// <param name="typeName">The name of the type.</param>
@@ -106,7 +122,7 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     /// Gets the code of the specified type.
     /// </summary>
     /// <param name="type">The type.</param>
-    /// <param name="innermostName">The name of the type left after removing all arrays.</param>
+    /// <param name="innermostName">The name of the type left after removing all arrays and dictionaries.</param>
     /// <returns>The code of the type.</returns>
     protected abstract string GetTypeCode(InferredType type, string innermostName);
 

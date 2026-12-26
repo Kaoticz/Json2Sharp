@@ -1,4 +1,5 @@
 using Json2SharpLib.Enums;
+using System.Numerics;
 using System.Text.Json;
 
 namespace Json2SharpLib.Emitters.Inference;
@@ -11,13 +12,19 @@ internal sealed class JsonShape(LanguageRules rules)
 {
     private readonly LanguageRules _rules = rules;
     private readonly NumberSamples _numbers = new();
+    private readonly List<JsonElement> _objects = [];
     private readonly List<ObjectKey> _keys = [];
     private readonly Dictionary<string, ObjectKey> _keysByName = new(StringComparer.Ordinal);
 
     private Kinds _kinds;
     private string? _textType;
     private JsonShape? _elements;
-    private int _objectAmount;
+
+    /// <summary>
+    /// Whether all values are of the same kind, except for the ones that are null. It is not enough for all of them to be null.
+    /// </summary>
+    private bool HasSingleKind
+        => BitOperations.IsPow2((int)(_kinds & ~Kinds.Null));
 
     /// <summary>
     /// Adds a JSON value to this shape.
@@ -77,7 +84,7 @@ internal sealed class JsonShape(LanguageRules rules)
             return null;
 
         var members = _keys
-            .Select(x => new InferredMember(x.JsonName, x.Shape.ToType(x.JsonName, TypeNameKind.Object, parents, x.ObjectAmount < _objectAmount), x.ObjectAmount < _objectAmount))
+            .Select(x => new InferredMember(x.JsonName, x.Shape.ToType(x.JsonName, TypeNameKind.Object, parents, x.ObjectAmount < _objects.Count), x.ObjectAmount < _objects.Count))
             .ToArray();
 
         return new(name, members, _rules);
@@ -101,9 +108,35 @@ internal sealed class JsonShape(LanguageRules rules)
             Kinds.Number => new(_rules.GetNumberType(_numbers), null, null, isNullable),
             Kinds.Text => new(_textType, null, null, isNullable),
             Kinds.Array => new(null, null, _elements!.ToType(jsonName, TypeNameKind.ArrayElement, parents, false), isNullable),
+            Kinds.Object when GetDictionaryValues(jsonName, kind) is { } values
+                => new(null, null, values.ToType(jsonName, TypeNameKind.DictionaryValue, parents, false), isNullable, true),
             Kinds.Object when _keys.Count is not 0 => new(null, ToObject(_rules.GetRequestedTypeName(jsonName, kind, parents), [.. parents, jsonName]), null, isNullable),
             _ => new(_rules.UnknownType, null, null, isNullable)    // No type, empty objects, or values of different kinds
         };
+    }
+
+    /// <summary>
+    /// Gets the shape of the values of all JSON objects added to this shape, if the objects are dictionaries.
+    /// </summary>
+    /// <param name="jsonName">The JSON key the objects belong to.</param>
+    /// <param name="kind">Where the objects were found.</param>
+    /// <returns>The shape of the values or <see langword="null"/> if the objects are not dictionaries.</returns>
+    private JsonShape? GetDictionaryValues(string jsonName, TypeNameKind kind)
+    {
+        // The elements of arrays and the values of dictionaries have the key of their container, but it doesn't refer to them.
+        var isRequested = kind is TypeNameKind.Object && _rules.IsDictionaryName(jsonName);
+
+        if (!isRequested && (!_rules.DetectDictionaries || _keys.Count is 0 || !_keys.All(x => DictionaryKeys.LooksLikeData(x.JsonName))))
+            return null;
+
+        var values = new JsonShape(_rules);
+
+        foreach (var property in _objects.SelectMany(x => x.EnumerateObject()))
+            values.Add(property.Value);
+
+        return (isRequested || values.HasSingleKind)
+            ? values
+            : null;
     }
 
     /// <summary>
@@ -112,7 +145,7 @@ internal sealed class JsonShape(LanguageRules rules)
     /// <param name="jsonElement">The JSON object.</param>
     private void AddObject(JsonElement jsonElement)
     {
-        _objectAmount++;
+        _objects.Add(jsonElement);
 
         foreach (var property in jsonElement.EnumerateObject())
         {
@@ -124,9 +157,9 @@ internal sealed class JsonShape(LanguageRules rules)
             }
 
             // The same key may be repeated in a single object.
-            if (key.LastObject != _objectAmount)
+            if (key.LastObject != _objects.Count)
             {
-                key.LastObject = _objectAmount;
+                key.LastObject = _objects.Count;
                 key.ObjectAmount++;
             }
 

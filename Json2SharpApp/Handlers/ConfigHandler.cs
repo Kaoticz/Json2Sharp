@@ -25,8 +25,10 @@ internal sealed class ConfigHandler
     /// <returns><see langword="true"/> if the options were parsed successfully, <see langword="false"/> otherwise.</returns>
     public static bool Handle(IReadOnlyList<string> options, [NotNullWhen(true)] out Json2SharpOptions? result, out IReadOnlyList<string> errors)
     {
-        // Repeated options are allowed.
-        var tokens = options.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        // Repeated options are allowed. The names of dictionaries are the only options that are case-sensitive.
+        var tokens = options
+            .DistinctBy(x => (SharedStatics.DictionaryNames.Contains(x)) ? x : x.ToUpperInvariant(), StringComparer.Ordinal)
+            .ToArray();
 
         errors = (SharedStatics.Languages.TryGetValue(tokens, out var language))
             ? GetErrors(tokens, language)
@@ -129,7 +131,8 @@ internal sealed class ConfigHandler
         [
             CreateConflictError(SharedStatics.Languages.Name, SharedStatics.Languages.GetConflicts(tokens)),
             .. tokens.Where(x => GetLanguagesThatAccept(x).Count is 0).Select(CreateUnknownTokenError),
-            .. SharedStatics.IndentationAmount.Find(tokens).SelectMany(SharedStatics.IndentationAmount.GetTokenErrors)
+            .. SharedStatics.IndentationAmount.Find(tokens).SelectMany(SharedStatics.IndentationAmount.GetTokenErrors),
+            .. SharedStatics.DictionaryNames.Find(tokens).SelectMany(SharedStatics.DictionaryNames.GetTokenErrors)
         ];
     }
 
@@ -251,6 +254,8 @@ internal sealed class ConfigHandler
             IsSealed = CSharpStatics.SealedTypes.GetValue(tokens),
             IsPropertyRequired = CSharpStatics.RequiredProperties.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
+            DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
+            DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
             DetectDates = SharedStatics.DateDetection.GetValue(tokens),
             DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
             DetectDurations = SharedStatics.DurationDetection.GetValue(tokens),
@@ -272,6 +277,8 @@ internal sealed class ConfigHandler
             AddTypeHints = PythonStatics.TypeHints.GetValue(tokens),
             UseOptional = PythonStatics.OptionalTypes.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
+            DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
+            DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
             DetectDates = SharedStatics.DateDetection.GetValue(tokens),
             DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
             IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
@@ -292,6 +299,8 @@ internal sealed class ConfigHandler
             SerializationAnnotation = JavaStatics.SerializationAnnotations.GetValue(tokens),
             NullabilityAnnotation = JavaStatics.NullabilityAnnotations.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
+            DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
+            DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
             DetectDates = SharedStatics.DateDetection.GetValue(tokens),
             DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
             DetectDurations = SharedStatics.DurationDetection.GetValue(tokens),
@@ -312,6 +321,8 @@ internal sealed class ConfigHandler
             SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens),
             KotlinxTypeHandling = KotlinStatics.KotlinxTypeHandlings.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
+            DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
+            DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
             DetectDates = SharedStatics.DateDetection.GetValue(tokens),
             DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
             DetectDurations = SharedStatics.DurationDetection.GetValue(tokens),
@@ -332,6 +343,8 @@ internal sealed class ConfigHandler
             Visibility = RustStatics.Visibilities.GetValue(tokens),
             Derives = RustStatics.Derives.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
+            DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
+            DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
             DetectDates = SharedStatics.DateDetection.GetValue(tokens),
             DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
             IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),

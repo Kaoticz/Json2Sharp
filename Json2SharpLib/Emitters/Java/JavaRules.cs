@@ -27,7 +27,7 @@ internal sealed class JavaRules(Json2SharpJavaOptions options, bool hasNullabili
     private static readonly FrozenSet<string> _reservedTypeNames = new[]
     {
         "String", "Integer", "Long", "Float", "Double", "Boolean", "Object",
-        "BigInteger", "UUID", "Duration", "OffsetDateTime", "List", "ArrayList",
+        "BigInteger", "UUID", "Duration", "OffsetDateTime", "List", "ArrayList", "Map", "HashMap",
         "JsonProperty", "SerializedName", "Json", "Nullable", "NotNull", "NonNull", "Nonnull", "lombok",
         "var", "yield", "record", "sealed", "permits", "_"
     }.ToFrozenSet();
@@ -36,7 +36,7 @@ internal sealed class JavaRules(Json2SharpJavaOptions options, bool hasNullabili
     /// Checks if a member should be treated as nullable.
     /// </summary>
     /// <param name="member">The member.</param>
-    /// <returns><see langword="true"/> if the member or its direct elements can be null, <see langword="false"/> otherwise.</returns>
+    /// <returns><see langword="true"/> if the member, its direct elements or its direct values can be null, <see langword="false"/> otherwise.</returns>
     public static bool IsNullable(InferredMember member)
         => member.Type.IsNullable || member.Type.Element is { IsNullable: true };
 
@@ -77,6 +77,7 @@ internal sealed class JavaRules(Json2SharpJavaOptions options, bool hasNullabili
     {
         return (type.Element is null)
             ? innermostName
+            : (type.IsDictionary) ? $"Map<String, {GetTypeCode(type.Element, innermostName)}>"
             : $"List<{GetTypeCode(type.Element, innermostName)}>";
     }
 }

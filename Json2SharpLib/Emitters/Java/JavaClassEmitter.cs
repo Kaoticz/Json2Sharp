@@ -51,8 +51,13 @@ internal sealed class JavaClassEmitter(Json2SharpJavaOptions options) : JavaEmit
     {
         var imports = base.GetImports(types);
 
-        if (types.SelectMany(x => x.Members).Any(x => x.Type.Element is not null))
+        var memberTypes = types.SelectMany(x => x.Members).Select(x => x.Type).ToArray();
+
+        if (memberTypes.Any(x => x.IsArray))
             imports = imports.Append("java.util.ArrayList");
+
+        if (memberTypes.Any(x => x.IsDictionary))
+            imports = imports.Append("java.util.HashMap");
 
         if (NullabilityAnnotation is JavaNullabilityAnnotation.Lombok && !types.Any(x => x.Name is "Data"))
             imports = imports.Append("lombok.Data");
@@ -71,9 +76,9 @@ internal sealed class JavaClassEmitter(Json2SharpJavaOptions options) : JavaEmit
         foreach (var annotation in GetAnnotations(member))
             stringBuilder.AppendIndentedLine(annotation, IndentationPadding, 1);
 
-        var initializer = (member.Type.Element is null)
-            ? string.Empty
-            : " = new ArrayList<>()";
+        var initializer = (member.Type.IsArray) ? " = new ArrayList<>()"
+            : (member.Type.IsDictionary) ? " = new HashMap<>()"
+            : string.Empty;
 
         stringBuilder.AppendIndentedLine($"private {Rules.GetTypeCode(member.Type)} {identifier}{initializer};", IndentationPadding, 1);
     }

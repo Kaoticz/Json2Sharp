@@ -22,7 +22,7 @@ internal sealed class CSharpRules(Json2SharpCSharpOptions options, bool hasMissi
     /// </summary>
     private static readonly FrozenSet<string> _reservedTypeNames = new[]
     {
-        "String", "Object", "DateTime", "DateTimeOffset", "TimeSpan", "Guid", "BigInteger",
+        "String", "Object", "DateTime", "DateTimeOffset", "TimeSpan", "Guid", "BigInteger", "Dictionary",
         "JsonPropertyName", "JsonPropertyNameAttribute", "JsonProperty", "JsonPropertyAttribute",
         "System", "Newtonsoft",
         "record", "required", "file", "scoped", "extension", "closed", "union"
@@ -72,6 +72,7 @@ internal sealed class CSharpRules(Json2SharpCSharpOptions options, bool hasMissi
     {
         var typeCode = (type.Element is null)
             ? innermostName
+            : (type.IsDictionary) ? $"Dictionary<string, {GetTypeCode(type.Element, innermostName)}>"
             : GetTypeCode(type.Element, innermostName) + "[]";
 
         return (type.IsNullable)

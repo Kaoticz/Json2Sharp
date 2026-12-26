@@ -82,8 +82,11 @@ internal abstract class JavaEmitter(Json2SharpJavaOptions options, FrozenSet<str
             if (GetNullabilityAnnotation(member) is { } annotation)
                 yield return $"{annotation.Package}.{annotation.Name}";
 
-            if (member.Type.Element is not null)
+            if (member.Type.Levels.Any(x => x.IsArray))
                 yield return "java.util.List";
+
+            if (member.Type.Levels.Any(x => x.IsDictionary))
+                yield return "java.util.Map";
 
             var typeImport = member.Type.Innermost.Scalar switch
             {

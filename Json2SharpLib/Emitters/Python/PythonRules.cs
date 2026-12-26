@@ -90,6 +90,7 @@ internal sealed partial class PythonRules(BaseLanguageOptions options, bool useO
     {
         var typeCode = (type.Element is null)
             ? innermostName
+            : (type.IsDictionary) ? $"dict[str, {GetTypeCode(type.Element, innermostName)}]"
             : $"list[{GetTypeCode(type.Element, innermostName)}]";
 
         return (!type.IsNullable) ? typeCode

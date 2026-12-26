@@ -20,6 +20,7 @@ internal abstract class CSharpEmitter(Json2SharpCSharpOptions options, bool hasM
 {
     private const string _stjUsing = "using System.Text.Json.Serialization;";
     private const string _newtonsoftUsing = "using Newtonsoft.Json;";
+    private const string _genericCollectionsUsing = "using System.Collections.Generic;";
     private const string _systemNumericsUsing = "using System.Numerics;";
 
     private readonly CSharpSerializationAttribute _serializationAttribute = options.SerializationAttribute;
@@ -69,9 +70,14 @@ internal abstract class CSharpEmitter(Json2SharpCSharpOptions options, bool hasM
         else if (_serializationAttribute is CSharpSerializationAttribute.NewtonsoftJson)
             stringBuilder.AppendLine(_newtonsoftUsing);
 
+        var memberTypes = types.SelectMany(x => x.Members).Select(x => x.Type).ToArray();
+
+        if (memberTypes.SelectMany(x => x.Levels).Any(x => x.IsDictionary))
+            stringBuilder.AppendLine(_genericCollectionsUsing);
+
         var bigIntegerName = J2SUtils.GetAliasName(typeof(BigInteger), Language.CSharp);
 
-        if (types.SelectMany(x => x.Members).Any(x => x.Type.Innermost.Scalar == bigIntegerName))
+        if (memberTypes.Any(x => x.Innermost.Scalar == bigIntegerName))
             stringBuilder.AppendLine(_systemNumericsUsing);
 
         if (stringBuilder.Length is not 0)

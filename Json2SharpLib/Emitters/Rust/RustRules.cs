@@ -47,10 +47,10 @@ internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageR
     /// </summary>
     private static readonly FrozenSet<string> _reservedTypeNames = new[]
     {
-        "Self", "String", "Vec", "Option", "Serialize", "Deserialize",
+        "Self", "String", "Vec", "HashMap", "Option", "Serialize", "Deserialize",
         "DateTime", "FixedOffset", "NaiveDateTime", "NaiveDate", "Uuid",
         "bool", "i32", "u32", "i64", "u64", "i128", "u128", "f32", "f64",
-        "serde", "serde_json", "chrono", "uuid",
+        "serde", "serde_json", "chrono", "uuid", "std",
         "_"
     }.ToFrozenSet();
 
@@ -146,6 +146,7 @@ internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageR
     {
         var typeCode = (type.Element is null)
             ? innermostName
+            : (type.IsDictionary) ? $"HashMap<String, {GetTypeCode(type.Element, innermostName)}>"
             : $"Vec<{GetTypeCode(type.Element, innermostName)}>";
 
         return (type.IsNullable)

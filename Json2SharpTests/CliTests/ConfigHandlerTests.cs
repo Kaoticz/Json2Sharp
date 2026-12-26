@@ -291,6 +291,35 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("", true)]
+    [InlineData("dict", true)]
+    [InlineData("NoDict", false)]
+    [InlineData("dict:users", true, "users")]
+    [InlineData("nodict DICT:users,Orders", false, "users", "Orders")]
+    [InlineData("dict:users dict:Users", true, "users", "Users")]
+    [InlineData("dict:a,b dict:b,,c dict:a,b", true, "a", "b", "c")]
+    [InlineData("dict:ind:2", true, "ind:2")]
+    public void DictionaryParsing(string args, bool expectedDetection, params string[] expectedNames)
+    {
+        foreach (var language in new[] { "cs", "java", "kt", "py", "rs" })
+        {
+            var options = GetOptions(ParseValid($"{language} {args}".TrimEnd()));
+
+            Assert.Equal(expectedDetection, options.DetectDictionaries);
+            Assert.Equal(expectedNames, options.DictionaryNames);
+        }
+    }
+
+    [Theory]
+    [InlineData("dict:")]
+    [InlineData("DICT:")]
+    [InlineData("dict:,")]
+    [InlineData("dict:a dict:")]
+    [InlineData("cs java dict:")]
+    public void DictionaryWithoutNames(string args)
+        => Assert.Single(ParseInvalid(args), x => x.Contains("has no names", StringComparison.Ordinal));
+
+    [Theory]
     [InlineData("", true, true, true)]
     [InlineData("date guid duration", true, true, true)]
     [InlineData("nodate", false, true, true)]
@@ -457,6 +486,7 @@ public sealed class ConfigHandlerTests
     [InlineData("tab space", "tab", "space")]
     [InlineData("date nodate", "date", "nodate")]
     [InlineData("merge nomerge", "merge", "nomerge")]
+    [InlineData("dict nodict dict:a", "dict", "nodict")]
     [InlineData("rs guid noguid", "guid", "noguid")]
     [InlineData("kt duration noduration", "duration", "noduration")]
     [InlineData("ind:2 ind:8", "ind:2", "ind:8")]

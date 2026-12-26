@@ -92,6 +92,9 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
 
         stringBuilder.AppendLine("use serde::{Deserialize, Serialize};");
 
+        if (structs.SelectMany(x => x.Members).Any(x => x.Type.Levels.Any(y => y.IsDictionary)))
+            stringBuilder.AppendLine("use std::collections::HashMap;");
+
         if (scalars.Contains(RustRules.Uuid))
             stringBuilder.AppendLine("use uuid::Uuid;");
     }
@@ -125,9 +128,13 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
     private IEnumerable<string> GetDerives(InferredObject rustStruct)
     {
         // Floating point numbers don't implement Eq and Hash.
-        var derives = (HasFloat(rustStruct))
+        var derives = (Contains(rustStruct, static x => x.Scalar is RustRules.Float64))
             ? _derives & ~(RustDerives.Eq | RustDerives.Hash)
             : _derives;
+
+        // Dictionaries don't implement Hash.
+        if (Contains(rustStruct, static x => x.IsDictionary))
+            derives &= ~RustDerives.Hash;
 
         // Eq requires PartialEq.
         if (derives.HasFlag(RustDerives.Eq))
@@ -141,13 +148,14 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
     }
 
     /// <summary>
-    /// Checks if the specified struct contains a floating point number at any depth.
+    /// Checks if the specified struct contains a certain type at any depth.
     /// </summary>
     /// <param name="rustStruct">The struct.</param>
-    /// <returns><see langword="true"/> if there is a floating point number, <see langword="false"/> otherwise.</returns>
-    private static bool HasFloat(InferredObject rustStruct)
+    /// <param name="predicate">Checks if a type is the one to search for.</param>
+    /// <returns><see langword="true"/> if the type was found, <see langword="false"/> otherwise.</returns>
+    private static bool Contains(InferredObject rustStruct, Func<InferredType, bool> predicate)
     {
-        return rustStruct.Members.Any(x => x.Type.Innermost.Scalar is RustRules.Float64)
-            || rustStruct.Dependencies.Any(HasFloat);
+        return rustStruct.Members.Any(x => x.Type.Levels.Any(predicate))
+            || rustStruct.Dependencies.Any(x => Contains(x, predicate));
     }
 }

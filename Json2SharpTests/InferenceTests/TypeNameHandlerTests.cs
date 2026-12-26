@@ -45,6 +45,17 @@ public sealed class TypeNameHandlerTests
 
     [Theory]
     [MemberData(nameof(Languages))]
+    internal void DictionaryContextTest(Language language)
+    {
+        // The keys of dictionaries are not parents.
+        Assert.Equal(
+            ["days|DictionaryValue||DaysItem", "place|Object|days|Place", "lists|ArrayElement||ListsItem", "maps|DictionaryValue||MapsItem"],
+            GetContexts(language, """{"days":{"2024-05-19":{"place":{"a":1}}},"lists":{"1":[{"b":1}]},"maps":[{"1":{"c":1}}]}""")
+        );
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
     internal void DefaultNameTest(Language language)
     {
         foreach (var testCase in TestCase.ReadAll())

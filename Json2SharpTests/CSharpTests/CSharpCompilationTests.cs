@@ -30,6 +30,8 @@ public sealed class CSharpCompilationTests
                 x
             ))
             .Append(($"{type}, merge", defaultOptions with { MergeIdenticalTypes = true }))
+            .Append(($"{type}, no dictionaries", defaultOptions with { DetectDictionaries = false }))
+            .Append(($"{type}, named dictionaries", defaultOptions with { DictionaryNames = ["named", "named_unknown", "named_empty"] }))
             .Append(($"{type}, no dates", defaultOptions with { DetectDates = false }))
             .Append(($"{type}, no GUIDs", defaultOptions with { DetectGuids = false }))
             .Append(($"{type}, no durations", defaultOptions with { DetectDurations = false }))

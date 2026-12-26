@@ -42,6 +42,7 @@ internal sealed record GeneratedCode(string Id, string Description, string Code)
                 "contextual": { "a1": 1 }, "json_element": { "a2": 1 }, "json_primitive": { "a3": 1 }, "nullable": { "a4": 1 }, "nonnull": { "a5": 1 },
                 "id": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df", "many": [ 18446744073709551616 ], "nothing": null,
                 "fooBar": 1, "foo_bar": 2, "class": 1, "Class": 2, "self": 1, "hashCode": 1, "toString": 1, "equals": 1, "clone": 1,
+                "dictionary": { "x": { "1": 1 } }, "map": { "x": { "1": 1.5 } }, "hash_map": { "x": { "1": "a" } }, "std": { "a6": 1 },
                 "model_config": 1, "from_json": 1, "": 1, "!!": { "x": 1 }, "1st": { "y": 1 }
             }
             """
@@ -52,6 +53,18 @@ internal sealed record GeneratedCode(string Id, string Description, string Code)
             {
                 "author": { "id": 1, "tag": { "x": 1 } }, "category": { "tag": { "x": 2 }, "id": 2 }, "label": { "x": 3 },
                 "books": [ { "writer": { "id": 1, "tag": { "x": 1 } }, "chapters": [ [ { "x": 1 } ] ] } ]
+            }
+            """
+        ),
+        TestCase.FromJson(
+            "Dictionaries",
+            """
+            {
+                "named": { "a1": { "x": 1 }, "b2": { "x": null } }, "named_unknown": { "a": 1, "b": "c" }, "named_empty": {},
+                "items": [
+                    { "named": { "a1": { "x": 1 } }, "list": { "1": [ { "2": [ "2024-05-19", null ] }, null ], "2": null } },
+                    { "named": null, "numbers": { "1": 1.5 } }
+                ]
             }
             """
         ),

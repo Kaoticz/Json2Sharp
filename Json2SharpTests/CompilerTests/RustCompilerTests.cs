@@ -30,6 +30,9 @@ public sealed class RustCompilerTests : ExternalCompilerTests
             .SelectMany(_ => derives.Append(derives.Aggregate((x, y) => x | y)), (x, y) => x with { Derives = y })
             .Select(x => ($"visibility {x.Visibility}, derives {x.Derives}", x))
             .Append(("merge", new() { MergeIdenticalTypes = true }))
+            .Append(("no dictionaries", new() { DetectDictionaries = false }))
+            .Append(("named dictionaries", new() { DictionaryNames = ["named", "named_unknown", "named_empty"] }))
+            .Append(("named dictionaries, all derives", new() { Derives = derives.Aggregate((x, y) => x | y), DictionaryNames = ["named", "named_unknown", "named_empty"] }))
             .Append(("no dates", new() { DetectDates = false }))
             .Append(("no GUIDs", new() { DetectGuids = false }))
             .Append(("no special text", new() { DetectDates = false, DetectGuids = false }));
