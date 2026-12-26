@@ -16,13 +16,16 @@ public abstract record BaseLanguageOptions
     public IndentationCharacterType IndentationPaddingCharacter { get; init; } = IndentationCharacterType.Space;
 
     /// <summary>
-    /// Defines a handler that transforms the type name of each parsed property before it is used in generated class
-    /// members. Use it to apply custom naming logic to the type name of nested objects. <br />
-    /// Default is a function that returns the parsed property name in the language's default naming convention.
+    /// Defines a handler that names the types generated for nested objects. <br />
+    /// Default is a function that returns <see cref="TypeNameContext.DefaultName"/>: the name of the property in the
+    /// language's default naming convention, followed by "Item" if the type is used by an array or a dictionary.
     /// </summary>
-    /// <remarks>It is never called for the root type, whose name is used exactly as it was provided.</remarks>
-    /// <returns>The parsed property name.</returns>
-    public abstract Func<string, string> TypeNameHandler { get; init; }
+    /// <remarks>
+    /// The result is used without any changes, except when it is blank, starts with a digit, is reserved by the language, or
+    /// is already used by a different type. Any other result that is not an identifier causes an <see cref="InvalidOperationException"/>. <br />
+    /// The handler is never called for the root type, whose name is used exactly as it was provided.
+    /// </remarks>
+    public Func<TypeNameContext, string> TypeNameHandler { get; init; } = static context => context.DefaultName;
 
     /// <summary>
     /// Defines the amount of <see cref="IndentationPaddingCharacter"/> that should be prepended to member declarations.

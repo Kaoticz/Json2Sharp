@@ -19,7 +19,4 @@ public sealed record Json2SharpRustOptions : BaseLanguageOptions
     /// Default is <see cref="RustDerives.Debug"/>, <see cref="RustDerives.Clone"/> and <see cref="RustDerives.PartialEq"/>.
     /// </summary>
     public RustDerives Derives { get; init; } = RustDerives.Debug | RustDerives.Clone | RustDerives.PartialEq;
-
-    /// <inheritdoc />
-    public override Func<string, string> TypeNameHandler { get; init; } = static propertyName => propertyName.ToPascalCase();
 }

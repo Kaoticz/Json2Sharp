@@ -75,7 +75,7 @@ public sealed class RustInferenceTests
     [InlineData("[1]", "Vec<i32>")]
     [InlineData("[[1, 2], [3, 4]]", "Vec<Vec<i32>>")]
     [InlineData("[[[true]]]", "Vec<Vec<Vec<bool>>>")]
-    [InlineData("[[{\"a\": 1}]]", "Vec<Vec<V>>")]
+    [InlineData("[[{\"a\": 1}]]", "Vec<Vec<VItem>>")]
     internal void TypeMappingTest(string value, string expectedType)
         => Assert.Equal(expectedType, RustTestUtils.GetFieldType(RustTestUtils.Parse($$"""{"v":{{value}}}"""), "v"));
 
@@ -129,7 +129,7 @@ public sealed class RustInferenceTests
         var siblings = RustTestUtils.Parse($"[{string.Join(',', samples.Select(x => $$"""{"v":{{x}}}"""))}]");
         var repeated = RustTestUtils.Parse($$"""{{{string.Join(',', samples.Select(x => $"\"v\":{x}"))}}}""");
 
-        Assert.Equal($"Vec<{expectedType}>", RustTestUtils.GetFieldType(array, "v"));
+        Assert.Equal($"Vec<{expectedType.Replace("<V>", "<VItem>")}>", RustTestUtils.GetFieldType(array, "v"));
         Assert.Equal(expectedType, RustTestUtils.GetFieldType(siblings, "v"));
         Assert.Equal(expectedType, RustTestUtils.GetFieldType(repeated, "v"));
     }
@@ -153,11 +153,11 @@ public sealed class RustInferenceTests
 
             #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
             pub struct Root {
-                pub groups: Vec<Vec<Option<Groups>>>,
+                pub groups: Vec<Vec<Option<GroupsItem>>>,
             }
 
             #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-            pub struct Groups {
+            pub struct GroupsItem {
                 pub id: Option<i64>,
                 pub ratio: Option<f64>,
                 pub tag: Option<Tag>,

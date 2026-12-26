@@ -1,5 +1,6 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Collections.Frozen;
 using System.Globalization;
 using System.Numerics;
@@ -11,8 +12,8 @@ namespace Json2SharpLib.Emitters.Rust;
 /// <summary>
 /// Defines how Rust represents inferred types and names.
 /// </summary>
-/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated struct.</param>
-internal sealed partial class RustRules(Func<string, string> typeNameHandler) : LanguageRules(typeNameHandler)
+/// <param name="options">The parsing options.</param>
+internal sealed partial class RustRules(BaseLanguageOptions options) : LanguageRules(options)
 {
     public const string Float64 = "f64";
     public const string Uuid = "Uuid";

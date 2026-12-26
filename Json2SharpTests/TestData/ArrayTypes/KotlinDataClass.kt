@@ -13,31 +13,31 @@ data class Root(
     @SerialName("nullable_string_array") val nullableStringArray: List<String?>,
     @SerialName("mixed_array") val mixedArray: List<@Contextual Any>,
     @SerialName("nullable_mixed_array") val nullableMixedArray: List<@Contextual Any?>,
-    @SerialName("thing_array") val thingArray: List<ThingArray>,
-    @SerialName("nullable_thing_array") val nullableThingArray: List<NullableThingArray?>,
+    @SerialName("thing_array") val thingArray: List<ThingArrayItem>,
+    @SerialName("nullable_thing_array") val nullableThingArray: List<NullableThingArrayItem?>,
     @SerialName("null_array") val nullArray: List<@Contextual Any?>,
-    @SerialName("objects_array") val objectsArray: List<ObjectsArray>,
-    @SerialName("nullable_objects_array") val nullableObjectsArray: List<NullableObjectsArray?>
+    @SerialName("objects_array") val objectsArray: List<ObjectsArrayItem>,
+    @SerialName("nullable_objects_array") val nullableObjectsArray: List<NullableObjectsArrayItem?>
 )
 
 @Serializable
-data class ThingArray(
+data class ThingArrayItem(
     @SerialName("text") val text: String
 )
 
 @Serializable
-data class NullableThingArray(
+data class NullableThingArrayItem(
     @SerialName("text") val text: String
 )
 
 @Serializable
-data class ObjectsArray(
+data class ObjectsArrayItem(
     @SerialName("text") val text: String? = null,
     @SerialName("id") val id: Int? = null
 )
 
 @Serializable
-data class NullableObjectsArray(
+data class NullableObjectsArrayItem(
     @SerialName("text") val text: String? = null,
     @SerialName("id") val id: Int? = null
 )

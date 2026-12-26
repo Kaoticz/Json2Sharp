@@ -1,6 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Collections.Frozen;
 using System.Text;
 
@@ -9,11 +10,11 @@ namespace Json2SharpLib.Emitters.CSharp;
 /// <summary>
 /// Defines how C# represents inferred types and names.
 /// </summary>
-/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
+/// <param name="options">The parsing options.</param>
 /// <param name="hasMissingKeySyntax">Whether members whose key can be missing are declared differently from nullable members.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
-internal sealed class CSharpRules(Func<string, string> typeNameHandler, bool hasMissingKeySyntax, FrozenSet<string> reservedMemberNames)
-    : AliasedLanguageRules(Language.CSharp, typeNameHandler)
+internal sealed class CSharpRules(BaseLanguageOptions options, bool hasMissingKeySyntax, FrozenSet<string> reservedMemberNames)
+    : AliasedLanguageRules(Language.CSharp, options)
 {
     /// <summary>
     /// The names that would hide something used by the generated code, common BCL names,

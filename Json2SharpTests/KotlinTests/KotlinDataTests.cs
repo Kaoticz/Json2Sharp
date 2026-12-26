@@ -66,7 +66,7 @@ public sealed class KotlinDataTests
     [Fact]
     internal void TypeNameHandlerTest()
     {
-        var output = KotlinTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { TypeNameHandler = static x => $"my_{x}" }, "root_name");
+        var output = KotlinTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { TypeNameHandler = static x => $"my_{x.JsonName}" }, "root_name");
 
         // The handler does not change the name of the root or of the members.
         Assert.Contains("\ndata class root_name(\n", output);

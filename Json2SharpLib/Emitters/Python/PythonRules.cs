@@ -1,6 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Collections.Frozen;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -10,12 +11,12 @@ namespace Json2SharpLib.Emitters.Python;
 /// <summary>
 /// Defines how Python represents inferred types and names.
 /// </summary>
-/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated class.</param>
+/// <param name="options">The parsing options.</param>
 /// <param name="useOptional">Whether nullable types should use "Optional".</param>
 /// <param name="isPydantic">Whether the members are fields of a Pydantic model.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
-internal sealed partial class PythonRules(Func<string, string> typeNameHandler, bool useOptional, bool isPydantic, FrozenSet<string> reservedMemberNames)
-    : AliasedLanguageRules(Language.Python, typeNameHandler)
+internal sealed partial class PythonRules(BaseLanguageOptions options, bool useOptional, bool isPydantic, FrozenSet<string> reservedMemberNames)
+    : AliasedLanguageRules(Language.Python, options)
 {
     /// <summary>
     /// The names that would hide something used by the generated code. <br />

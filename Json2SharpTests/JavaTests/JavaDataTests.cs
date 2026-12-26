@@ -132,7 +132,7 @@ public sealed class JavaDataTests
     [InlineData(false, "public class my_some_thing {")]
     internal void TypeNameHandlerTest(bool useRecord, string expectedDeclaration)
     {
-        var output = JavaTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { UseRecord = useRecord, TypeNameHandler = static x => $"my_{x}" }, "root_name");
+        var output = JavaTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { UseRecord = useRecord, TypeNameHandler = static x => $"my_{x.JsonName}" }, "root_name");
 
         // The handler does not change the name of the root or of the members.
         Assert.Contains(" root_name", output);

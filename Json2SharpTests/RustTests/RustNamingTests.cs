@@ -66,7 +66,7 @@ public sealed partial class RustNamingTests
     [InlineData("""{"a":{"item":{"x":1}},"b":{"item":{"y":2}}}""", "Root{a:A,b:B} A{item:Item} Item{x:i32} B{item:BItem} BItem{y:i32}")]
     // Structs are compared after reconciliation, regardless of key order
     [InlineData("""{"a":{"item":{"x":1,"y":2}},"b":{"item":{"y":3,"x":4}}}""", "Root{a:A,b:B} A{item:Item} Item{x:i32,y:i32} B{item:Item}")]
-    [InlineData("""{"a":{"item":[{"x":1},{"x":null}]},"b":{"item":{"x":4}}}""", "Root{a:A,b:B} A{item:Vec<Item>} Item{x:Option<i32>} B{item:BItem} BItem{x:i32}")]
+    [InlineData("""{"a":{"item":[{"x":1},{"x":null}]},"b":{"item":[{"x":4}]}}""", "Root{a:A,b:B} A{item:Vec<ItemItem>} ItemItem{x:Option<i32>} B{item:Vec<BItemItem>} BItemItem{x:i32}")]
     // The contents of nested structs are compared too
     [InlineData(
         """{"a":{"item":{"v":{"x":1}}},"b":{"item":{"v":{"x":true}}},"c":{"item":{"v":{"x":2}}}}""",

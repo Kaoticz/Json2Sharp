@@ -66,10 +66,10 @@ public sealed class RustDataTests
 
         var output = RustTestUtils.Parse(input, new() { Derives = RustDerives.Eq | RustDerives.Hash });
 
-        foreach (var name in new[] { "Root", "Direct", "Nullable", "Array", "Parent", "Child", "Grandchild" })
+        foreach (var name in new[] { "Root", "Direct", "NullableItem", "Array", "Parent", "Child", "GrandchildItem" })
             Assert.Contains($"#[derive(Serialize, Deserialize)]\npub struct {name} {{", output);
 
-        foreach (var name in new[] { "Integer", "Items" })
+        foreach (var name in new[] { "Integer", "ItemsItem" })
             Assert.Contains($"#[derive(PartialEq, Eq, Hash, Serialize, Deserialize)]\npub struct {name} {{", output);
     }
 

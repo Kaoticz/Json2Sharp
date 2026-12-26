@@ -1,6 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Collections.Frozen;
 using System.Text;
 using System.Text.Json;
@@ -10,12 +11,12 @@ namespace Json2SharpLib.Emitters.Kotlin;
 /// <summary>
 /// Defines how Kotlin represents inferred types and names.
 /// </summary>
-/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
+/// <param name="options">The parsing options.</param>
 /// <param name="kotlinxTypeHandling">
 /// How to handle the types kotlinx.serialization does not support or <see langword="null"/> if the generated code does not use it.
 /// </param>
-internal sealed class KotlinRules(Func<string, string> typeNameHandler, KotlinxTypeHandling? kotlinxTypeHandling)
-    : AliasedLanguageRules(Language.Kotlin, typeNameHandler)
+internal sealed class KotlinRules(BaseLanguageOptions options, KotlinxTypeHandling? kotlinxTypeHandling)
+    : AliasedLanguageRules(Language.Kotlin, options)
 {
     /// <summary>
     /// The types kotlinx.serialization has no serializer for and the types that can replace them.

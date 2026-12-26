@@ -1,6 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Collections.Frozen;
 using System.Globalization;
 using System.Text;
@@ -10,11 +11,11 @@ namespace Json2SharpLib.Emitters.Java;
 /// <summary>
 /// Defines how Java represents inferred types and names.
 /// </summary>
-/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
+/// <param name="options">The parsing options.</param>
 /// <param name="hasNullabilityAnnotations">Whether the nullability of the members is part of the generated code.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
-internal sealed class JavaRules(Func<string, string> typeNameHandler, bool hasNullabilityAnnotations, FrozenSet<string> reservedMemberNames)
-    : AliasedLanguageRules(Language.Java, typeNameHandler)
+internal sealed class JavaRules(BaseLanguageOptions options, bool hasNullabilityAnnotations, FrozenSet<string> reservedMemberNames)
+    : AliasedLanguageRules(Language.Java, options)
 {
     private readonly bool _hasNullabilityAnnotations = hasNullabilityAnnotations;
     private readonly FrozenSet<string> _reservedMemberNames = reservedMemberNames;

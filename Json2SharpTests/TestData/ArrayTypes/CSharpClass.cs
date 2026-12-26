@@ -30,34 +30,34 @@ public sealed class Root
     public required object?[] NullableMixedArray { get; init; }
 
     [JsonPropertyName("thing_array")]
-    public required ThingArray[] ThingArray { get; init; }
+    public required ThingArrayItem[] ThingArray { get; init; }
 
     [JsonPropertyName("nullable_thing_array")]
-    public required NullableThingArray?[] NullableThingArray { get; init; }
+    public required NullableThingArrayItem?[] NullableThingArray { get; init; }
 
     [JsonPropertyName("null_array")]
     public required object?[] NullArray { get; init; }
 
     [JsonPropertyName("objects_array")]
-    public required ObjectsArray[] ObjectsArray { get; init; }
+    public required ObjectsArrayItem[] ObjectsArray { get; init; }
 
     [JsonPropertyName("nullable_objects_array")]
-    public required NullableObjectsArray?[] NullableObjectsArray { get; init; }
+    public required NullableObjectsArrayItem?[] NullableObjectsArray { get; init; }
 }
 
-public sealed class ThingArray
+public sealed class ThingArrayItem
 {
     [JsonPropertyName("text")]
     public required string Text { get; init; }
 }
 
-public sealed class NullableThingArray
+public sealed class NullableThingArrayItem
 {
     [JsonPropertyName("text")]
     public required string Text { get; init; }
 }
 
-public sealed class ObjectsArray
+public sealed class ObjectsArrayItem
 {
     [JsonPropertyName("text")]
     public string? Text { get; init; }
@@ -66,7 +66,7 @@ public sealed class ObjectsArray
     public int? Id { get; init; }
 }
 
-public sealed class NullableObjectsArray
+public sealed class NullableObjectsArrayItem
 {
     [JsonPropertyName("text")]
     public string? Text { get; init; }

@@ -11,12 +11,12 @@ public sealed partial class KotlinInferenceTests
     [Theory]
     // Nested arrays
     [InlineData("List<List<Int>>", "[[1,2],[3,4]]")]
-    [InlineData("List<List<V>>", """[[{"a":1}],[]]""")]
+    [InlineData("List<List<VItem>>", """[[{"a":1}],[]]""")]
     [InlineData("List<List<Any>>", "[[],[]]")]
     // Nullability at each level
     [InlineData("List<List<Int?>>", "[[1,null]]")]
     [InlineData("List<List<Int>?>", "[[1],null]")]
-    [InlineData("List<List<V?>?>", """[null,[{"a":1},null]]""")]
+    [InlineData("List<List<VItem?>?>", """[null,[{"a":1},null]]""")]
     // Integers
     [InlineData("List<Long>", "[1,3000000000]")]
     [InlineData("List<Long>", "[3000000000,-1]")]
@@ -43,16 +43,16 @@ public sealed partial class KotlinInferenceTests
     [InlineData("List<Any?>", """[1,"a",null]""")]
     // Empty objects
     [InlineData("List<Any>", "[{},{}]")]
-    [InlineData("List<V>", """[{},{"a":1}]""")]
+    [InlineData("List<VItem>", """[{},{"a":1}]""")]
     internal void TypeTest(string expectedType, string value)
         => Assert.Contains($"Root{{v:{expectedType}}}", Summarize(Parse($$"""{"v":{{value}}}""")));
 
     [Theory]
     // Nullable, but always present
-    [InlineData("""{"xs":[{"id":1,"v":null},{"id":3000000000,"v":"x"}]}""", "Xs{id:Long,v:String?}")]
+    [InlineData("""{"xs":[{"id":1,"v":null},{"id":3000000000,"v":"x"}]}""", "XsItem{id:Long,v:String?}")]
     // Missing
-    [InlineData("""{"xs":[{"id":3000000000,"v":"x"},{"id":1}]}""", "Xs{id:Long,v:String? = null}")]
-    [InlineData("""{"xs":[{"id":1},{"id":1,"v":[1,null]},{"id":1,"v":null}]}""", "Xs{id:Int,v:List<Int?>? = null}")]
+    [InlineData("""{"xs":[{"id":3000000000,"v":"x"},{"id":1}]}""", "XsItem{id:Long,v:String? = null}")]
+    [InlineData("""{"xs":[{"id":1},{"id":1,"v":[1,null]},{"id":1,"v":null}]}""", "XsItem{id:Int,v:List<Int?>? = null}")]
     internal void MergedObjectsTest(string input, string expectedType)
         => Assert.EndsWith(expectedType, Summarize(Parse(input)));
 
@@ -60,15 +60,15 @@ public sealed partial class KotlinInferenceTests
     // Different types with the same name
     [InlineData("""{"a":{"item":{"x":1}},"b":{"item":{"y":2}}}""", "Root{a:A,b:B} A{item:Item} Item{x:Int} B{item:BItem} BItem{y:Int}")]
     // Identical types are shared
-    [InlineData("""{"a":{"item":{"x":1,"y":2}},"b":{"item":[{"y":3,"x":4}]}}""", "Root{a:A,b:B} A{item:Item} Item{x:Int,y:Int} B{item:List<Item>}")]
+    [InlineData("""{"a":{"item":{"x":1,"y":2}},"b":{"item":{"y":3,"x":4}}}""", "Root{a:A,b:B} A{item:Item} Item{x:Int,y:Int} B{item:Item}")]
     // Missing keys have a default value, so they are not the same as null
     [InlineData(
         """{"a":{"item":[{"x":1},{}]},"b":{"item":[{"x":1},{"x":null}]}}""",
-        "Root{a:A,b:B} A{item:List<Item>} Item{x:Int? = null} B{item:List<BItem>} BItem{x:Int?}"
+        "Root{a:A,b:B} A{item:List<ItemItem>} ItemItem{x:Int? = null} B{item:List<BItemItem>} BItemItem{x:Int?}"
     )]
     // Root and reserved names
     [InlineData("""{"string":{"x":1},"root":{"z":1}}""", "Root{string:RootString,root:RootRoot} RootString{x:Int} RootRoot{z:Int}")]
-    [InlineData("""{"any":{"x":1},"serial_name":[{"x":1}]}""", "Root{any:RootAny,serialName:List<RootSerialName>} RootAny{x:Int} RootSerialName{x:Int}")]
+    [InlineData("""{"any":{"x":1},"serial_name":{"x":1}}""", "Root{any:RootAny,serialName:RootSerialName} RootAny{x:Int} RootSerialName{x:Int}")]
     // Similar keys
     [InlineData("""{"fooBar":1,"foo_bar":2,"foo_bar2":3}""", "Root{fooBar:Int,fooBar3:Int,fooBar2:Int}")]
     [InlineData("""{"class":1,"Class":2}""", "Root{`class`:Int,class2:Int}")]

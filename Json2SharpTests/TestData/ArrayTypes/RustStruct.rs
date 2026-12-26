@@ -11,31 +11,31 @@ pub struct Root {
     pub nullable_string_array: Vec<Option<String>>,
     pub mixed_array: Vec<serde_json::Value>,
     pub nullable_mixed_array: Vec<Option<serde_json::Value>>,
-    pub thing_array: Vec<ThingArray>,
-    pub nullable_thing_array: Vec<Option<NullableThingArray>>,
+    pub thing_array: Vec<ThingArrayItem>,
+    pub nullable_thing_array: Vec<Option<NullableThingArrayItem>>,
     pub null_array: Vec<Option<serde_json::Value>>,
-    pub objects_array: Vec<ObjectsArray>,
-    pub nullable_objects_array: Vec<Option<NullableObjectsArray>>,
+    pub objects_array: Vec<ObjectsArrayItem>,
+    pub nullable_objects_array: Vec<Option<NullableObjectsArrayItem>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ThingArray {
+pub struct ThingArrayItem {
     pub text: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct NullableThingArray {
+pub struct NullableThingArrayItem {
     pub text: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ObjectsArray {
+pub struct ObjectsArrayItem {
     pub text: Option<String>,
     pub id: Option<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct NullableObjectsArray {
+pub struct NullableObjectsArrayItem {
     pub text: Option<String>,
     pub id: Option<i32>,
 }

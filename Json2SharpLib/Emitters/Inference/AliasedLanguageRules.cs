@@ -1,6 +1,7 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Numerics;
 using System.Text.Json;
 
@@ -10,8 +11,8 @@ namespace Json2SharpLib.Emitters.Inference;
 /// Defines how a language represents inferred types and names, using the aliases of the BCL types.
 /// </summary>
 /// <param name="language">The target language.</param>
-/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
-internal abstract class AliasedLanguageRules(Language language, Func<string, string> typeNameHandler) : LanguageRules(typeNameHandler)
+/// <param name="options">The parsing options.</param>
+internal abstract class AliasedLanguageRules(Language language, BaseLanguageOptions options) : LanguageRules(options)
 {
     /// <summary>
     /// The integer types, in order of preference.
@@ -55,8 +56,4 @@ internal abstract class AliasedLanguageRules(Language language, Func<string, str
 
         return J2SUtils.GetAliasName(type, _language);
     }
-
-    /// <inheritdoc />
-    public override string GetRequestedTypeName(string jsonName, bool isArrayElement)
-        => TypeNameHandler((isArrayElement) ? jsonName.ToPascalCase() : jsonName);
 }

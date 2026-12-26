@@ -31,19 +31,19 @@ public class Root {
     private List<Object> nullableMixedArray = new ArrayList<>();
 
     @JsonProperty("thing_array")
-    private List<ThingArray> thingArray = new ArrayList<>();
+    private List<ThingArrayItem> thingArray = new ArrayList<>();
 
     @JsonProperty("nullable_thing_array")
-    private List<NullableThingArray> nullableThingArray = new ArrayList<>();
+    private List<NullableThingArrayItem> nullableThingArray = new ArrayList<>();
 
     @JsonProperty("null_array")
     private List<Object> nullArray = new ArrayList<>();
 
     @JsonProperty("objects_array")
-    private List<ObjectsArray> objectsArray = new ArrayList<>();
+    private List<ObjectsArrayItem> objectsArray = new ArrayList<>();
 
     @JsonProperty("nullable_objects_array")
-    private List<NullableObjectsArray> nullableObjectsArray = new ArrayList<>();
+    private List<NullableObjectsArrayItem> nullableObjectsArray = new ArrayList<>();
 
     public List<Object> getEmptyArray() {
         return emptyArray;
@@ -117,19 +117,19 @@ public class Root {
         this.nullableMixedArray = nullableMixedArray;
     }
 
-    public List<ThingArray> getThingArray() {
+    public List<ThingArrayItem> getThingArray() {
         return thingArray;
     }
 
-    public void setThingArray(List<ThingArray> thingArray) {
+    public void setThingArray(List<ThingArrayItem> thingArray) {
         this.thingArray = thingArray;
     }
 
-    public List<NullableThingArray> getNullableThingArray() {
+    public List<NullableThingArrayItem> getNullableThingArray() {
         return nullableThingArray;
     }
 
-    public void setNullableThingArray(List<NullableThingArray> nullableThingArray) {
+    public void setNullableThingArray(List<NullableThingArrayItem> nullableThingArray) {
         this.nullableThingArray = nullableThingArray;
     }
 
@@ -141,24 +141,24 @@ public class Root {
         this.nullArray = nullArray;
     }
 
-    public List<ObjectsArray> getObjectsArray() {
+    public List<ObjectsArrayItem> getObjectsArray() {
         return objectsArray;
     }
 
-    public void setObjectsArray(List<ObjectsArray> objectsArray) {
+    public void setObjectsArray(List<ObjectsArrayItem> objectsArray) {
         this.objectsArray = objectsArray;
     }
 
-    public List<NullableObjectsArray> getNullableObjectsArray() {
+    public List<NullableObjectsArrayItem> getNullableObjectsArray() {
         return nullableObjectsArray;
     }
 
-    public void setNullableObjectsArray(List<NullableObjectsArray> nullableObjectsArray) {
+    public void setNullableObjectsArray(List<NullableObjectsArrayItem> nullableObjectsArray) {
         this.nullableObjectsArray = nullableObjectsArray;
     }
 }
 
-public class ThingArray {
+public class ThingArrayItem {
     @JsonProperty("text")
     private String text;
 
@@ -171,7 +171,7 @@ public class ThingArray {
     }
 }
 
-public class NullableThingArray {
+public class NullableThingArrayItem {
     @JsonProperty("text")
     private String text;
 
@@ -184,7 +184,7 @@ public class NullableThingArray {
     }
 }
 
-public class ObjectsArray {
+public class ObjectsArrayItem {
     @JsonProperty("text")
     private String text;
 
@@ -208,7 +208,7 @@ public class ObjectsArray {
     }
 }
 
-public class NullableObjectsArray {
+public class NullableObjectsArrayItem {
     @JsonProperty("text")
     private String text;
 

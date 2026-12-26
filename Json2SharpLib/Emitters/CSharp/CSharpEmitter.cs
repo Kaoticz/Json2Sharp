@@ -16,7 +16,7 @@ namespace Json2SharpLib.Emitters.CSharp;
 /// <param name="hasMissingKeySyntax">Whether members whose key can be missing are declared differently from nullable members.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
 internal abstract class CSharpEmitter(Json2SharpCSharpOptions options, bool hasMissingKeySyntax, FrozenSet<string> reservedMemberNames)
-    : MultiSampleCodeEmitter(new CSharpRules(options.TypeNameHandler, hasMissingKeySyntax, reservedMemberNames))
+    : MultiSampleCodeEmitter(new CSharpRules(options, hasMissingKeySyntax, reservedMemberNames))
 {
     private const string _stjUsing = "using System.Text.Json.Serialization;";
     private const string _newtonsoftUsing = "using Newtonsoft.Json;";

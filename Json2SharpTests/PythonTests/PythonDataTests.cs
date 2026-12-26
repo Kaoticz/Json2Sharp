@@ -138,7 +138,7 @@ public sealed class PythonDataTests
     [InlineData(PythonObjectType.Pydantic, "class my__some_thing(BaseModel):", "some_thing: Annotated[my__some_thing, ")]
     internal void TypeNameHandlerTest(PythonObjectType type, string expectedDeclaration, string expectedMember)
     {
-        var output = PythonTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { TargetType = type, TypeNameHandler = static x => $"my__{x}" }, "root__name");
+        var output = PythonTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { TargetType = type, TypeNameHandler = static x => $"my__{x.JsonName}" }, "root__name");
 
         // The handler does not change the name of the root or of the members.
         Assert.Contains("\nclass root__name", output);

@@ -15,7 +15,7 @@ namespace Json2SharpLib.Emitters.Python;
 /// <param name="isPydantic">Whether the classes are Pydantic models.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
 internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPydantic, FrozenSet<string> reservedMemberNames)
-    : MultiSampleCodeEmitter(new PythonRules(options.TypeNameHandler, options.UseOptional, isPydantic, reservedMemberNames))
+    : MultiSampleCodeEmitter(new PythonRules(options, options.UseOptional, isPydantic, reservedMemberNames))
 {
     /// <summary>
     /// The text that comes before member declarations.

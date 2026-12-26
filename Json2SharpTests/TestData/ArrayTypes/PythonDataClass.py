@@ -3,7 +3,7 @@ from typing import Any, Self
 
 
 @dataclass
-class NullableObjectsArray:
+class NullableObjectsArrayItem:
     text: str | None
     id: int | None
 
@@ -18,7 +18,7 @@ class NullableObjectsArray:
 
 
 @dataclass
-class ObjectsArray:
+class ObjectsArrayItem:
     text: str | None
     id: int | None
 
@@ -33,7 +33,7 @@ class ObjectsArray:
 
 
 @dataclass
-class NullableThingArray:
+class NullableThingArrayItem:
     text: str
 
     @classmethod
@@ -46,7 +46,7 @@ class NullableThingArray:
 
 
 @dataclass
-class ThingArray:
+class ThingArrayItem:
     text: str
 
     @classmethod
@@ -69,11 +69,11 @@ class Root:
     nullable_string_array: list[str | None]
     mixed_array: list[object]
     nullable_mixed_array: list[object | None]
-    thing_array: list[ThingArray]
-    nullable_thing_array: list[NullableThingArray | None]
+    thing_array: list[ThingArrayItem]
+    nullable_thing_array: list[NullableThingArrayItem | None]
     null_array: list[object | None]
-    objects_array: list[ObjectsArray]
-    nullable_objects_array: list[NullableObjectsArray | None]
+    objects_array: list[ObjectsArrayItem]
+    nullable_objects_array: list[NullableObjectsArrayItem | None]
 
     @classmethod
     def from_json(cls, json_dict: dict[str, Any]) -> Self:

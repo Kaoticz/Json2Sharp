@@ -1,3 +1,6 @@
+using Json2SharpLib.Enums;
+using Json2SharpLib.Models;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -7,13 +10,15 @@ namespace Json2SharpLib.Emitters.Inference;
 /// <summary>
 /// Defines how a language represents inferred types and names.
 /// </summary>
-/// <param name="typeNameHandler">Converts a JSON key into the requested name of a generated type.</param>
-internal abstract class LanguageRules(Func<string, string> typeNameHandler)
+/// <param name="options">The parsing options.</param>
+internal abstract class LanguageRules(BaseLanguageOptions options)
 {
     /// <summary>
-    /// Converts a JSON key into the requested name of a generated type.
+    /// The text that comes after the default name of types that are used by arrays and dictionaries.
     /// </summary>
-    protected Func<string, string> TypeNameHandler { get; } = typeNameHandler;
+    private const string _itemSuffix = "Item";
+
+    private readonly Func<TypeNameContext, string> _typeNameHandler = options.TypeNameHandler;
 
     /// <summary>
     /// The name of the language, as it should be shown to the user.
@@ -116,10 +121,20 @@ internal abstract class LanguageRules(Func<string, string> typeNameHandler)
     /// Gets the name a generated type should have if there are no clashes.
     /// </summary>
     /// <param name="jsonName">The JSON key.</param>
-    /// <param name="isArrayElement">Whether the type is used by the elements of an array.</param>
-    /// <returns>The requested name.</returns>
-    public virtual string GetRequestedTypeName(string jsonName, bool isArrayElement)
-        => TypeNameHandler(jsonName);
+    /// <param name="kind">Where the JSON objects of the type were found.</param>
+    /// <param name="parents">The JSON keys of the parents, from the root to the direct parent.</param>
+    /// <returns>The requested name, which can be blank, reserved or start with a digit.</returns>
+    /// <exception cref="InvalidOperationException">Occurs when the type name handler returns text that cannot be fixed.</exception>
+    public string GetRequestedTypeName(string jsonName, TypeNameKind kind, IReadOnlyList<string> parents)
+    {
+        var defaultName = jsonName.ToPascalCase() + ((kind is TypeNameKind.Object) ? string.Empty : _itemSuffix);
+        var name = _typeNameHandler(new(jsonName, kind, parents, defaultName)) ?? string.Empty;
+
+        // Leading digits are fixed later, so only what comes after them matters.
+        return (TypeNaming.IsBlank(name) || IsIdentifier((char.IsDigit(name[0])) ? '_' + name : name))
+            ? name
+            : throw new InvalidOperationException($"The type name handler returned \"{name}\" for the key \"{jsonName}\", which is not a valid type name in {LanguageName}.");
+    }
 
     /// <summary>
     /// Converts a type name to the form the language uses to compare identifiers.

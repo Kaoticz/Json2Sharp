@@ -20,7 +20,7 @@ internal sealed class KotlinDataClassEmitter : MultiSampleCodeEmitter
     /// </summary>
     /// <param name="options">The parsing options.</param>
     internal KotlinDataClassEmitter(Json2SharpKotlinOptions options)
-        : this(options, new(options.TypeNameHandler, (options.SerializationAnnotation is KotlinSerializationAnnotation.Kotlinx) ? options.KotlinxTypeHandling : null))
+        : this(options, new(options, (options.SerializationAnnotation is KotlinSerializationAnnotation.Kotlinx) ? options.KotlinxTypeHandling : null))
     {
     }
 

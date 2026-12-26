@@ -15,7 +15,7 @@ public sealed partial class JavaInferenceTests
     [Theory]
     // Nested arrays
     [InlineData("List<List<Integer>>", "[[1,2],[3,4]]")]
-    [InlineData("List<List<V>>", """[[{"a":1}],[],null]""")]
+    [InlineData("List<List<VItem>>", """[[{"a":1}],[],null]""")]
     [InlineData("List<List<Object>>", "[[],[]]")]
     // Integers
     [InlineData("List<Long>", "[1,3000000000]")]
@@ -44,7 +44,7 @@ public sealed partial class JavaInferenceTests
     [InlineData("List<Object>", """[1,"a"]""")]
     // Empty objects
     [InlineData("List<Object>", "[{},{}]")]
-    [InlineData("List<V>", """[{},{"a":1}]""")]
+    [InlineData("List<VItem>", """[{},{"a":1}]""")]
     internal void TypeTest(string expectedType, string value)
     {
         foreach (var useRecord in _boolValues)
@@ -72,13 +72,13 @@ public sealed partial class JavaInferenceTests
     [Fact]
     internal void SharedTypesTest()
     {
-        const string input = """{"a":{"item":{"x":1}},"b":{"item":[{"x":1},{"x":null}]}}""";
+        const string input = """{"a":{"item":[{"x":1}]},"b":{"item":[{"x":1},{"x":null}]}}""";
 
         foreach (var useRecord in _boolValues)
         {
             // Without annotations, there is no difference between the types.
-            Assert.Contains("B{List<Item> item}", Summarize(Parse(input, useRecord)));
-            Assert.Contains("private List<BItem> item", Parse(input, false, _noAnnotationOptions with { NullabilityAnnotation = JavaNullabilityAnnotation.Lombok }));
+            Assert.Contains("B{List<ItemItem> item}", Summarize(Parse(input, useRecord)));
+            Assert.Contains("private List<BItemItem> item", Parse(input, false, _noAnnotationOptions with { NullabilityAnnotation = JavaNullabilityAnnotation.Lombok }));
         }
     }
 
@@ -88,8 +88,8 @@ public sealed partial class JavaInferenceTests
     // Root and reserved names
     [InlineData("""{"string":{"x":1},"root":{"z":1}}""", "Root{RootString string,RootRoot root} RootString{Integer x} RootRoot{Integer z}")]
     [InlineData(
-        """{"list":{"x":1},"json_property":[{"x":1}],"data":{"x":1}}""",
-        "Root{RootList list,List<RootJsonProperty> jsonProperty,Data data} RootList{Integer x} RootJsonProperty{Integer x} Data{Integer x}"
+        """{"list":{"x":1},"json_property":{"x":1},"data":{"x":1}}""",
+        "Root{RootList list,RootJsonProperty jsonProperty,Data data} RootList{Integer x} RootJsonProperty{Integer x} Data{Integer x}"
     )]
     // Similar keys
     [InlineData("""{"fooBar":1,"foo_bar":2,"foo_bar2":3}""", "Root{Integer fooBar,Integer fooBar3,Integer fooBar2}")]
@@ -126,7 +126,7 @@ public sealed partial class JavaInferenceTests
     [InlineData("""{"hash_code":1,"hashCode":2,"hashCodeValue2":3}""", "Root{Integer hashCodeValue,Integer hashCodeValue3,Integer hashCodeValue2}")]
     // Nested types and merged objects
     [InlineData("""{"a":{"wait":1}}""", "Root{A a} A{Integer waitValue}")]
-    [InlineData("""{"xs":[{"wait":1},{"notify":2}]}""", "Root{List<Xs> xs} Xs{Integer waitValue,Integer notifyValue}")]
+    [InlineData("""{"xs":[{"wait":1},{"notify":2}]}""", "Root{List<XsItem> xs} XsItem{Integer waitValue,Integer notifyValue}")]
     // Valid names
     [InlineData("""{"equals":1,"root":2}""", "Root{Integer equals,Integer root}")]
     internal void RepeatedReservedMemberNameTest(string input, string expectedSummary)
@@ -188,7 +188,7 @@ public sealed partial class JavaInferenceTests
         => Assert.DoesNotContain("import java.util.UUID", Parse($$"""{"v":[{{_guid}},"text"]}""", true));
 
     [Theory]
-    [InlineData("""{"data":[[{"x":1}]]}""", true)]
+    [InlineData("""{"data":{"x":1}}""", true)]
     [InlineData("""{"a":{"data":{"x":1}},"b":1}""", true)]
     [InlineData("""{"data":[{}]}""", false)]
     internal void LombokDataTest(string input, bool usesFullName)

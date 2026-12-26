@@ -94,7 +94,7 @@ public sealed class RootNameTests
     [InlineData(Language.CSharp, "Thing", "record ThingThing(", "thing")]
     internal void NestedClashTest(Language language, string rootName, string expectedDeclaration, string key)
     {
-        var options = new Json2SharpOptions() { TargetLanguage = language, PythonOptions = new() { TypeNameHandler = static x => x } };
+        var options = new Json2SharpOptions() { TargetLanguage = language, PythonOptions = new() { TypeNameHandler = static x => x.JsonName } };
         var output = Json2Sharp.Parse(rootName, $$"""{"{{key}}":{"a":1} }""", options);
 
         Assert.Contains(expectedDeclaration, output);

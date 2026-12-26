@@ -30,34 +30,34 @@ public readonly struct Root
     public required object?[] NullableMixedArray { get; init; }
 
     [JsonPropertyName("thing_array")]
-    public required ThingArray[] ThingArray { get; init; }
+    public required ThingArrayItem[] ThingArray { get; init; }
 
     [JsonPropertyName("nullable_thing_array")]
-    public required NullableThingArray?[] NullableThingArray { get; init; }
+    public required NullableThingArrayItem?[] NullableThingArray { get; init; }
 
     [JsonPropertyName("null_array")]
     public required object?[] NullArray { get; init; }
 
     [JsonPropertyName("objects_array")]
-    public required ObjectsArray[] ObjectsArray { get; init; }
+    public required ObjectsArrayItem[] ObjectsArray { get; init; }
 
     [JsonPropertyName("nullable_objects_array")]
-    public required NullableObjectsArray?[] NullableObjectsArray { get; init; }
+    public required NullableObjectsArrayItem?[] NullableObjectsArray { get; init; }
 }
 
-public readonly struct ThingArray
+public readonly struct ThingArrayItem
 {
     [JsonPropertyName("text")]
     public required string Text { get; init; }
 }
 
-public readonly struct NullableThingArray
+public readonly struct NullableThingArrayItem
 {
     [JsonPropertyName("text")]
     public required string Text { get; init; }
 }
 
-public readonly struct ObjectsArray
+public readonly struct ObjectsArrayItem
 {
     [JsonPropertyName("text")]
     public string? Text { get; init; }
@@ -66,7 +66,7 @@ public readonly struct ObjectsArray
     public int? Id { get; init; }
 }
 
-public readonly struct NullableObjectsArray
+public readonly struct NullableObjectsArrayItem
 {
     [JsonPropertyName("text")]
     public string? Text { get; init; }

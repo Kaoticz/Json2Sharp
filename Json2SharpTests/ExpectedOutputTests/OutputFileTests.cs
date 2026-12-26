@@ -13,7 +13,7 @@ public sealed class OutputFileTests
     /// The name of the files that contain the expected outputs and the options used to generate them.
     /// They are the default options of each language, except for the structure.
     /// </summary>
-    private static readonly Dictionary<string, Func<Func<string, string>, Json2SharpOptions>> _targets = new()
+    private static readonly Dictionary<string, Func<Func<TypeNameContext, string>, Json2SharpOptions>> _targets = new()
     {
         ["CSharpRecord.cs"] = static x => new() { CSharpOptions = new() { TypeNameHandler = x, TargetType = CSharpObjectType.Record } },
         ["CSharpClass.cs"] = static x => new() { CSharpOptions = new() { TypeNameHandler = x, TargetType = CSharpObjectType.Class } },

@@ -1,4 +1,4 @@
-using Json2SharpLib.Extensions;
+using Json2SharpLib.Models;
 using Kotz.Extensions;
 using System.Reflection;
 
@@ -10,9 +10,9 @@ namespace Json2SharpTests;
 /// <param name="Name">The name of the test case.</param>
 /// <param name="Input">The JSON data.</param>
 /// <param name="ObjectName">The name of the root object.</param>
-/// <param name="TypeNameHandler">Converts a JSON key into the name of a generated type.</param>
+/// <param name="TypeNameHandler">Gets the name of a generated type.</param>
 /// <param name="IsFileName">Whether <paramref name="ObjectName"/> is the name of a file, which has to be converted to the name of a type.</param>
-internal sealed record TestCase(string Name, string Input, string ObjectName, Func<string, string> TypeNameHandler, bool IsFileName = false)
+internal sealed record TestCase(string Name, string Input, string ObjectName, Func<TypeNameContext, string> TypeNameHandler, bool IsFileName = false)
 {
     /// <summary>
     /// The name of the file that contains the JSON data of a test case.
@@ -55,7 +55,7 @@ internal sealed record TestCase(string Name, string Input, string ObjectName, Fu
         var input = File.ReadAllText(Path.Combine(RootFolder, name, InputFileName));
 
         return (name is _customHandlerCase)
-            ? new(name, input, name.ToSnakeCase(), static x => x.ToSnakeCase())
+            ? new(name, input, name.ToSnakeCase(), static x => x.JsonName.ToSnakeCase())
             : FromJson(name, input);
     }
 
@@ -66,5 +66,5 @@ internal sealed record TestCase(string Name, string Input, string ObjectName, Fu
     /// <param name="input">The JSON data.</param>
     /// <returns>The test case.</returns>
     public static TestCase FromJson(string name, string input)
-        => new(name, input, "Root", static x => x.ToPascalCase());
+        => new(name, input, "Root", static x => x.DefaultName);
 }

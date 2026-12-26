@@ -1,5 +1,4 @@
 using Json2SharpLib.Enums;
-using Json2SharpLib.Extensions;
 using Json2SharpLib.Models.LanguageOptions.Abstractions;
 
 namespace Json2SharpLib.Models.LanguageOptions;
@@ -37,7 +36,4 @@ public sealed record Json2SharpKotlinOptions : BaseLanguageOptions
     /// Default is 4.
     /// </summary>
     public new int IndentationCharacterAmount { get; init; } = 4;
-
-    /// <inheritdoc />
-    public override Func<string, string> TypeNameHandler { get; init; } = static propertyName => propertyName.ToPascalCase();
 }

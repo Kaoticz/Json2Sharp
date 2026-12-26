@@ -47,7 +47,4 @@ public sealed record Json2SharpCSharpOptions : BaseLanguageOptions
     /// are never required.
     /// </remarks>
     public bool IsPropertyRequired { get; init; } = true;
-
-    /// <inheritdoc />
-    public override Func<string, string> TypeNameHandler { get; init; } = static propertyName => propertyName.ToPascalCase();
 }

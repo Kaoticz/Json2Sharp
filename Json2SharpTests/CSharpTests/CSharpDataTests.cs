@@ -128,7 +128,7 @@ public sealed class CSharpDataTests
     [InlineData(CSharpObjectType.Struct, "public readonly struct my_some_thing")]
     internal void TypeNameHandlerTest(CSharpObjectType type, string expectedDeclaration)
     {
-        var output = CSharpTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { TargetType = type, TypeNameHandler = static x => $"my_{x}" }, "root_name");
+        var output = CSharpTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { TargetType = type, TypeNameHandler = static x => $"my_{x.JsonName}" }, "root_name");
 
         // The handler does not change the name of the root or of the members.
         Assert.Contains(" root_name", output);

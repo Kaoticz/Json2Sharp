@@ -33,7 +33,7 @@ internal sealed class RustStructEmitter : MultiSampleCodeEmitter
     /// Parses JSON data into Rust structs.
     /// </summary>
     /// <param name="options">The parsing options.</param>
-    internal RustStructEmitter(Json2SharpRustOptions options) : base(new RustRules(options.TypeNameHandler))
+    internal RustStructEmitter(Json2SharpRustOptions options) : base(new RustRules(options))
     {
         _derives = options.Derives;
         _visibility = options.Visibility.ToCodePrefix();

@@ -1,7 +1,7 @@
 from typing import Any, Self
 
 
-class NullableObjectsArray:
+class NullableObjectsArrayItem:
     def __init__(
         self,
         text: str | None,
@@ -20,7 +20,7 @@ class NullableObjectsArray:
         return cls(**data)
 
 
-class ObjectsArray:
+class ObjectsArrayItem:
     def __init__(
         self,
         text: str | None,
@@ -39,7 +39,7 @@ class ObjectsArray:
         return cls(**data)
 
 
-class NullableThingArray:
+class NullableThingArrayItem:
     def __init__(
         self,
         text: str
@@ -55,7 +55,7 @@ class NullableThingArray:
         return cls(**data)
 
 
-class ThingArray:
+class ThingArrayItem:
     def __init__(
         self,
         text: str
@@ -83,11 +83,11 @@ class Root:
         nullable_string_array: list[str | None],
         mixed_array: list[object],
         nullable_mixed_array: list[object | None],
-        thing_array: list[ThingArray],
-        nullable_thing_array: list[NullableThingArray | None],
+        thing_array: list[ThingArrayItem],
+        nullable_thing_array: list[NullableThingArrayItem | None],
         null_array: list[object | None],
-        objects_array: list[ObjectsArray],
-        nullable_objects_array: list[NullableObjectsArray | None]
+        objects_array: list[ObjectsArrayItem],
+        nullable_objects_array: list[NullableObjectsArrayItem | None]
     ) -> None:
         self.empty_array: list[object] = empty_array
         self.int_array: list[int] = int_array
@@ -98,11 +98,11 @@ class Root:
         self.nullable_string_array: list[str | None] = nullable_string_array
         self.mixed_array: list[object] = mixed_array
         self.nullable_mixed_array: list[object | None] = nullable_mixed_array
-        self.thing_array: list[ThingArray] = thing_array
-        self.nullable_thing_array: list[NullableThingArray | None] = nullable_thing_array
+        self.thing_array: list[ThingArrayItem] = thing_array
+        self.nullable_thing_array: list[NullableThingArrayItem | None] = nullable_thing_array
         self.null_array: list[object | None] = null_array
-        self.objects_array: list[ObjectsArray] = objects_array
-        self.nullable_objects_array: list[NullableObjectsArray | None] = nullable_objects_array
+        self.objects_array: list[ObjectsArrayItem] = objects_array
+        self.nullable_objects_array: list[NullableObjectsArrayItem | None] = nullable_objects_array
 
     @classmethod
     def from_json(cls, json_dict: dict[str, Any]) -> Self:

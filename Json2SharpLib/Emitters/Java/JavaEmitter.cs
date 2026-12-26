@@ -13,7 +13,7 @@ namespace Json2SharpLib.Emitters.Java;
 /// <param name="options">The parsing options.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
 internal abstract class JavaEmitter(Json2SharpJavaOptions options, FrozenSet<string> reservedMemberNames)
-    : MultiSampleCodeEmitter(new JavaRules(options.TypeNameHandler, options.NullabilityAnnotation is not JavaNullabilityAnnotation.NoAnnotation, reservedMemberNames))
+    : MultiSampleCodeEmitter(new JavaRules(options, options.NullabilityAnnotation is not JavaNullabilityAnnotation.NoAnnotation, reservedMemberNames))
 {
     private readonly JavaSerializationAnnotation _serializationAnnotation = options.SerializationAnnotation;
 

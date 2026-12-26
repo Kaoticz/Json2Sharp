@@ -1,5 +1,6 @@
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Emitters.Rust;
+using Json2SharpLib.Models.LanguageOptions;
 using System.Text.Json;
 
 namespace Json2SharpTests.InferenceTests;
@@ -105,7 +106,7 @@ public sealed class JsonShapeTests
     /// </summary>
     private static InferredObject? Infer(params string[] samples)
     {
-        var shape = new JsonShape(new RustRules(static x => x));
+        var shape = new JsonShape(new RustRules(new Json2SharpRustOptions()));
 
         foreach (var sample in samples)
             shape.Add(JsonElement.Parse(sample));

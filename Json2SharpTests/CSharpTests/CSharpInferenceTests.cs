@@ -16,14 +16,14 @@ public sealed partial class CSharpInferenceTests
     [Theory]
     // Nested arrays
     [InlineData("int[][]", "[[1,2],[3,4]]")]
-    [InlineData("V[][]", """[[{"a":1}]]""")]
+    [InlineData("VItem[][]", """[[{"a":1}]]""")]
     [InlineData("bool[][][]", "[[[true]],[]]")]
     [InlineData("object[][]", "[[],[]]")]
     // Nullability at each level
     [InlineData("int?[][]", "[[1,null]]")]
     [InlineData("int[]?[]", "[[1],null]")]
     [InlineData("int?[]?[]", "[[1,null],null]")]
-    [InlineData("V?[]?[]", """[[{"a":1},null],null]""")]
+    [InlineData("VItem?[]?[]", """[[{"a":1},null],null]""")]
     // Integers
     [InlineData("uint[]", "[1,3000000000]")]
     [InlineData("long[]", "[-1,3000000000]")]
@@ -61,7 +61,7 @@ public sealed partial class CSharpInferenceTests
     [InlineData("object[]", """[{"a":1},[1]]""")]
     // Empty objects
     [InlineData("object[]", "[{},{}]")]
-    [InlineData("V[]", """[{},{"a":1}]""")]
+    [InlineData("VItem[]", """[{},{"a":1}]""")]
     internal void TypeTest(string expectedType, string value)
     {
         foreach (var type in _objectTypes)
@@ -93,21 +93,26 @@ public sealed partial class CSharpInferenceTests
     [Theory]
     // Different types with the same name
     [InlineData("""{"a":{"item":{"x":1}},"b":{"item":{"y":2}}}""", "Root{A A,B B} A{Item Item} Item{int X} B{BItem Item} BItem{int Y}")]
-    [InlineData("""{"item":{"x":1},"a":{"b":{"item":[{"y":1}]}}}""", "Root{Item Item,A A} Item{int X} A{B B} B{BItem[] Item} BItem{int Y}")]
+    [InlineData("""{"item":{"x":1},"a":{"b":{"item":{"y":1}}}}""", "Root{Item Item,A A} Item{int X} A{B B} B{BItem Item} BItem{int Y}")]
     // Identical types are shared
-    [InlineData("""{"a":{"item":{"x":1,"y":2}},"b":{"item":[{"y":3,"x":4}]}}""", "Root{A A,B B} A{Item Item} Item{int X,int Y} B{Item[] Item}")]
+    [InlineData("""{"a":{"item":{"x":1,"y":2}},"b":{"item":{"y":3,"x":4}}}""", "Root{A A,B B} A{Item Item} Item{int X,int Y} B{Item Item}")]
+    [InlineData("""{"a":{"item":[{"x":1}]},"b":{"item":[[{"x":2}]]}}""", "Root{A A,B B} A{ItemItem[] Item} ItemItem{int X} B{ItemItem[][] Item}")]
     // Root and reserved names
     [InlineData("""{"string":{"x":1},"root":{"z":1}}""", "Root{RootString String,RootRoot Root2} RootString{int X} RootRoot{int Z}")]
     [InlineData(
-        """{"object":{"x":1},"guid":[{"x":1}],"json_property":{"x":1},"system":{"x":1}}""",
-        "Root{RootObject Object,RootGuid[] Guid,RootJsonProperty JsonProperty,RootSystem System} RootObject{int X} RootGuid{int X} RootJsonProperty{int X} RootSystem{int X}"
+        """{"object":{"x":1},"guid":{"x":1},"json_property":{"x":1},"system":{"x":1}}""",
+        "Root{RootObject Object,RootGuid Guid,RootJsonProperty JsonProperty,RootSystem System} RootObject{int X} RootGuid{int X} RootJsonProperty{int X} RootSystem{int X}"
     )]
     // Similar keys
     [InlineData("""{"fooBar":1,"foo_bar":2}""", "Root{int FooBar,int FooBar2}")]
     [InlineData("""{"fooBar":1,"foo_bar":2,"foo_bar2":3}""", "Root{int FooBar,int FooBar3,int FooBar2}")]
     // Blank names
     [InlineData("""{"":3,"!!":4}""", "Root{int Field,int Field2}")]
-    [InlineData("""{"field":1,"_":{"x":1},"!!":[{"y":1}]}""", "Root{int Field,Type Field2,RootType[] Field3} Type{int X} RootType{int Y}")]
+    [InlineData("""{"field":1,"_":{"x":1},"!!":[{"y":1}]}""", "Root{int Field,Type Field2,Item[] Field3} Type{int X} Item{int Y}")]
+    [InlineData("""{"1st":[{"x":1}]}""", "Root{_1stItem[] _1st} _1stItem{int X}")]
+    // Names that only clash because of the suffix
+    [InlineData("""{"cats":[{"a":1}],"catsItem":{"b":1}}""", "Root{CatsItem[] Cats,RootCatsItem CatsItem} CatsItem{int A} RootCatsItem{int B}")]
+    [InlineData("""{"cats":[{"a":1}],"catsItem":{"a":1}}""", "Root{CatsItem[] Cats,CatsItem CatsItem} CatsItem{int A}")]
     [InlineData("""{"1st":{"x":1}}""", "Root{_1st _1st} _1st{int X}")]
     // Members named like their type
     [InlineData("""{"a":{"a":1}}""", "Root{A A} A{int A2}")]
@@ -156,7 +161,7 @@ public sealed partial class CSharpInferenceTests
     [InlineData("""{"to_string":1,"toString":2}""", "Root{int _ToString,int _ToString2}")]
     // Nested types and merged objects
     [InlineData("""{"a":{"equals":1}}""", "Root{A A} A{int _Equals}")]
-    [InlineData("""{"xs":[{"clone":1},{"clone":2,"equals":3}]}""", "Root{Xs[] Xs} Xs{int _Clone,int? _Equals}")]
+    [InlineData("""{"xs":[{"clone":1},{"clone":2,"equals":3}]}""", "Root{XsItem[] Xs} XsItem{int _Clone,int? _Equals}")]
     internal void RepeatedReservedMemberNameTest(string input, string expectedSummary)
     {
         Assert.Equal(expectedSummary, Summarize(Parse(input, CSharpObjectType.Record)));
@@ -168,9 +173,9 @@ public sealed partial class CSharpInferenceTests
     {
         const string input = """{"a":{"item":[{"x":1},{}]},"b":{"item":[{"x":1},{"x":null}]}}""";
 
-        Assert.Contains("B{BItem[] Item} BItem{int? X}", Summarize(Parse(input, CSharpObjectType.Class)));
-        Assert.Contains("B{Item[] Item}", Summarize(Parse(input, CSharpObjectType.Class, _noAttributeOptions with { IsPropertyRequired = false })));
-        Assert.Contains("B{Item[] Item}", Summarize(Parse(input, CSharpObjectType.Record)));
+        Assert.Contains("B{BItemItem[] Item} BItemItem{int? X}", Summarize(Parse(input, CSharpObjectType.Class)));
+        Assert.Contains("B{ItemItem[] Item}", Summarize(Parse(input, CSharpObjectType.Class, _noAttributeOptions with { IsPropertyRequired = false })));
+        Assert.Contains("B{ItemItem[] Item}", Summarize(Parse(input, CSharpObjectType.Record)));
     }
 
     [Theory]
@@ -195,22 +200,6 @@ public sealed partial class CSharpInferenceTests
     [InlineData(false, """{"v":{"BigInteger":1}}""")]
     internal void BigIntegerImportTest(bool hasImport, string input)
         => Assert.All(_objectTypes, x => Assert.Equal(hasImport, Parse(input, x).StartsWith("using System.Numerics;\n\npublic", StringComparison.Ordinal)));
-
-    [Fact]
-    internal void TypeNameHandlerInputTest()
-    {
-        var keys = new List<string>();
-
-        string Handler(string key)
-        {
-            keys.Add(key);
-            return key.ToUpperInvariant();
-        }
-
-        Parse("""{"some_object":{"a":1},"some_array":[[{"a":1}]]}""", CSharpObjectType.Record, new() { TypeNameHandler = Handler });
-
-        Assert.Equal(["some_object", "SomeArray"], keys);
-    }
 
     /// <summary>
     /// Converts JSON data to C#, with normalized line endings. There are no attributes by default.

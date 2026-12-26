@@ -58,7 +58,7 @@ internal sealed record GeneratedCode(string Id, string Description, string Code)
     /// <param name="variants">The options and the text that describes them.</param>
     /// <param name="optionsFactory">Creates the parsing options for a type name handler.</param>
     /// <returns>The generated code.</returns>
-    public static IReadOnlyList<GeneratedCode> Generate<T>(IEnumerable<(string Description, T Options)> variants, Func<T, Func<string, string>, Json2SharpOptions> optionsFactory)
+    public static IReadOnlyList<GeneratedCode> Generate<T>(IEnumerable<(string Description, T Options)> variants, Func<T, Func<TypeNameContext, string>, Json2SharpOptions> optionsFactory)
     {
         return
         [
