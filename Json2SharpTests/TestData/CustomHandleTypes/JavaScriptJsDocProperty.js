@@ -22,3 +22,5 @@
  * @typedef {Object} prop_custom_colon
  * @property {string} blep
  */
+
+export {};

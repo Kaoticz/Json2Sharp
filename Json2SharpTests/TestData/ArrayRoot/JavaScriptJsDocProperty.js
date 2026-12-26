@@ -4,3 +4,5 @@
  * @property {number} [number]
  * @property {string} [name]
  */
+
+export {};

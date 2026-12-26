@@ -42,3 +42,5 @@
  *     id?: number;
  * }} NullableObjectsArrayItem
  */
+
+export {};

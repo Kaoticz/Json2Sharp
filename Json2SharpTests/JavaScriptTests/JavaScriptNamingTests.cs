@@ -55,7 +55,8 @@ public sealed class JavaScriptNamingTests
         Assert.Equal(expectedTags, JavaScriptTestUtils.GetDocMembers(propertyOutput));
 
         // The only comment is the one of the type.
-        Assert.Equal(propertyOutput.Length - 2, propertyOutput.IndexOf("*/", StringComparison.Ordinal));
+        Assert.EndsWith("*/\n\nexport {};", propertyOutput[propertyOutput.IndexOf("*/", StringComparison.Ordinal)..]);
+        Assert.Equal(2, propertyOutput.Split("*/").Length);
     }
 
     [Theory]
@@ -64,6 +65,11 @@ public sealed class JavaScriptNamingTests
     [InlineData("string")]
     [InlineData("typeof")]
     [InlineData("exports")]
+    // JSDoc comments interpret these names as built-in types
+    [InlineData("String")]
+    [InlineData("Null")]
+    [InlineData("Function")]
+    [InlineData("array")]
     internal void ReservedHandlerResultTest(string name)
     {
         Assert.Contains($"}}}} Root{name}\n", JavaScriptTestUtils.Parse("""{"a":{"x":1}}""", new() { TypeNameHandler = _ => name }));
@@ -71,12 +77,21 @@ public sealed class JavaScriptNamingTests
     }
 
     [Theory]
-    [InlineData("String")]
     [InlineData("Array")]
-    [InlineData("Function")]
     [InlineData("Promise")]
+    [InlineData("Symbol")]
     internal void UnreservedHandlerResultTest(string name)
         => Assert.Contains($"}}}} {name}\n", JavaScriptTestUtils.Parse("""{"a":{"x":1}}""", new() { TypeNameHandler = _ => name }));
+
+    [Theory]
+    [InlineData("String")]
+    [InlineData("Null")]
+    [InlineData("array")]
+    internal void ZodHandlerResultTest(string name)
+    {
+        // Schemas are used by their code, not by comments, so they have the same names as in TypeScript.
+        Assert.Contains($"const {name} = ", JavaScriptTestUtils.Parse("""{"a":{"x":1}}""", new() { TypeNameHandler = _ => name, TargetType = JavaScriptObjectType.Zod }));
+    }
 
     [Fact]
     internal void LanguageNameTest()

@@ -14,3 +14,5 @@
  *     nullable_ids: (string | null)[];
  * }} Root
  */
+
+export {};

@@ -37,3 +37,5 @@
  * @property {string} [text]
  * @property {number} [id]
  */
+
+export {};

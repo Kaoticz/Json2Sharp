@@ -46,3 +46,5 @@
  *     "2": string;
  * }} Mixed
  */
+
+export {};

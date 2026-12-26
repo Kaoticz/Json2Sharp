@@ -6,7 +6,8 @@ namespace Json2SharpLib.Enums;
 public enum JavaScriptObjectType : byte
 {
     /// <summary>
-    /// A type definition in a JSDoc comment. It has no effect at run time.
+    /// A type definition in a JSDoc comment. It has no effect at run time. <br />
+    /// The generated code ends with an empty export, so that it is an ES module whose types can be imported by other files.
     /// </summary>
     JsDoc,
 

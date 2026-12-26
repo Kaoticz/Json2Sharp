@@ -57,6 +57,7 @@ public sealed class NameHandlerTests
     [InlineData(Language.TypeScript, "record.json", "RootRecord")]
     [InlineData(Language.TypeScript, "object.json", "RootObject")]
     [InlineData(Language.JavaScript, "record.json", "RootRecord")]
+    [InlineData(Language.JavaScript, "string.json", "RootString")]
     [InlineData(Language.Dart, "string.json", "RootString")]
     [InlineData(Language.Dart, "json-key.json", "RootJsonKey")]
     [InlineData(Language.Dart, "日本.json", "RootType")]
@@ -64,7 +65,7 @@ public sealed class NameHandlerTests
     [InlineData(Language.Rust, "list.json", "List")]
     [InlineData(Language.CSharp, "none.json", "None")]
     [InlineData(Language.TypeScript, "string.json", "String")]
-    [InlineData(Language.JavaScript, "string.json", "String")]
+    [InlineData(Language.JavaScript, "array.json", "Array")]
     [InlineData(Language.Go, "string.json", "String")]
     // Go has its own naming convention
     [InlineData(Language.Go, "user-id.json", "UserID")]

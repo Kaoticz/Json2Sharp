@@ -61,14 +61,15 @@ internal sealed class ConfigHandler
     /// <returns>The rules of the language.</returns>
     public static LanguageRules GetLanguageRules(IReadOnlyList<string> tokens, Language language)
     {
-        // Only the names of Dart, Go, Kotlin and Rust depend on the options.
+        // Only the names of Dart, Go, JavaScript, Kotlin and Rust depend on the options.
         return Json2Sharp.GetLanguageRules(new()
         {
             TargetLanguage = language,
             KotlinOptions = new() { SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens) },
             RustOptions = new() { SerializationFramework = RustStatics.SerializationFrameworks.GetValue(tokens) },
             GoOptions = new() { Visibility = GoStatics.Visibilities.GetValue(tokens) },
-            DartOptions = new() { SerializationLibrary = DartStatics.SerializationLibraries.GetValue(tokens) }
+            DartOptions = new() { SerializationLibrary = DartStatics.SerializationLibraries.GetValue(tokens) },
+            JavaScriptOptions = new() { TargetType = JavaScriptStatics.ObjectTypes.GetValue(tokens) }
         });
     }
 

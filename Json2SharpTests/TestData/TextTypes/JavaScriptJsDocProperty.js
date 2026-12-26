@@ -13,3 +13,5 @@
  * @property {string[]} ids
  * @property {(string | null)[]} nullable_ids
  */
+
+export {};

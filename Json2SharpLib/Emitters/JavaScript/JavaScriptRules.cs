@@ -1,5 +1,6 @@
 using Json2SharpLib.Emitters.TypeScript;
 using Json2SharpLib.Models.LanguageOptions;
+using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 
 namespace Json2SharpLib.Emitters.JavaScript;
@@ -10,9 +11,22 @@ namespace Json2SharpLib.Emitters.JavaScript;
 /// <param name="options">The parsing options.</param>
 internal sealed partial class JavaScriptRules(Json2SharpJavaScriptOptions options) : TypeScriptRules(options, options.IsReadOnly, options.UseAny)
 {
+    /// <summary>
+    /// The names that JSDoc comments always interpret as built-in types, even if there is a type definition with the same name. <br />
+    /// The last two are only interpreted that way if the compiler allows the type "any" to be implicit.
+    /// </summary>
+    private static readonly FrozenSet<string> _builtInTypeNames = new[]
+    {
+        "String", "Number", "BigInt", "Boolean", "Void", "Undefined", "Null", "Function", "array", "promise"
+    }.ToFrozenSet();
+
     /// <inheritdoc />
     public override string LanguageName
         => "JavaScript";
+
+    /// <inheritdoc />
+    public override bool IsReservedTypeName(string typeName)
+        => _builtInTypeNames.Contains(typeName) || base.IsReservedTypeName(typeName);
 
     /// <inheritdoc />
     public override string GetKeyCode(string jsonName)

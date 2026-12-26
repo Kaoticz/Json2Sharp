@@ -9,3 +9,5 @@
  *     decimal_number: number;
  * }} Root
  */
+
+export {};

@@ -5,3 +5,5 @@
  *     name?: string;
  * }} Root
  */
+
+export {};

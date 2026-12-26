@@ -5,3 +5,5 @@
  * @property {boolean} true_bool
  * @property {boolean} false_bool
  */
+
+export {};

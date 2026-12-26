@@ -8,3 +8,5 @@
  * @property {number} double_number
  * @property {number} decimal_number
  */
+
+export {};

@@ -5,3 +5,5 @@
  *     "1_number": string;
  * }} Root
  */
+
+export {};

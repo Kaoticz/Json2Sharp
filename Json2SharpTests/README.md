@@ -38,12 +38,15 @@ All test cases are generated with all supported options, combined with each othe
 | Dart | `dart` | 3.13 |
 | Go | `go` | 1.27 |
 | Java | `javac` | 16 |
+| JavaScript | `node` and `npm` | 20.10 and 7 |
 | Kotlin | `kotlinc` | 2.4 |
 | Python | `python3` or `python` | 3.11 |
 | Rust | `cargo` | 1.85 |
 | TypeScript | `node` and `npm` | 20.10 and 7 |
 
 If a tool is missing or too old, the tests of its language are skipped and the reason is shown with `--verbosity normal`. The TypeScript compiler is installed by the tests, so it is not needed in `PATH`. The Zod schemas are also used to parse the JSON data they were generated from.
+
+The JavaScript code is checked by the TypeScript compiler, in strict mode, with the same packages as the TypeScript tests. The generated files are never changed: other modules import their types, check that they accept the original JSON data, and check which values they reject. The Zod schemas run in Node.js as native ES modules.
 
 The Dart code of all test cases is in a single package, because starting `build_runner` takes about 30 seconds. After running the generators, the tests only fail on errors of the analyzer, not on warnings or style hints. They also check that the JSON data is preserved when it is read into the classes and written back, with `json_serializable`, `dart:convert`, `freezed` and `dart_mappable`. Classes without serialization are only analyzed. The only accepted differences are missing keys that are written as null, dates with another text but the same instant, numbers that are equal as `double`, and the keys that `dart_mappable` does not support, which are replaced by a comment. The settings and the package cache of the user are never changed.
 

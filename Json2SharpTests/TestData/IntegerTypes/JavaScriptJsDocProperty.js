@@ -9,3 +9,5 @@
  * @property {number} ulong_number
  * @property {number} big_int
  */
+
+export {};

@@ -42,3 +42,5 @@
  *     text: string;
  * }} Data
  */
+
+export {};

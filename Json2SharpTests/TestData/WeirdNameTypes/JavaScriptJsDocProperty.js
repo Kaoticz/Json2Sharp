@@ -34,3 +34,5 @@
  *     "nested:colon": number;
  * }} ColonObject
  */
+
+export {};

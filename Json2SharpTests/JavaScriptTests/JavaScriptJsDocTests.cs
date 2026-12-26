@@ -29,6 +29,8 @@ public sealed class JavaScriptJsDocTests
              *     tags: string[];
              * }} Thing
              */
+
+            export {};
             """;
 
         var output = JavaScriptTestUtils.Parse(_nested);
@@ -51,6 +53,8 @@ public sealed class JavaScriptJsDocTests
              * @typedef {Object} Thing
              * @property {string[]} tags
              */
+
+            export {};
             """;
 
         OutputUtils.AssertOutput(expectedOutput, JavaScriptTestUtils.Parse(_nested, _propertyOptions));
@@ -83,6 +87,8 @@ public sealed class JavaScriptJsDocTests
              * @typedef {Object} C
              * @property {number} d-e
              */
+
+            export {};
             """;
 
         const string input = """[{"a":{"x:y":1,"z":{"w":1}},"c":{"d-e":1}},{"a":{"z":{"w":1}},"c":{"d-e":1}}]""";
@@ -162,6 +168,8 @@ public sealed class JavaScriptJsDocTests
              *     readonly d: number;
              * }} C
              */
+
+            export {};
             """;
 
         const string input = """[{"a":[1,null],"b":{"1":[1]},"c":{"d":1}},{"a":[],"b":null,"c":{"d":1}},{"a":[],"c":{"d":1}}]""";

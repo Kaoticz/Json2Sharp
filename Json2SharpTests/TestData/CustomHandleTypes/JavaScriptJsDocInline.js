@@ -24,3 +24,5 @@
  *     blep: string;
  * }} prop_custom_colon
  */
+
+export {};

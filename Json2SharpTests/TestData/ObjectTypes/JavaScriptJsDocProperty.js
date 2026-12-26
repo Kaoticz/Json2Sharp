@@ -37,3 +37,5 @@
  * @typedef {Object} Data
  * @property {string} text
  */
+
+export {};

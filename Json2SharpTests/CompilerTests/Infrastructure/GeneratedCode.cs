@@ -12,7 +12,8 @@ namespace Json2SharpTests.CompilerTests.Infrastructure;
 /// <param name="Code">The code, with normalized line endings.</param>
 /// <param name="TestCase">The input.</param>
 /// <param name="Options">The parsing options.</param>
-internal sealed record GeneratedCode(string Id, string Description, string Code, TestCase TestCase, Json2SharpOptions Options)
+/// <param name="Checks">Additional code that uses the generated code from another file. Most languages do not need it.</param>
+internal sealed record GeneratedCode(string Id, string Description, string Code, TestCase TestCase, Json2SharpOptions Options, string Checks = "")
 {
     /// <summary>
     /// The text all identifiers start with.
@@ -175,13 +176,19 @@ internal sealed record GeneratedCode(string Id, string Description, string Code,
     /// <typeparam name="T">The type of the options.</typeparam>
     /// <param name="variants">The options and the text that describes them.</param>
     /// <param name="optionsFactory">Creates the parsing options for a type name handler.</param>
+    /// <param name="languageCases">Inputs that only matter to the target language.</param>
     /// <returns>The generated code.</returns>
-    public static IReadOnlyList<GeneratedCode> Generate<T>(IEnumerable<(string Description, T Options)> variants, Func<T, Func<TypeNameContext, string>, Json2SharpOptions> optionsFactory)
+    public static IReadOnlyList<GeneratedCode> Generate<T>(
+        IEnumerable<(string Description, T Options)> variants,
+        Func<T, Func<TypeNameContext, string>, Json2SharpOptions> optionsFactory,
+        params TestCase[] languageCases
+    )
     {
         return
         [
             .. TestCase.ReadAll()
                 .Concat(_extraCases)
+                .Concat(languageCases)
                 .SelectMany(
                     _ => variants,
                     (testCase, variant) => (

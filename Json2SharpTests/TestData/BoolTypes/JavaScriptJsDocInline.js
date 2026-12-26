@@ -6,3 +6,5 @@
  *     false_bool: boolean;
  * }} Root
  */
+
+export {};
