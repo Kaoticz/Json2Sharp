@@ -70,4 +70,17 @@ internal static class Keywords
         "static", "struct", "super", "trait", "true", "type", "unsafe", "use", "where", "while", "abstract", "become",
         "box", "do", "final", "gen", "macro", "override", "priv", "try", "typeof", "unsized", "virtual", "yield"
     }.ToFrozenSet();
+
+    /// <summary>
+    /// The collection of TypeScript keywords that cannot be the name of a type or of a variable. <br />
+    /// It includes the words that are only reserved in strict mode or in modules, and the ones that are ambiguous before or after a type.
+    /// </summary>
+    public static FrozenSet<string> TypeScript { get; } = new[]
+    {
+        "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "enum",
+        "export", "extends", "false", "finally", "for", "function", "if", "import", "in", "instanceof", "new", "null",
+        "return", "super", "switch", "this", "throw", "true", "try", "typeof", "var", "void", "while", "with",
+        "arguments", "await", "eval", "implements", "interface", "let", "package", "private", "protected", "public",
+        "static", "yield", "as", "infer", "keyof", "readonly", "unique"
+    }.ToFrozenSet();
 }

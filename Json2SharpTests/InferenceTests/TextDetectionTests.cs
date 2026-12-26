@@ -93,6 +93,21 @@ public sealed class TextDetectionTests
             ["use uuid::Uuid;", "guid: Uuid,", "guids: Vec<Vec<Uuid>>,"],
             [],
             "{0}: String,"
+        ),
+        // Everything is already text
+        ["TypeScript interface"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { DetectDates = x, DetectGuids = y } },
+            [],
+            [],
+            [],
+            "{0}: string;"
+        ),
+        ["TypeScript type alias"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias, DetectDates = x, DetectGuids = y } },
+            [],
+            [],
+            [],
+            "{0}: string;"
         )
     };
 
@@ -146,6 +161,8 @@ public sealed class TextDetectionTests
             "Kotlin built-in" => new() { TargetLanguage = Language.Kotlin, KotlinOptions = new() { KotlinxTypeHandling = KotlinxTypeHandling.BuiltIn } },
             "Python" => new() { TargetLanguage = Language.Python },
             "Pydantic" => new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Pydantic } },
+            "TypeScript interface" => new() { TargetLanguage = Language.TypeScript },
+            "TypeScript type alias" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } },
             _ => new() { TargetLanguage = Language.Rust }
         };
     }

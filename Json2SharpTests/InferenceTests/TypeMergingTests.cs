@@ -4,6 +4,7 @@ using Json2SharpLib.Emitters.Java;
 using Json2SharpLib.Emitters.Kotlin;
 using Json2SharpLib.Emitters.Python;
 using Json2SharpLib.Emitters.Rust;
+using Json2SharpLib.Emitters.TypeScript;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models;
 using Json2SharpLib.Models.LanguageOptions;
@@ -21,7 +22,7 @@ public sealed class TypeMergingTests
     // Array elements
     [InlineData("""{"as":[{"x":1}],"bs":[[{"x":2}]],"c":{"x":3}}""", "Root{as:AsItem,bs:BsItem,c:C} AsItem BsItem C", "Root{as:AsItem,bs:AsItem,c:AsItem} AsItem")]
     // Different types, keys, nullability or possibility of being missing
-    [InlineData("""{"a":{"x":1},"b":{"x":1.5}}""", "Root{a:A,b:B} A B", "Root{a:A,b:B} A B")]
+    [InlineData("""{"a":{"x":1},"b":{"x":"a"}}""", "Root{a:A,b:B} A B", "Root{a:A,b:B} A B")]
     [InlineData("""{"a":{"x":1},"b":{"y":1}}""", "Root{a:A,b:B} A B", "Root{a:A,b:B} A B")]
     [InlineData("""{"a":{"x":1},"b":{"x":1,"y":1}}""", "Root{a:A,b:B} A B", "Root{a:A,b:B} A B")]
     [InlineData("""{"a":{"x":[1]},"b":{"x":[1,null]}}""", "Root{a:A,b:B} A B", "Root{a:A,b:B} A B")]
@@ -36,7 +37,7 @@ public sealed class TypeMergingTests
         "Root{a:A,e:A,f:D} A{b:B,c:CItem} B CItem{d:D} D"
     )]
     [InlineData(
-        """{"a":{"p":{"x":1}},"b":{"p":{"x":1.5}}}""",
+        """{"a":{"p":{"x":1}},"b":{"p":{"x":"a"}}}""",
         "Root{a:A,b:B} A{p:P} P B{p:BP} BP",
         "Root{a:A,b:B} A{p:P} P B{p:BP} BP"
     )]
@@ -85,6 +86,7 @@ public sealed class TypeMergingTests
         yield return static (x, y) => new KotlinRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y }, KotlinxTypeHandling.Contextual);
         yield return static (x, y) => new PythonRules(new Json2SharpPythonOptions() { MergeIdenticalTypes = x, TypeNameHandler = y }, false, false, FrozenSet<string>.Empty);
         yield return static (x, y) => new RustRules(new Json2SharpRustOptions() { MergeIdenticalTypes = x, TypeNameHandler = y });
+        yield return static (x, y) => new TypeScriptRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
     }
 
     /// <summary>

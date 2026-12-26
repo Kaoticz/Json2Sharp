@@ -28,5 +28,10 @@ public enum Language : byte
     /// <summary>
     /// The Rust language.
     /// </summary>
-    Rust
+    Rust,
+
+    /// <summary>
+    /// The TypeScript language.
+    /// </summary>
+    TypeScript
 }

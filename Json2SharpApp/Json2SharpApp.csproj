@@ -11,7 +11,7 @@
     <!-- NuGet Packaging -->
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>json2sharp</ToolCommandName>
-    <PackageTags>console cli tool json csharp java kotlin python rust</PackageTags>
+    <PackageTags>console cli tool json csharp java kotlin python rust typescript</PackageTags>
     <PackageProjectUrl>https://github.com/Kaoticz/Json2Sharp</PackageProjectUrl>
     <PackageReleaseNotes>https://github.com/Kaoticz/Json2Sharp/releases/latest</PackageReleaseNotes>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>

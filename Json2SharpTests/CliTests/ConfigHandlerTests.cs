@@ -31,6 +31,8 @@ public sealed class ConfigHandlerTests
     [InlineData("kotlin", Language.Kotlin)]
     [InlineData("rs", Language.Rust)]
     [InlineData("rust", Language.Rust)]
+    [InlineData("ts", Language.TypeScript)]
+    [InlineData("typescript", Language.TypeScript)]
     public void LanguageParsing(string langArg, Language expectedLanguage)
     {
         var result = ConfigHandler.Handle([langArg], out var options, out _);
@@ -263,11 +265,27 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("ts", TypeScriptObjectType.Interface, true, false, false)]
+    [InlineData("ts interface export mutable unknown", TypeScriptObjectType.Interface, true, false, false)]
+    [InlineData("typescript Type", TypeScriptObjectType.TypeAlias, true, false, false)]
+    [InlineData("ts noexport", TypeScriptObjectType.Interface, false, false, false)]
+    [InlineData("ts readonly", TypeScriptObjectType.Interface, true, true, false)]
+    [InlineData("ts any", TypeScriptObjectType.Interface, true, false, true)]
+    [InlineData("ts type any readonly noexport", TypeScriptObjectType.TypeAlias, false, true, true)]
+    public void TypeScriptTokenParsing(string args, TypeScriptObjectType expectedType, bool expectedExport, bool expectedReadOnly, bool expectedAny)
+    {
+        var options = ParseValid(args).TypeScriptOptions;
+
+        Assert.Equal((expectedType, expectedExport, expectedReadOnly, expectedAny), (options.TargetType, options.IsExported, options.IsReadOnly, options.UseAny));
+    }
+
+    [Theory]
     [InlineData("cs")]
     [InlineData("java")]
     [InlineData("kt")]
     [InlineData("py")]
     [InlineData("rs")]
+    [InlineData("ts")]
     public void SharedTokenParsing(string language)
     {
         Assert.Equal((4, IndentationCharacterType.Space), GetIndentation(ParseValid(language)));
@@ -283,6 +301,7 @@ public sealed class ConfigHandlerTests
     [InlineData("kt")]
     [InlineData("py")]
     [InlineData("rs")]
+    [InlineData("ts")]
     public void TypeMergingParsing(string language)
     {
         Assert.False(GetOptions(ParseValid(language)).MergeIdenticalTypes);
@@ -301,7 +320,7 @@ public sealed class ConfigHandlerTests
     [InlineData("dict:ind:2", true, "ind:2")]
     public void DictionaryParsing(string args, bool expectedDetection, params string[] expectedNames)
     {
-        foreach (var language in new[] { "cs", "java", "kt", "py", "rs" })
+        foreach (var language in new[] { "cs", "java", "kt", "py", "rs", "ts" })
         {
             var options = GetOptions(ParseValid($"{language} {args}".TrimEnd()));
 
@@ -352,6 +371,7 @@ public sealed class ConfigHandlerTests
     [InlineData("kt")]
     [InlineData("py")]
     [InlineData("rs")]
+    [InlineData("ts")]
     public void DefaultsMatchLibraryDefaults(string language)
     {
         var options = ParseValid(language);
@@ -362,6 +382,7 @@ public sealed class ConfigHandlerTests
         Assert.Equal(expected.KotlinOptions with { TypeNameHandler = options.KotlinOptions.TypeNameHandler }, options.KotlinOptions);
         Assert.Equal(expected.PythonOptions with { TypeNameHandler = options.PythonOptions.TypeNameHandler }, options.PythonOptions);
         Assert.Equal(expected.RustOptions with { TypeNameHandler = options.RustOptions.TypeNameHandler }, options.RustOptions);
+        Assert.Equal(expected.TypeScriptOptions with { TypeNameHandler = options.TypeScriptOptions.TypeNameHandler }, options.TypeScriptOptions);
     }
 
     [Theory]
@@ -394,6 +415,7 @@ public sealed class ConfigHandlerTests
     [InlineData("kt Bogus", "Kotlin")]
     [InlineData("py Bogus", "Python")]
     [InlineData("rust Bogus", "Rust")]
+    [InlineData("ts Bogus", "TypeScript")]
     public void UnknownToken(string args, string languageName)
     {
         var errors = ParseInvalid(args);
@@ -449,6 +471,10 @@ public sealed class ConfigHandlerTests
     [InlineData("rs lombok", "lombok", "Rust", "Java")]
     [InlineData("java builtin", "builtin", "Java", "Kotlin")]
     [InlineData("contextual", "contextual", "C#", "Kotlin")]
+    [InlineData("ts noduration", "noduration", "TypeScript", "C#, Java, Kotlin")]
+    [InlineData("ts class", "class", "TypeScript", "C#, Java, Python")]
+    [InlineData("readonly", "readonly", "C#", "TypeScript")]
+    [InlineData("kt interface", "interface", "Kotlin", "TypeScript")]
     public void ForeignToken(string args, string token, string languageName, string acceptedBy)
     {
         var errors = ParseInvalid(args);
@@ -483,6 +509,12 @@ public sealed class ConfigHandlerTests
     [InlineData("py th nth pyd opt", "th", "nth")]
     [InlineData("rs pub crate", "pub", "crate")]
     [InlineData("rs derive:eq derive:hash", "derive:eq", "derive:hash")]
+    [InlineData("ts interface type", "interface", "type")]
+    [InlineData("ts interface type nodate", "interface", "type")]
+    [InlineData("ts date nodate", "date", "nodate")]
+    [InlineData("ts export noexport", "export", "noexport")]
+    [InlineData("ts mutable readonly", "mutable", "readonly")]
+    [InlineData("ts unknown any", "unknown", "any")]
     [InlineData("tab space", "tab", "space")]
     [InlineData("date nodate", "date", "nodate")]
     [InlineData("merge nomerge", "merge", "nomerge")]
@@ -518,6 +550,7 @@ public sealed class ConfigHandlerTests
     [InlineData("kt")]
     [InlineData("py")]
     [InlineData("rs")]
+    [InlineData("ts")]
     public void IndentationLimit(string language)
     {
         Assert.Equal((16, IndentationCharacterType.Space), GetIndentation(ParseValid($"{language} ind:16")));
@@ -539,6 +572,12 @@ public sealed class ConfigHandlerTests
     [InlineData("py nth dataclass", "nth", "dataclass")]
     [InlineData("py nth opt", "nth", "opt")]
     [InlineData("py nth class optional", "nth", "optional")]
+    [InlineData("ts date", "date")]
+    [InlineData("ts nodate", "nodate")]
+    [InlineData("ts guid", "guid")]
+    [InlineData("ts noguid", "noguid")]
+    [InlineData("ts interface nodate", "nodate")]
+    [InlineData("ts type noguid", "noguid")]
     [InlineData("notrequired", "notrequired", "class", "struct", "set")]
     [InlineData("record notrequired", "notrequired", "class", "struct", "set")]
     [InlineData("record init notrequired", "notrequired", "class", "struct", "set")]
@@ -557,6 +596,12 @@ public sealed class ConfigHandlerTests
         Assert.Equal(2, errors.Count);
         Assert.Contains(errors, x => x.Contains("\"pydantic\""));
         Assert.Contains(errors, x => x.Contains("\"optional\""));
+
+        errors = ParseInvalid("ts nodate guid");
+
+        Assert.Equal(2, errors.Count);
+        Assert.Contains(errors, x => x.Contains("\"nodate\""));
+        Assert.Contains(errors, x => x.Contains("\"guid\""));
     }
 
     [Fact]
@@ -628,6 +673,7 @@ public sealed class ConfigHandlerTests
             Language.Kotlin => options.KotlinOptions,
             Language.Python => options.PythonOptions,
             Language.Rust => options.RustOptions,
+            Language.TypeScript => options.TypeScriptOptions,
             _ => options.CSharpOptions
         };
     }
@@ -646,6 +692,7 @@ public sealed class ConfigHandlerTests
             Language.Kotlin => (options.KotlinOptions.IndentationCharacterAmount, options.KotlinOptions.IndentationPaddingCharacter),
             Language.Python => (options.PythonOptions.IndentationCharacterAmount, options.PythonOptions.IndentationPaddingCharacter),
             Language.Rust => (options.RustOptions.IndentationCharacterAmount, options.RustOptions.IndentationPaddingCharacter),
+            Language.TypeScript => (options.TypeScriptOptions.IndentationCharacterAmount, options.TypeScriptOptions.IndentationPaddingCharacter),
             _ => (options.CSharpOptions.IndentationCharacterAmount, options.CSharpOptions.IndentationPaddingCharacter)
         };
     }

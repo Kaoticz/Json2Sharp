@@ -18,7 +18,8 @@ internal static class SharedStatics
         (Language.Java, ["java"]),
         (Language.Kotlin, ["kt", "kotlin"]),
         (Language.Python, ["py", "python"]),
-        (Language.Rust, ["rs", "rust"])
+        (Language.Rust, ["rs", "rust"]),
+        (Language.TypeScript, ["ts", "typescript"])
     );
 
     /// <summary>
@@ -94,6 +95,7 @@ internal static class SharedStatics
         [Language.Java] = [Languages, .. JavaStatics.Groups, DateDetection, GuidDetection, DurationDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, IndentationAmount],
         [Language.Kotlin] = [Languages, .. KotlinStatics.Groups, DateDetection, GuidDetection, DurationDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, IndentationAmount],
         [Language.Python] = [Languages, .. PythonStatics.Groups, DateDetection, GuidDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, IndentationAmount],
-        [Language.Rust] = [Languages, .. RustStatics.Groups, DateDetection, GuidDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, IndentationAmount]
+        [Language.Rust] = [Languages, .. RustStatics.Groups, DateDetection, GuidDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, IndentationAmount],
+        [Language.TypeScript] = [Languages, .. TypeScriptStatics.Groups, DateDetection, GuidDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, IndentationAmount]
     }.ToFrozenDictionary();
 }

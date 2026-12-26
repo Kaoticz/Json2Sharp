@@ -97,6 +97,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("1st", "kt", "Kotlin")]
     [InlineData("my-file", "py", "Python")]
     [InlineData("String", "rs", "Rust")]
+    [InlineData("Record", "ts", "TypeScript")]
     internal async Task InvalidNameTestAsync(string name, string config, string languageName)
     {
         // The input is not valid, but the name must be checked first.
@@ -254,6 +255,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("Thing.rs", ".rs", "kt", "Kotlin")]
     [InlineData("Thing.Cs", ".Cs", "py", "Python")]
     [InlineData(".py", ".py", "rs", "Rust")]
+    [InlineData("Thing.ts", ".ts", "cs", "C#")]
+    [InlineData("Thing.cs", ".cs", "ts", "TypeScript")]
     internal async Task MismatchedExtensionTestAsync(string fileName, string extension, string? config, string languageName)
     {
         var outputPath = Path.Combine(_directory, "folder", fileName);
@@ -271,6 +274,8 @@ public sealed class CliProcessTests : IDisposable
     [Theory]
     [InlineData("My.Model", "My.Model.cs", "cs")]
     [InlineData("Foo", "Foo.py", "py")]
+    [InlineData("Foo", "Foo.ts", "ts")]
+    [InlineData("Foo.ts", "Foo.ts", "ts type")]
     [InlineData("Foo.cs", "Foo.cs", "cs")]
     [InlineData("Foo.CS", "Foo.CS.cs", "cs")]
     internal async Task AcceptedExtensionTestAsync(string fileName, string expectedFileName, string config)
@@ -324,6 +329,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("ind:17", "Error: invalid indentation \"ind:17\". The amount must be a whole number from 0 to 16.")]
     [InlineData("rust derive:Copy", "Error: unknown Rust trait \"Copy\".")]
     [InlineData("struct sealed", "Error: \"sealed\" has no effect with \"struct\"")]
+    [InlineData("ts nodate", "Error: \"nodate\" has no effect on interfaces and type aliases")]
     internal async Task InvalidConfigTestAsync(string config, string expectedMessage)
     {
         // The input is not valid, but the options must be checked first.

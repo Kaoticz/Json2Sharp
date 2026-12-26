@@ -19,7 +19,9 @@ public sealed class RootArrayTests
         ["Python class"] = new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Class } },
         ["Python data class"] = new() { TargetLanguage = Language.Python },
         ["Pydantic"] = new() { TargetLanguage = Language.Python, PythonOptions = new() { TargetType = PythonObjectType.Pydantic } },
-        ["Rust"] = new() { TargetLanguage = Language.Rust }
+        ["Rust"] = new() { TargetLanguage = Language.Rust },
+        ["TypeScript interface"] = new() { TargetLanguage = Language.TypeScript },
+        ["TypeScript type alias"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } }
     };
 
     public static TheoryData<string> Targets
@@ -36,6 +38,8 @@ public sealed class RootArrayTests
     [InlineData("Python data class", "id: int", "extra: bool | None", "json_dict.get('extra')")]
     [InlineData("Pydantic", "id: Annotated[int, Field(alias='id')]\n", "extra: Annotated[bool | None, Field(alias='extra')] = None")]
     [InlineData("Rust", "pub id: i32", "pub extra: Option<bool>")]
+    [InlineData("TypeScript interface", "    id: number;", "    extra?: boolean;")]
+    [InlineData("TypeScript type alias", "    id: number;", "    extra?: boolean;")]
     internal void UnevenObjectsTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"id":2,"extra":true}]""", target) + '\n';
@@ -57,6 +61,8 @@ public sealed class RootArrayTests
     [InlineData("Python data class", "id: int | None", "name: str | None", "json_dict.get('id')", "json_dict.get('name')")]
     [InlineData("Pydantic", "id: Annotated[int | None, Field(alias='id')] = None", "name: Annotated[str | None, Field(alias='name')] = None")]
     [InlineData("Rust", "pub id: Option<i32>", "pub name: Option<String>")]
+    [InlineData("TypeScript interface", "    id?: number;", "    name?: string;")]
+    [InlineData("TypeScript type alias", "    id?: number;", "    name?: string;")]
     internal void NoSharedKeysTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"name":"blep"}]""", target);
@@ -75,6 +81,8 @@ public sealed class RootArrayTests
     [InlineData("Python data class", "a: list[str]", "n: float", "m: int", "v: str | None")]
     [InlineData("Pydantic", "a: Annotated[list[str],", "n: Annotated[float,", "m: Annotated[int,", "v: Annotated[str | None,")]
     [InlineData("Rust", "a: Vec<String>", "n: f64", "m: u32", "v: Option<String>")]
+    [InlineData("TypeScript interface", "    a: string[];", "    n: number;", "    m: number;", "    v: string | null;")]
+    [InlineData("TypeScript type alias", "    a: string[];", "    n: number;", "    m: number;", "    v: string | null;")]
     internal void MergedValuesTest(string target, params string[] expectedMembers)
     {
         const string first = """{"a":["6c33ac26-953b-46bf-8a5d-a34e1b99e5df"],"n":1,"m":1,"v":null}""";

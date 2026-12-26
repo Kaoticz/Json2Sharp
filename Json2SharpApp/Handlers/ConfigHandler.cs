@@ -44,6 +44,7 @@ internal sealed class ConfigHandler
                 JavaOptions = (language is Language.Java) ? ParseJavaOptions(tokens) : new(),
                 KotlinOptions = (language is Language.Kotlin) ? ParseKotlinOptions(tokens) : new(),
                 RustOptions = (language is Language.Rust) ? ParseRustOptions(tokens) : new(),
+                TypeScriptOptions = (language is Language.TypeScript) ? ParseTypeScriptOptions(tokens) : new(),
             };
 
         return result is not null;
@@ -107,6 +108,7 @@ internal sealed class ConfigHandler
                 Language.CSharp => GetCSharpCombinationErrors(tokens),
                 Language.Kotlin => GetKotlinCombinationErrors(tokens),
                 Language.Python => GetPythonCombinationErrors(tokens),
+                Language.TypeScript => GetTypeScriptCombinationErrors(tokens),
                 _ => []
             }
         );
@@ -195,6 +197,24 @@ internal sealed class ConfigHandler
 
         if (PythonStatics.OptionalTypes.TryGetValue(tokens, out var useOptional) && useOptional)
             yield return $"Error: {Quote(PythonStatics.OptionalTypes.Find(tokens))} has no effect with {typeHintTokens}, because it only changes type hints.";
+    }
+
+    /// <summary>
+    /// Gets the problems caused by TypeScript options that have no effect when used together.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The error messages.</returns>
+    private static IEnumerable<string> GetTypeScriptCombinationErrors(IReadOnlyList<string> tokens)
+    {
+        // If the structure is in conflict, there is no way to know what has no effect.
+        if (!TypeScriptStatics.ObjectTypes.TryGetValue(tokens, out _))
+            yield break;
+
+        foreach (var group in new[] { SharedStatics.DateDetection, SharedStatics.GuidDetection })
+        {
+            if (group.TryGetValue(tokens, out _) && group.Find(tokens) is { Count: > 0 } detectionTokens)
+                yield return $"Error: {Quote(detectionTokens)} has no effect on interfaces and type aliases, because their dates and GUIDs are always strings.";
+        }
     }
 
     /// <summary>
@@ -342,6 +362,29 @@ internal sealed class ConfigHandler
         {
             Visibility = RustStatics.Visibilities.GetValue(tokens),
             Derives = RustStatics.Derives.GetValue(tokens),
+            MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
+            DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
+            DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
+            DetectDates = SharedStatics.DateDetection.GetValue(tokens),
+            DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
+            IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
+            IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
+        };
+    }
+
+    /// <summary>
+    /// Parse the TypeScript options.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The parsed TypeScript options.</returns>
+    private static Json2SharpTypeScriptOptions ParseTypeScriptOptions(IReadOnlyList<string> tokens)
+    {
+        return new()
+        {
+            TargetType = TypeScriptStatics.ObjectTypes.GetValue(tokens),
+            IsExported = TypeScriptStatics.Exports.GetValue(tokens),
+            IsReadOnly = TypeScriptStatics.Mutabilities.GetValue(tokens),
+            UseAny = TypeScriptStatics.UnknownTypes.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
             DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),

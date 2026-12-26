@@ -5,6 +5,7 @@ using Json2SharpLib.Emitters.Python;
 using Json2SharpLib.Emitters.Java;
 using Json2SharpLib.Emitters.Kotlin;
 using Json2SharpLib.Emitters.Rust;
+using Json2SharpLib.Emitters.TypeScript;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models;
@@ -665,6 +666,7 @@ public static class Json2Sharp
             Language.Java => new JavaClassEmitter(options.JavaOptions),
             Language.Kotlin => new KotlinDataClassEmitter(options.KotlinOptions),
             Language.Rust => new RustStructEmitter(options.RustOptions),
+            Language.TypeScript => new TypeScriptTypeEmitter(options.TypeScriptOptions),
             _ => throw new UnreachableException($"Emitter for language {options.TargetLanguage} was not implemented."),
         };
     }

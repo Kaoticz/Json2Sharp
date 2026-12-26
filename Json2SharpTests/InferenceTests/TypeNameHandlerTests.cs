@@ -139,7 +139,8 @@ public sealed class TypeNameHandlerTests
             JavaOptions = new() { TypeNameHandler = handler },
             KotlinOptions = new() { TypeNameHandler = handler },
             PythonOptions = new() { TypeNameHandler = handler },
-            RustOptions = new() { TypeNameHandler = handler }
+            RustOptions = new() { TypeNameHandler = handler },
+            TypeScriptOptions = new() { TypeNameHandler = handler }
         };
     }
 }

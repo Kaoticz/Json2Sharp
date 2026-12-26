@@ -44,9 +44,12 @@ public sealed class NameHandlerTests
     [InlineData(Language.Python, "none.json", "RootNone")]
     [InlineData(Language.Python, "any.json", "RootAny")]
     [InlineData(Language.Rust, "self.json", "RootSelf")]
+    [InlineData(Language.TypeScript, "record.json", "RootRecord")]
+    [InlineData(Language.TypeScript, "object.json", "RootObject")]
     // Only reserved in some of the languages
     [InlineData(Language.Rust, "list.json", "List")]
     [InlineData(Language.CSharp, "none.json", "None")]
+    [InlineData(Language.TypeScript, "string.json", "String")]
     internal void ReservedFileNameTest(Language language, string fileName, string expectedName)
         => Assert.Equal(expectedName, GetName(language, null, null, fileName));
 
@@ -55,6 +58,7 @@ public sealed class NameHandlerTests
     [InlineData(Language.CSharp, "my-file.CS", "MyFile")]
     [InlineData(Language.Python, "my-file.py", "MyFile")]
     [InlineData(Language.Python, "my-file", "MyFile")]
+    [InlineData(Language.TypeScript, "my-file.ts", "MyFile")]
     // These paths don't have the extension of the language, so it is added to them
     [InlineData(Language.CSharp, "My.Model", "MyModel")]
     [InlineData(Language.CSharp, "My.Model.cs", "MyModel")]
