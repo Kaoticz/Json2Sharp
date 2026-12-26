@@ -28,12 +28,12 @@ class Root:
             'timespan': json_dict['timespan'],
             'timespans': json_dict['timespans'],
             'nullable_timespans': json_dict['nullable_timespans'],
-            'date_time_offset': json_dict['date_time_offset'],
-            'date_time_offset_array': json_dict['date_time_offset_array'],
-            'date_time_offset_nullable_array': json_dict['date_time_offset_nullable_array'],
-            'id': json_dict['id'],
-            'ids': json_dict['ids'],
-            'nullable_ids': json_dict['nullable_ids'],
+            'date_time_offset': datetime.fromisoformat(json_dict['date_time_offset']),
+            'date_time_offset_array': [datetime.fromisoformat(item) for item in json_dict['date_time_offset_array']],
+            'date_time_offset_nullable_array': [datetime.fromisoformat(item) if item is not None else None for item in json_dict['date_time_offset_nullable_array']],
+            'id': UUID(json_dict['id']),
+            'ids': [UUID(item) for item in json_dict['ids']],
+            'nullable_ids': [UUID(item) if item is not None else None for item in json_dict['nullable_ids']],
         }
 
         return cls(**data)

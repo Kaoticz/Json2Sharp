@@ -10,7 +10,9 @@ namespace Json2SharpTests.CompilerTests.Infrastructure;
 /// <param name="Id">The name that isolates this code from the others. It is a valid identifier in all languages.</param>
 /// <param name="Description">The input and the options used to generate the code.</param>
 /// <param name="Code">The code, with normalized line endings.</param>
-internal sealed record GeneratedCode(string Id, string Description, string Code)
+/// <param name="TestCase">The input.</param>
+/// <param name="Options">The parsing options.</param>
+internal sealed record GeneratedCode(string Id, string Description, string Code, TestCase TestCase, Json2SharpOptions Options)
 {
     /// <summary>
     /// The text all identifiers start with.
@@ -68,6 +70,22 @@ internal sealed record GeneratedCode(string Id, string Description, string Code)
             }
             """
         ),
+        TestCase.FromJson(
+            "Special text in containers",
+            """
+            {
+                "datetime": "2024-05-19", "uuid": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df", "cls": "2024-05-19T01:23:10.1234567Z", "json_dict": 1,
+                "dates": [ [ "2024-05-19T01:23" ], [], null, [ null, "2024-05-19T01:23:10+02:00" ] ],
+                "guids": { "1": [ "6c33ac26-953b-46bf-8a5d-a34e1b99e5df", null ], "2": null },
+                "deep": { "1": { "2": [ { "3": { "at": "2024-05-19" } } ] } },
+                "xs": [ { "at": "2024-05-19", "y": { "z": 1 }, "ys": [ { "z": 1 } ] }, { "at": null, "y": null, "ys": [ null ] }, {} ]
+            }
+            """
+        ),
+        TestCase.FromJson(
+            "Names of variables",
+            """{"cls":{"a":1},"json_dict":{"b":1},"data":[{"c":1}],"item":[[{"d":1}]],"item2":{"e":1},"key":{"1":{"f":1}},"value":{"1":{"2":{"g":1}}}}"""
+        ) with { TypeNameHandler = static x => x.JsonName },
         TestCase.FromJson("Escaped names", """{"a\"b":1,"c\\d":2,"e$f":3,"${g}":4,"h\ni\r\t":5,"j\u0001k\u2028":6,"l'm":7,"n\\u0041":8}"""),
         .. new[] { "my-file", "class", "2024", "string", "list", "my.data.v2", "café-日本", "---" }
             .Select(x => TestCase.FromJson($"File named {x}", """{"a":{"x":1}}""") with { ObjectName = x, IsFileName = true })
@@ -90,11 +108,13 @@ internal sealed record GeneratedCode(string Id, string Description, string Code)
                     _ => variants,
                     (testCase, variant) => (
                         Description: $"input: {testCase.Name}; options: {variant.Description}",
-                        Code: GenerateCode(testCase, optionsFactory(variant.Options, testCase.TypeNameHandler))
+                        TestCase: testCase,
+                        Options: optionsFactory(variant.Options, testCase.TypeNameHandler)
                     )
                 )
+                .Select(x => (x.Description, Code: GenerateCode(x.TestCase, x.Options), x.TestCase, x.Options))
                 .DistinctBy(x => x.Code)
-                .Select((x, index) => new GeneratedCode($"{IdPrefix}{index}", x.Description, x.Code))
+                .Select((x, index) => new GeneratedCode($"{IdPrefix}{index}", x.Description, x.Code, x.TestCase, x.Options))
         ];
     }
 
@@ -104,12 +124,19 @@ internal sealed record GeneratedCode(string Id, string Description, string Code)
     /// <param name="testCase">The input.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>The generated code.</returns>
-    private static string GenerateCode(TestCase testCase, Json2SharpOptions options)
+    public static string GenerateCode(TestCase testCase, Json2SharpOptions options)
+        => Json2Sharp.Parse(GetRootName(testCase, options), testCase.Input, options).ReplaceLineEndings("\n");
+
+    /// <summary>
+    /// Gets the name of the root type.
+    /// </summary>
+    /// <param name="testCase">The input.</param>
+    /// <param name="options">The parsing options.</param>
+    /// <returns>The name of the root type.</returns>
+    public static string GetRootName(TestCase testCase, Json2SharpOptions options)
     {
-        var rootName = (testCase.IsFileName)
+        return (testCase.IsFileName)
             ? TypeNaming.ToRootName(testCase.ObjectName, Json2Sharp.GetLanguageRules(options))
             : testCase.ObjectName;
-
-        return Json2Sharp.Parse(rootName, testCase.Input, options).ReplaceLineEndings("\n");
     }
 }

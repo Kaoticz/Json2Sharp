@@ -116,11 +116,11 @@ class Root:
             'nullable_string_array': json_dict['nullable_string_array'],
             'mixed_array': json_dict['mixed_array'],
             'nullable_mixed_array': json_dict['nullable_mixed_array'],
-            'thing_array': json_dict['thing_array'],
-            'nullable_thing_array': json_dict['nullable_thing_array'],
+            'thing_array': [ThingArrayItem.from_json(item) for item in json_dict['thing_array']],
+            'nullable_thing_array': [NullableThingArrayItem.from_json(item) if item is not None else None for item in json_dict['nullable_thing_array']],
             'null_array': json_dict['null_array'],
-            'objects_array': json_dict['objects_array'],
-            'nullable_objects_array': json_dict['nullable_objects_array'],
+            'objects_array': [ObjectsArrayItem.from_json(item) for item in json_dict['objects_array']],
+            'nullable_objects_array': [NullableObjectsArrayItem.from_json(item) if item is not None else None for item in json_dict['nullable_objects_array']],
         }
 
         return cls(**data)

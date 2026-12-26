@@ -41,7 +41,7 @@ class thing:
             'number': json_dict['number'],
             'int_array': json_dict['int_array'],
             'prop_base_colon': json_dict['prop_base:colon'],
-            'prop_custom_colon': json_dict['prop_custom:colon'],
+            'prop_custom_colon': prop_custom_colon.from_json(json_dict['prop_custom:colon']),
         }
 
         return cls(**data)
@@ -67,12 +67,12 @@ class custom_handle_types:
     @classmethod
     def from_json(cls, json_dict: dict[str, Any]) -> Self:
         data: dict[str, Any] = {
-            'id': json_dict['id'],
-            'date': json_dict['date'],
+            'id': UUID(json_dict['id']),
+            'date': datetime.fromisoformat(json_dict['date']),
             'duration': json_dict['duration'],
             'null_thing': json_dict['null_thing'],
             'empty_thing': json_dict['empty_thing'],
-            'thing': json_dict['thing'],
+            'thing': [thing.from_json(item) for item in json_dict['thing']],
         }
 
         return cls(**data)

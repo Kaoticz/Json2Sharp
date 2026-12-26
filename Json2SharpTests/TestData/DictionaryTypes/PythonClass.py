@@ -123,16 +123,16 @@ class Root:
     @classmethod
     def from_json(cls, json_dict: dict[str, Any]) -> Self:
         data: dict[str, Any] = {
-            'by_date': json_dict['by_date'],
+            'by_date': {key: ByDateItem.from_json(value) for key, value in json_dict['by_date'].items()},
             'by_instant': json_dict['by_instant'],
-            'by_guid': json_dict['by_guid'],
-            'by_number': json_dict['by_number'],
+            'by_guid': {key: datetime.fromisoformat(value) for key, value in json_dict['by_guid'].items()},
+            'by_number': {key: UUID(value) for key, value in json_dict['by_number'].items()},
             'nullable_values': json_dict['nullable_values'],
-            'of_arrays': json_dict['of_arrays'],
-            'in_array': json_dict['in_array'],
+            'of_arrays': {key: [OfArraysItem.from_json(item2) for item2 in value] for key, value in json_dict['of_arrays'].items()},
+            'in_array': [{key2: InArrayItem.from_json(value2) for key2, value2 in item.items()} if item is not None else None for item in json_dict['in_array']],
             'nested': json_dict['nested'],
-            'one_name': json_dict['one_name'],
-            'mixed': json_dict['mixed'],
+            'one_name': OneName.from_json(json_dict['one_name']),
+            'mixed': Mixed.from_json(json_dict['mixed']),
         }
 
         return cls(**data)

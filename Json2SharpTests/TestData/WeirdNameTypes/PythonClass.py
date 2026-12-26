@@ -92,7 +92,7 @@ class Root:
             'screaming_snake_colon': json_dict['SCREAMING_SNAKE:COLON'],
             'kebab_case_colon': json_dict['kebab-case:colon'],
             'pascal_snake_colon': json_dict['Pascal_Snake:Colon'],
-            'colon_object': json_dict['colon:object'],
+            'colon_object': ColonObject.from_json(json_dict['colon:object']),
             'snake_dot': json_dict['snake.dot'],
             'snake_at': json_dict['snake@at'],
             'snake_hash': json_dict['snake#hash'],

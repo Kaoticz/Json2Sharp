@@ -20,6 +20,10 @@ internal sealed class PythonClassEmitter(Json2SharpPythonOptions options) : Pyth
     private readonly bool _addTypeHints = options.AddTypeHints;
 
     /// <inheritdoc />
+    protected override IEnumerable<string> GetTypingImports(bool hasOptional)
+        => (_addTypeHints) ? base.GetTypingImports(hasOptional) : [];
+
+    /// <inheritdoc />
     protected override void AppendClass(StringBuilder stringBuilder, InferredObject type)
     {
         var members = GetMembers(type).ToArray();

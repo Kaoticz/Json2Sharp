@@ -144,7 +144,7 @@ public sealed class CompilerInfrastructureTests : IDisposable
     [Fact]
     internal void FailureDescriptionTest()
     {
-        GeneratedCode[] outputs = [new("generated0", "input: A; options: X", ""), new("generated1", "input: B; options: Y", ""), new("generated12", "input: C; options: Z", "")];
+        GeneratedCode[] outputs = [Create("generated0", "input: A; options: X"), Create("generated1", "input: B; options: Y"), Create("generated12", "input: C; options: Z")];
         var description = new CompilerResult(false, "Unrelated text\n/tmp/generated12/Root.java:1: error: first\n  details\n/tmp/generated1.kt: error: second").Describe(outputs);
 
         Assert.Equal(
@@ -216,4 +216,10 @@ public sealed class CompilerInfrastructureTests : IDisposable
             return Task.FromResult(responseFactory());
         }
     }
+
+    /// <summary>
+    /// Creates a description of generated code. The code itself is not needed.
+    /// </summary>
+    private static GeneratedCode Create(string id, string description)
+        => new(id, description, string.Empty, TestCase.FromJson(id, "{}"), new());
 }

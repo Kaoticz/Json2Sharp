@@ -4,6 +4,7 @@ using Json2SharpLib.Enums;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models.LanguageOptions;
 using System.Collections.Frozen;
+using System.Globalization;
 using System.Text;
 
 namespace Json2SharpLib.Emitters.Python;
@@ -17,6 +18,8 @@ namespace Json2SharpLib.Emitters.Python;
 internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPydantic, FrozenSet<string> reservedMemberNames)
     : MultiSampleCodeEmitter(new PythonRules(options, options.UseOptional, isPydantic, reservedMemberNames))
 {
+    private readonly bool _useOptional = options.UseOptional;
+
     /// <summary>
     /// The text that comes before member declarations.
     /// </summary>
@@ -34,7 +37,10 @@ internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPy
     /// <inheritdoc />
     protected override string Emit(IReadOnlyList<InferredObject> types)
     {
+        var stringBuilder = new StringBuilder();
         var classesBuilder = new StringBuilder();
+
+        AppendImports(stringBuilder, types);
 
         foreach (var type in SortByDependency(types))
         {
@@ -47,13 +53,8 @@ internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPy
         // Remove the last line break
         classesBuilder.Length -= Environment.NewLine.Length;
 
-        var classes = classesBuilder.ToStringAndClear();
-        var stringBuilder = new StringBuilder();
-
-        AppendImports(stringBuilder, classes);
-
         return stringBuilder
-            .Append(classes)
+            .Append(classesBuilder)
             .ToStringAndClear();
     }
 
@@ -67,10 +68,10 @@ internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPy
     /// <summary>
     /// Gets the names that should be imported from the "typing" module.
     /// </summary>
-    /// <param name="classes">The code of the classes.</param>
+    /// <param name="hasOptional">Whether the type hints use "Optional".</param>
     /// <returns>The names, in order.</returns>
-    protected virtual IEnumerable<string> GetTypingImports(string classes)
-        => new[] { "Optional", "Any", "Self" }.Where(x => classes.Contains((x is "Optional") ? "Optional[" : x, StringComparison.Ordinal));
+    protected virtual IEnumerable<string> GetTypingImports(bool hasOptional)
+        => (hasOptional) ? ["Optional", "Any", "Self"] : ["Any", "Self"];
 
     /// <summary>
     /// Appends the from_json() method.
@@ -96,12 +97,7 @@ internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPy
 
         foreach (var (member, identifier) in members)
         {
-            var key = $"'{Rules.EscapeString(member.JsonName)}'";
-            var value = (member.CanBeMissing)
-                ? $"json_dict.get({key})"
-                : $"json_dict[{key}]";
-
-            stringBuilder.AppendIndentedLine($"'{identifier}': {value},", IndentationPadding, 3);
+            stringBuilder.AppendIndentedLine($"'{identifier}': {GetMemberValue(member)},", IndentationPadding, 3);
         }
 
         stringBuilder.AppendIndentedLine("}", IndentationPadding, 2);
@@ -110,24 +106,82 @@ internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPy
     }
 
     /// <summary>
-    /// Appends the imports needed by the specified classes.
+    /// Gets the code that reads the value of a member from the JSON data.
+    /// </summary>
+    /// <param name="member">The member.</param>
+    /// <returns>The code.</returns>
+    private string GetMemberValue(InferredMember member)
+    {
+        var key = $"'{Rules.EscapeString(member.JsonName)}'";
+        var value = $"json_dict[{key}]";
+        var nullableValue = (member.CanBeMissing) ? $"json_dict.get({key})" : value;
+
+        return (NeedsConversion(member.Type))
+            ? GetConversion(member.Type, value, nullableValue, 1)
+            : nullableValue;
+    }
+
+    /// <summary>
+    /// Gets the code that converts a JSON value to its type.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <param name="value">The code of the JSON value.</param>
+    /// <param name="nullableValue">The code of the JSON value that is compared with null.</param>
+    /// <param name="depth">The amount of arrays and dictionaries around the value, plus one.</param>
+    /// <returns>The code.</returns>
+    private static string GetConversion(InferredType type, string value, string nullableValue, int depth)
+    {
+        var suffix = (depth is 1) ? string.Empty : depth.ToString(CultureInfo.InvariantCulture);
+        var conversion = type switch
+        {
+            _ when !NeedsConversion(type) => value,
+            { IsDictionary: true } => $"{{key{suffix}: {GetElementConversion("value")} for key{suffix}, value{suffix} in {value}.items()}}",
+            { IsArray: true } => $"[{GetElementConversion("item")} for item{suffix} in {value}]",
+            { Object: not null } => $"{type.Object.Name}.from_json({value})",
+            { Scalar: PythonRules.DateTime } => $"{PythonRules.DateTime}.fromisoformat({value})",
+            _ => $"{PythonRules.Uuid}({value})"
+        };
+
+        return (type.IsNullable && conversion != value)
+            ? $"{conversion} if {nullableValue} is not None else None"
+            : conversion;
+
+        string GetElementConversion(string variable)
+            => GetConversion(type.Element!, variable + suffix, variable + suffix, depth + 1);
+    }
+
+    /// <summary>
+    /// Checks if the JSON values of a type are different from the values the type represents.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns><see langword="true"/> if the values have to be converted, <see langword="false"/> otherwise.</returns>
+    private static bool NeedsConversion(InferredType type)
+        => type.Innermost is { Object: not null } or { Scalar: PythonRules.DateTime or PythonRules.Uuid };
+
+    /// <summary>
+    /// Appends the imports needed by the specified types.
     /// </summary>
     /// <param name="stringBuilder">The string builder to append the imports to.</param>
-    /// <param name="classes">The code of the classes.</param>
-    private void AppendImports(StringBuilder stringBuilder, string classes)
+    /// <param name="types">The types that will be emitted.</param>
+    private void AppendImports(StringBuilder stringBuilder, IReadOnlyList<InferredObject> types)
     {
+        var memberTypes = types
+            .SelectMany(x => x.Members)
+            .SelectMany(x => x.Type.Levels)
+            .ToArray();
+
         if (LibraryImport is not null)
             stringBuilder.AppendLine(LibraryImport);
 
-        var typingImports = string.Join(", ", GetTypingImports(classes));
+        var typingImports = string.Join(", ", GetTypingImports(_useOptional && memberTypes.Any(x => x.IsNullable)));
 
         if (typingImports.Length is not 0)
             stringBuilder.AppendLine($"from typing import {typingImports}");
 
-        if (classes.Contains("datetime", StringComparison.Ordinal))
+        if (memberTypes.Any(x => x.Scalar is PythonRules.DateTime))
             stringBuilder.AppendLine("from datetime import datetime");
 
-        if (classes.Contains("UUID", StringComparison.Ordinal))
+        if (memberTypes.Any(x => x.Scalar is PythonRules.Uuid))
             stringBuilder.AppendLine("from uuid import UUID");
 
         if (stringBuilder.Length is not 0)

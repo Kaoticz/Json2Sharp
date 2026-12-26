@@ -45,6 +45,6 @@ internal sealed class PythonPydanticEmitter(Json2SharpPythonOptions options) : P
     }
 
     /// <inheritdoc />
-    protected override IEnumerable<string> GetTypingImports(string classes)
-        => (classes.Contains("Optional[", StringComparison.Ordinal)) ? ["Annotated", "Optional"] : ["Annotated"];
+    protected override IEnumerable<string> GetTypingImports(bool hasOptional)
+        => (hasOptional) ? ["Annotated", "Optional"] : ["Annotated"];
 }

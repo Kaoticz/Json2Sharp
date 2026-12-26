@@ -49,7 +49,7 @@ internal static class TypeNaming
                     continue;
                 }
 
-                nested.Name = GetUniqueTypeName(nested.RequestedName, parent.Name, x => !usedNames.Contains(x) && !rules.IsReservedTypeName(x), rules);
+                nested.Name = GetUniqueTypeName(nested.RequestedName, parent.Name, x => !usedNames.Contains(x) && !rules.IsReservedNestedTypeName(x), rules);
                 usedNames.Add(nested.Name);
                 AddSharedName(nested, structure);
                 types.Add(nested);

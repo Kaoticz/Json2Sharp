@@ -28,6 +28,16 @@ internal sealed partial class PythonRules(BaseLanguageOptions options, bool useO
         "str", "int", "float", "bool", "object", "list", "dict", "datetime", "timedelta", "dataclass", "classmethod"
     }.ToFrozenSet();
 
+    /// <summary>
+    /// The scalar type of dates.
+    /// </summary>
+    public const string DateTime = "datetime";
+
+    /// <summary>
+    /// The scalar type of UUIDs.
+    /// </summary>
+    public const string Uuid = "UUID";
+
     private readonly bool _useOptional = useOptional;
     private readonly bool _isPydantic = isPydantic;
     private readonly FrozenSet<string> _reservedMemberNames = reservedMemberNames;
@@ -45,6 +55,10 @@ internal sealed partial class PythonRules(BaseLanguageOptions options, bool useO
     /// <inheritdoc />
     public override bool IsReservedTypeName(string typeName)
         => _reservedTypeNames.Contains(typeName) || Keywords.Python.Contains(typeName);
+
+    /// <inheritdoc />
+    public override bool IsReservedNestedTypeName(string typeName)
+        => base.IsReservedNestedTypeName(typeName) || (!_isPydantic && LocalVariableRegex().IsMatch(typeName));
 
     /// <inheritdoc />
     public override string NormalizeTypeName(string typeName)
@@ -103,4 +117,10 @@ internal sealed partial class PythonRules(BaseLanguageOptions options, bool useO
     /// </summary>
     [GeneratedRegex(@"\w+")]
     private static partial Regex IdentifierRegex();
+
+    /// <summary>
+    /// Matches the variables of the from_json() method, which would hide the types it uses.
+    /// </summary>
+    [GeneratedRegex(@"\A(?:cls|json_dict|data|(?:item|key|value)[0-9]*)\z")]
+    private static partial Regex LocalVariableRegex();
 }

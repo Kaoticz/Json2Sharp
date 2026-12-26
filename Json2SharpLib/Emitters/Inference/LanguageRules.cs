@@ -105,6 +105,14 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     public abstract bool IsReservedTypeName(string typeName);
 
     /// <summary>
+    /// Checks if a nested type cannot have the specified name. Unlike the root, nested types are used by the code of other types.
+    /// </summary>
+    /// <param name="typeName">The name of the type.</param>
+    /// <returns><see langword="true"/> if the name is reserved, <see langword="false"/> otherwise.</returns>
+    public virtual bool IsReservedNestedTypeName(string typeName)
+        => IsReservedTypeName(typeName);
+
+    /// <summary>
     /// Escapes text so it can be placed inside a string literal.
     /// </summary>
     /// <param name="text">The text to be escaped.</param>

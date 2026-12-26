@@ -30,7 +30,7 @@ class NestedObject:
     def from_json(cls, json_dict: dict[str, Any]) -> Self:
         data: dict[str, Any] = {
             'id': json_dict['id'],
-            'data': json_dict['data'],
+            'data': Data.from_json(json_dict['data']),
         }
 
         return cls(**data)
@@ -90,7 +90,7 @@ class Thing:
             'number': json_dict['number'],
             'int_array': json_dict['int_array'],
             'prop_base_colon': json_dict['prop_base:colon'],
-            'prop_custom_colon': json_dict['prop_custom:colon'],
+            'prop_custom_colon': PropCustomColon.from_json(json_dict['prop_custom:colon']),
         }
 
         return cls(**data)
@@ -116,9 +116,9 @@ class Root:
         data: dict[str, Any] = {
             'null_thing': json_dict['null_thing'],
             'empty_thing': json_dict['empty_thing'],
-            'thing': json_dict['thing'],
-            'simple_object': json_dict['simple_object'],
-            'nested_object': json_dict['nested_object'],
+            'thing': Thing.from_json(json_dict['thing']),
+            'simple_object': SimpleObject.from_json(json_dict['simple_object']),
+            'nested_object': NestedObject.from_json(json_dict['nested_object']),
         }
 
         return cls(**data)

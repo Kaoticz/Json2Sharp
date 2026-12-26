@@ -19,6 +19,9 @@ public sealed class PythonDataTests
     internal void NoTypeHintsTest(PythonObjectType type, bool useOptional)
     {
         const string expectedOutput = """
+            from datetime import datetime
+
+
             class Thing:
                 def __init__(
                     self,
@@ -29,7 +32,7 @@ public sealed class PythonDataTests
                 @classmethod
                 def from_json(cls, json_dict):
                     data = {
-                        'at': json_dict['at'],
+                        'at': datetime.fromisoformat(json_dict['at']),
                     }
 
                     return cls(**data)
@@ -48,7 +51,7 @@ public sealed class PythonDataTests
                 def from_json(cls, json_dict):
                     data = {
                         'some_id': json_dict['some-id'],
-                        'thing': json_dict['thing'],
+                        'thing': Thing.from_json(json_dict['thing']),
                     }
 
                     return cls(**data)
