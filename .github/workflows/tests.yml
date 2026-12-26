@@ -53,8 +53,68 @@ jobs:
       - name: "Build"
         run: dotnet build --no-restore -c Release
 
+      # The tests that need external compilers are in the "Compilers" job. They are excluded because some machines come with compilers.
       - name: "Test"
-        run: dotnet test --no-build -c Release --verbosity normal
+        run: dotnet test --no-build -c Release --verbosity normal --filter "Category!=Compilers"
+
+  # Compiles the generated code. It is the same on all versions of .NET and all systems, so this only runs once.
+  compilers:
+    name: "Compilers"
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    env:
+      KOTLIN_VERSION: "2.5.0"
+      KOTLIN_CHECKSUM: "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27"
+      RUST_VERSION: "1.100.1"
+
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@v7"
+
+      - name: "Setup .NET"
+        uses: "actions/setup-dotnet@v6"
+        with:
+          dotnet-version: "11.x"
+
+      - name: "Setup Java"
+        uses: "actions/setup-java@v6"
+        with:
+          distribution: "temurin"
+          java-version: "25"
+
+      - name: "Setup Python"
+        uses: "actions/setup-python@v7"
+        with:
+          python-version: "3.14"
+
+      - name: "Setup Kotlin"
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/kotlin.zip" "https://github.com/JetBrains/kotlin/releases/download/v$KOTLIN_VERSION/kotlin-compiler-$KOTLIN_VERSION.zip"
+          echo "$KOTLIN_CHECKSUM  $RUNNER_TEMP/kotlin.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP/kotlin"
+          echo "$RUNNER_TEMP/kotlin/kotlinc/bin" >> "$GITHUB_PATH"
+
+      - name: "Setup Rust"
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+
+      # The versions of the libraries are in the tests and the versions of the compilers are in this file.
+      - name: "Cache libraries"
+        uses: "actions/cache@v6"
+        with:
+          path: "~/.cache/json2sharp"
+          key: compilers-${{ runner.os }}-${{ hashFiles('Json2SharpTests/CompilerTests/**', '.github/workflows/tests.yml') }}
+
+      - name: "Build"
+        run: dotnet build Json2SharpTests -c Release -f net11.0
+
+      - name: "Test"
+        env:
+          JSON2SHARP_REQUIRE_COMPILERS: "true"
+        run: |
+          export JSON2SHARP_TEST_CACHE="$HOME/.cache/json2sharp"
+          dotnet test Json2SharpTests --no-build -c Release -f net11.0 --verbosity normal --filter "Category=Compilers"
 
   codeql:
     name: "CodeQL"

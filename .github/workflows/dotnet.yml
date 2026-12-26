@@ -21,6 +21,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           JOBS_URL: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs
         run: |
-          results=$(gh api --paginate "$JOBS_URL" --jq '.jobs[] | select(.name | test("^Tests / (Windows|Linux|macOS)$")) | "\(.name): \(.conclusion)"')
+          results=$(gh api --paginate "$JOBS_URL" --jq '.jobs[] | select(.name | test("^Tests / (Windows|Linux|macOS|Compilers)$")) | "\(.name): \(.conclusion)"')
           echo "$results"
-          [[ "$(grep -c ': success$' <<< "$results")" -eq 3 ]]
+          [[ "$(grep -c ': success$' <<< "$results")" -eq 4 ]]
