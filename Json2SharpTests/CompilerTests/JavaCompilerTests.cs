@@ -23,14 +23,11 @@ public sealed partial class JavaCompilerTests : ExternalCompilerTests
     [Fact]
     internal Task CompilationTest()
     {
-        var variants =
-            from useRecord in new[] { true, false }
-            from serialization in Enum.GetValues<JavaSerializationAnnotation>()
-            from nullability in Enum.GetValues<JavaNullabilityAnnotation>()
-            select (
-                $"{((useRecord) ? "record" : "class")}, serialization {serialization}, nullability {nullability}",
-                new Json2SharpJavaOptions() { UseRecord = useRecord, SerializationAnnotation = serialization, NullabilityAnnotation = nullability }
-            );
+        var variants = new[] { true, false }
+            .Select(x => new Json2SharpJavaOptions() { UseRecord = x })
+            .SelectMany(_ => Enum.GetValues<JavaSerializationAnnotation>(), (x, y) => x with { SerializationAnnotation = y })
+            .SelectMany(_ => Enum.GetValues<JavaNullabilityAnnotation>(), (x, y) => x with { NullabilityAnnotation = y })
+            .Select(x => ($"{((x.UseRecord) ? "record" : "class")}, serialization {x.SerializationAnnotation}, nullability {x.NullabilityAnnotation}", x));
 
         return AssertCompilesAsync(
             GeneratedCode.Generate(variants, static (x, handler) => new() { TargetLanguage = Language.Java, JavaOptions = x with { TypeNameHandler = handler } })

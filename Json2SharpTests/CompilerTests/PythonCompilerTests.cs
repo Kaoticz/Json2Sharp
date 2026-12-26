@@ -43,16 +43,13 @@ public sealed class PythonCompilerTests : ExternalCompilerTests
     [Fact]
     internal Task ImportTest()
     {
-        // The command-line interface rejects the other combinations.
-        var variants =
-            from type in Enum.GetValues<PythonObjectType>()
-            from addTypeHints in new[] { true, false }
-            from useOptional in new[] { true, false }
-            where addTypeHints || (type is PythonObjectType.Class && !useOptional)
-            select (
-                $"{type}, type hints {addTypeHints}, optional {useOptional}",
-                new Json2SharpPythonOptions() { TargetType = type, AddTypeHints = addTypeHints, UseOptional = useOptional }
-            );
+        var variants = Enum.GetValues<PythonObjectType>()
+            .Select(x => new Json2SharpPythonOptions() { TargetType = x })
+            .SelectMany(_ => new[] { true, false }, (x, y) => x with { AddTypeHints = y })
+            .SelectMany(_ => new[] { true, false }, (x, y) => x with { UseOptional = y })
+            // The command-line interface rejects the other combinations.
+            .Where(x => x.AddTypeHints || x is { TargetType: PythonObjectType.Class, UseOptional: false })
+            .Select(x => ($"{x.TargetType}, type hints {x.AddTypeHints}, optional {x.UseOptional}", x));
 
         return AssertCompilesAsync(
             GeneratedCode.Generate(variants, static (x, handler) => new() { TargetLanguage = Language.Python, PythonOptions = x with { TypeNameHandler = handler } })

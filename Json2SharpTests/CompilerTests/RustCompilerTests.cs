@@ -25,10 +25,10 @@ public sealed class RustCompilerTests : ExternalCompilerTests
     internal Task CompilationTest()
     {
         var derives = Enum.GetValues<RustDerives>();
-        var variants =
-            from visibility in Enum.GetValues<RustVisibility>()
-            from derive in derives.Append(derives.Aggregate((x, y) => x | y))
-            select ($"visibility {visibility}, derives {derive}", new Json2SharpRustOptions() { Visibility = visibility, Derives = derive });
+        var variants = Enum.GetValues<RustVisibility>()
+            .Select(x => new Json2SharpRustOptions() { Visibility = x })
+            .SelectMany(_ => derives.Append(derives.Aggregate((x, y) => x | y)), (x, y) => x with { Derives = y })
+            .Select(x => ($"visibility {x.Visibility}, derives {x.Derives}", x));
 
         return AssertCompilesAsync(
             GeneratedCode.Generate(variants, static (x, handler) => new() { TargetLanguage = Language.Rust, RustOptions = x with { TypeNameHandler = handler } })

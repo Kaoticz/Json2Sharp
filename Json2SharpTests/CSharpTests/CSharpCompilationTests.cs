@@ -18,24 +18,16 @@ public sealed class CSharpCompilationTests
     [InlineData(CSharpObjectType.Struct)]
     internal void CompilationTest(CSharpObjectType type)
     {
-        var variants =
-            from accessibility in Enum.GetValues<CSharpAccessibilityLevel>()
-            from isSealed in _boolValues
-            from isRequired in _boolValues
-            from setter in Enum.GetValues<CSharpSetterType>()
-            from attribute in Enum.GetValues<CSharpSerializationAttribute>()
-            select (
-                $"{type}, {accessibility}, sealed {isSealed}, required {isRequired}, setter {setter}, attribute {attribute}",
-                new Json2SharpCSharpOptions()
-                {
-                    TargetType = type,
-                    AccessibilityLevel = accessibility,
-                    IsSealed = isSealed,
-                    IsPropertyRequired = isRequired,
-                    SetterType = setter,
-                    SerializationAttribute = attribute
-                }
-            );
+        var variants = Enum.GetValues<CSharpAccessibilityLevel>()
+            .Select(x => new Json2SharpCSharpOptions() { TargetType = type, AccessibilityLevel = x })
+            .SelectMany(_ => _boolValues, (x, y) => x with { IsSealed = y })
+            .SelectMany(_ => _boolValues, (x, y) => x with { IsPropertyRequired = y })
+            .SelectMany(_ => Enum.GetValues<CSharpSetterType>(), (x, y) => x with { SetterType = y })
+            .SelectMany(_ => Enum.GetValues<CSharpSerializationAttribute>(), (x, y) => x with { SerializationAttribute = y })
+            .Select(x => (
+                $"{x.TargetType}, {x.AccessibilityLevel}, sealed {x.IsSealed}, required {x.IsPropertyRequired}, setter {x.SetterType}, attribute {x.SerializationAttribute}",
+                x
+            ));
 
         var outputs = GeneratedCode.Generate(variants, static (x, handler) => new() { CSharpOptions = x with { TypeNameHandler = handler } });
         var errors = CSharpCompiler.Compile(outputs.Select(x => (x.Id, Isolate(x))))
