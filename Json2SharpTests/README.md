@@ -1,0 +1,50 @@
+# Json2Sharp Tests
+
+| Folder | Contents |
+|---|---|
+| `<Language>Tests` | Focused tests for the behaviour and options of each language |
+| `InferenceTests` | Tests for the behaviour shared by all languages |
+| `ExpectedOutputTests` | Compares full outputs with the files in `TestData` |
+| `CompilerTests` | Compiles the generated code with the compiler of each language |
+| `CliTests` | Tests for the command-line interface |
+
+```bash
+dotnet test                                     # Everything
+dotnet test --filter "Category!=Compilers"      # Only what doesn't need external compilers
+dotnet test --filter "Category=Compilers"       # Only what needs external compilers
+```
+
+## Expected outputs
+
+Each folder in `TestData` is a test case. It has one input, `Input.json`, and one expected file for each language and structure. They are generated with the default options of the language. Everything else, such as the other options, is covered by the focused tests.
+
+To add a test case, create a folder with an `Input.json` and update the expected files. No code is needed.
+
+To update the expected files after an intentional change:
+
+```bash
+JSON2SHARP_UPDATE_EXPECTED=1 dotnet test -f net11.0 --filter "FullyQualifiedName~ExpectedOutputTests"
+```
+
+The tests are reported as skipped, because the files are rewritten instead of compared. Review the changes before committing them.
+
+## Compiler checks
+
+All test cases are generated with every supported combination of options and compiled. C# is compiled in memory, so it is always checked. The other languages need these tools in `PATH`:
+
+| Language | Tool | Minimum version |
+|---|---|---|
+| Java | `javac` | 16 |
+| Kotlin | `kotlinc` | 2.4 |
+| Python | `python3` or `python` | 3.11 |
+| Rust | `cargo` | 1.85 |
+
+If a tool is missing or too old, the tests of its language are skipped and the reason is shown with `--verbosity normal`. The libraries used by the generated code are downloaded the first time the tests run and are stored in `Json2SharpTests`, inside the local application data folder of the user.
+
+## Environment variables
+
+| Variable | Effect |
+|---|---|
+| `JSON2SHARP_UPDATE_EXPECTED` | `1` or `true` rewrites the expected files. It is refused in continuous integration |
+| `JSON2SHARP_REQUIRE_COMPILERS` | `1` or `true` makes missing compilers and libraries fail the tests instead of skipping them |
+| `JSON2SHARP_TEST_CACHE` | The folder to store the downloaded libraries in |

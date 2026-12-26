@@ -1,0 +1,54 @@
+using Json2SharpLib;
+using Json2SharpLib.Enums;
+using Json2SharpLib.Models;
+
+namespace Json2SharpTests.ExpectedOutputTests;
+
+/// <summary>
+/// Compares the output of all languages with the files in the "TestData" folder. See the README of this project.
+/// </summary>
+public sealed class OutputFileTests
+{
+    /// <summary>
+    /// The name of the files that contain the expected outputs and the options used to generate them.
+    /// They are the default options of each language, except for the structure.
+    /// </summary>
+    private static readonly Dictionary<string, Func<Func<string, string>, Json2SharpOptions>> _targets = new()
+    {
+        ["CSharpRecord.cs"] = static x => new() { CSharpOptions = new() { TypeNameHandler = x, TargetType = CSharpObjectType.Record } },
+        ["CSharpClass.cs"] = static x => new() { CSharpOptions = new() { TypeNameHandler = x, TargetType = CSharpObjectType.Class } },
+        ["CSharpStruct.cs"] = static x => new() { CSharpOptions = new() { TypeNameHandler = x, TargetType = CSharpObjectType.Struct } },
+        ["JavaRecord.java"] = static x => new() { TargetLanguage = Language.Java, JavaOptions = new() { TypeNameHandler = x, UseRecord = true } },
+        ["JavaClass.java"] = static x => new() { TargetLanguage = Language.Java, JavaOptions = new() { TypeNameHandler = x, UseRecord = false } },
+        ["KotlinDataClass.kt"] = static x => new() { TargetLanguage = Language.Kotlin, KotlinOptions = new() { TypeNameHandler = x } },
+        ["PythonClass.py"] = static x => new() { TargetLanguage = Language.Python, PythonOptions = new() { TypeNameHandler = x, TargetType = PythonObjectType.Class } },
+        ["PythonDataClass.py"] = static x => new() { TargetLanguage = Language.Python, PythonOptions = new() { TypeNameHandler = x, TargetType = PythonObjectType.DataClass } },
+        ["PythonPydantic.py"] = static x => new() { TargetLanguage = Language.Python, PythonOptions = new() { TypeNameHandler = x, TargetType = PythonObjectType.Pydantic } },
+        ["RustStruct.rs"] = static x => new() { TargetLanguage = Language.Rust, RustOptions = new() { TypeNameHandler = x } }
+    };
+
+    /// <summary>
+    /// The combinations of test cases and expected files.
+    /// </summary>
+    public static MatrixTheoryData<string, string> Targets
+        => new(Directory.EnumerateDirectories(TestCase.RootFolder).Select(x => Path.GetFileName(x)!).Order(StringComparer.Ordinal), _targets.Keys);
+
+    [Theory]
+    [MemberData(nameof(Targets))]
+    internal void OutputTest(string testCaseName, string fileName)
+    {
+        var testCase = TestCase.Read(testCaseName);
+        var output = Json2Sharp.Parse(testCase.ObjectName, testCase.Input, _targets[fileName](testCase.TypeNameHandler));
+
+        ExpectedOutput.Verify(Path.Combine(testCase.Folder, fileName), output, TestEnvironment.IsUpdatingExpected, TestEnvironment.IsContinuousIntegration);
+    }
+
+    [Fact]
+    internal void UnusedFileTest()
+    {
+        var usedFiles = Directory.EnumerateDirectories(TestCase.RootFolder)
+            .SelectMany(_ => _targets.Keys.Append(TestCase.InputFileName), Path.Combine);
+
+        Assert.Empty(Directory.EnumerateFiles(TestCase.RootFolder, "*", SearchOption.AllDirectories).Except(usedFiles, StringComparer.Ordinal));
+    }
+}

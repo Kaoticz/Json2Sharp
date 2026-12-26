@@ -1,0 +1,3 @@
+# The expected outputs of the tests must be the same on all systems.
+# They count as vendored so that they are not included in the language statistics of GitHub, but are still visible in diffs.
+Json2SharpTests/TestData/** text eol=lf linguist-vendored
