@@ -45,6 +45,7 @@ internal sealed class ConfigHandler
                 KotlinOptions = (language is Language.Kotlin) ? ParseKotlinOptions(tokens) : new(),
                 RustOptions = (language is Language.Rust) ? ParseRustOptions(tokens) : new(),
                 TypeScriptOptions = (language is Language.TypeScript) ? ParseTypeScriptOptions(tokens) : new(),
+                GoOptions = (language is Language.Go) ? ParseGoOptions(tokens) : new(),
             };
 
         return result is not null;
@@ -430,6 +431,32 @@ internal sealed class ConfigHandler
             DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
             IndentationCharacterAmount = SharedStatics.IndentationAmount.GetValue(tokens),
             IndentationPaddingCharacter = SharedStatics.IndentationCharacters.GetValue(tokens)
+        };
+    }
+
+    /// <summary>
+    /// Parse the Go options.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The parsed Go options.</returns>
+    private static Json2SharpGoOptions ParseGoOptions(IReadOnlyList<string> tokens)
+    {
+        var indentationCharacter = GoStatics.IndentationCharacters.GetValue(tokens);
+
+        // The default amount is meant for tabs. A single space is never what the user wants, so it has to be explicit.
+        var indentationAmount = (indentationCharacter is IndentationCharacterType.Space)
+            ? SharedStatics.IndentationAmount
+            : GoStatics.IndentationAmount;
+
+        return new()
+        {
+            MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
+            DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
+            DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
+            DetectDates = SharedStatics.DateDetection.GetValue(tokens),
+            DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
+            IndentationCharacterAmount = indentationAmount.GetValue(tokens),
+            IndentationPaddingCharacter = indentationCharacter
         };
     }
 }

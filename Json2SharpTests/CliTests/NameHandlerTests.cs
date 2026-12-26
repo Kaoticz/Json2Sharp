@@ -17,8 +17,11 @@ public sealed class NameHandlerTests
         Assert.Equal("MyFile", GetInputName("my-file.json"));
         Assert.Equal("MyFile", GetInputName("my file"));
         Assert.Equal("Class", GetInputName("class.json"));
-        Assert.Equal("_2024", GetInputName("2024.json"));
-        Assert.Equal("_1stFile", GetInputName("1st-file.json"));
+
+        // Go names that start with an underscore are not exported.
+        var digitPrefix = (language is Language.Go) ? 'X' : '_';
+        Assert.Equal(digitPrefix + "2024", GetInputName("2024.json"));
+        Assert.Equal(digitPrefix + "1stFile", GetInputName("1st-file.json"));
 
         // Several dots and characters outside of ASCII
         Assert.Equal("MyDataV2", GetInputName("my.data.v2.json"));
@@ -50,6 +53,12 @@ public sealed class NameHandlerTests
     [InlineData(Language.Rust, "list.json", "List")]
     [InlineData(Language.CSharp, "none.json", "None")]
     [InlineData(Language.TypeScript, "string.json", "String")]
+    [InlineData(Language.Go, "string.json", "String")]
+    // Go has its own naming convention
+    [InlineData(Language.Go, "user-id.json", "UserID")]
+    [InlineData(Language.Go, "2024.json", "X2024")]
+    [InlineData(Language.Go, "1st-file.json", "X1stFile")]
+    [InlineData(Language.Go, "日本.json", "X日本")]
     internal void ReservedFileNameTest(Language language, string fileName, string expectedName)
         => Assert.Equal(expectedName, GetName(language, null, null, fileName));
 
@@ -59,6 +68,7 @@ public sealed class NameHandlerTests
     [InlineData(Language.Python, "my-file.py", "MyFile")]
     [InlineData(Language.Python, "my-file", "MyFile")]
     [InlineData(Language.TypeScript, "my-file.ts", "MyFile")]
+    [InlineData(Language.Go, "my-file.go", "MyFile")]
     // These paths don't have the extension of the language, so it is added to them
     [InlineData(Language.CSharp, "My.Model", "MyModel")]
     [InlineData(Language.CSharp, "My.Model.cs", "MyModel")]

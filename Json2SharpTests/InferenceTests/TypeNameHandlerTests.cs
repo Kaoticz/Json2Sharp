@@ -32,7 +32,8 @@ public sealed class TypeNameHandlerTests
                 "toy|Object|cats|Toy",
                 "sizes|ArrayElement|cats/toy|SizesItem",
                 "!!|ArrayElement||Item",
-                "1st|Object||1st"
+                // Go also fixes the names that would not be exported.
+                (language is Language.Go) ? "1st|Object||X1st" : "1st|Object||1st"
             ],
             GetContexts(language, input)
         );
@@ -140,7 +141,8 @@ public sealed class TypeNameHandlerTests
             KotlinOptions = new() { TypeNameHandler = handler },
             PythonOptions = new() { TypeNameHandler = handler },
             RustOptions = new() { TypeNameHandler = handler },
-            TypeScriptOptions = new() { TypeNameHandler = handler }
+            TypeScriptOptions = new() { TypeNameHandler = handler },
+            GoOptions = new() { TypeNameHandler = handler }
         };
     }
 }

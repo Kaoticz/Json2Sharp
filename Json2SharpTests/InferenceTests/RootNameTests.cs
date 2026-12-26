@@ -49,6 +49,7 @@ public sealed class RootNameTests
     [InlineData(Language.Python, "None", "UUID", "datetime", "Self", "\uff33elf")]
     [InlineData(Language.Rust, "struct", "Uuid", "Self", "_", "i32", "serde")]
     [InlineData(Language.TypeScript, "typeof", "Record", "Readonly", "Date", "z", "string", "undefined", "await", "let", "keyof", "Object", "globalThis")]
+    [InlineData(Language.Go, "type", "func", "string", "any", "nil", "len", "_", "init", "main", "time", "uuid", "\u2160a", "a\u0301", "a\u203fb", "a$")]
     internal void ReservedNameTest(Language language, params string[] names)
         => Assert.All(names, x => AssertInvalid(language, x));
 
@@ -59,6 +60,7 @@ public sealed class RootNameTests
     [InlineData(Language.Python, "String", "Guid", "_", "record")]
     [InlineData(Language.Rust, "Guid", "None", "record")]
     [InlineData(Language.TypeScript, "Guid", "String", "Array", "record", "type", "_", "$a", "a$", "\u2160a")]
+    [InlineData(Language.Go, "Type", "String", "Time", "UUID", "Main", "class", "record", "a\u0663", "__", "𝒜")]
     internal void UnreservedNameTest(Language language, params string[] names)
         => Assert.All(names, x => Assert.Contains(x, Json2Sharp.Parse(x, _input, language)));
 

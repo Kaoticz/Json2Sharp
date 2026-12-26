@@ -24,6 +24,7 @@ internal static class LanguageExt
             Language.Kotlin => ".kt",
             Language.Rust => ".rs",
             Language.TypeScript => ".ts",
+            Language.Go => ".go",
             _ => throw new UnreachableException($"Extension for language {language} has not been implemented."),
         };
     }

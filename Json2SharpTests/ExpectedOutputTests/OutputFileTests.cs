@@ -27,7 +27,8 @@ public sealed class OutputFileTests
         ["RustStruct.rs"] = static x => new() { TargetLanguage = Language.Rust, RustOptions = new() { TypeNameHandler = x } },
         ["TypeScriptInterface.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.Interface } },
         ["TypeScriptTypeAlias.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.TypeAlias } },
-        ["TypeScriptZod.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.Zod } }
+        ["TypeScriptZod.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.Zod } },
+        ["GoStruct.go"] = static x => new() { TargetLanguage = Language.Go, GoOptions = new() { TypeNameHandler = x } }
     };
 
     /// <summary>

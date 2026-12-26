@@ -83,4 +83,13 @@ internal static class Keywords
         "arguments", "await", "eval", "implements", "interface", "let", "package", "private", "protected", "public",
         "static", "yield", "as", "infer", "keyof", "readonly", "unique"
     }.ToFrozenSet();
+
+    /// <summary>
+    /// The collection of Go keywords. Predeclared identifiers are not included.
+    /// </summary>
+    public static FrozenSet<string> Go { get; } = new[]
+    {
+        "break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "for", "func", "go",
+        "goto", "if", "import", "interface", "map", "package", "range", "return", "select", "struct", "switch", "type", "var"
+    }.ToFrozenSet();
 }

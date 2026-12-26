@@ -78,10 +78,10 @@ internal static class TypeNaming
         // Some systems store accents as separate characters, which are not kept by the conversion.
         // Surrogates are not kept either, but they can't be normalized if they are not in pairs.
         var normalizedText = string.Concat(text.Select(x => (char.IsSurrogate(x)) ? ' ' : x)).Normalize();
-        var name = ToTypeName(normalizedText.ToPascalCase(), rules);
+        var name = ToTypeName(rules.GetDefaultTypeName(normalizedText), rules);
 
         return (rules.IsReservedTypeName(name))
-            ? DefaultRootName + name
+            ? rules.AddTypeNamePrefix(DefaultRootName, name)
             : name;
     }
 
@@ -165,7 +165,7 @@ internal static class TypeNaming
         if (isAvailable(name))
             return name;
 
-        var prefixedName = parentName + name;
+        var prefixedName = rules.AddTypeNamePrefix(parentName, name);
 
         return (isAvailable(prefixedName))
             ? prefixedName

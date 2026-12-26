@@ -98,6 +98,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("my-file", "py", "Python")]
     [InlineData("String", "rs", "Rust")]
     [InlineData("Record", "ts", "TypeScript")]
+    [InlineData("string", "go", "Go")]
     internal async Task InvalidNameTestAsync(string name, string config, string languageName)
     {
         // The input is not valid, but the name must be checked first.
@@ -272,6 +273,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData(".py", ".py", "rs", "Rust")]
     [InlineData("Thing.ts", ".ts", "cs", "C#")]
     [InlineData("Thing.cs", ".cs", "ts", "TypeScript")]
+    [InlineData("Thing.go", ".go", "cs", "C#")]
+    [InlineData("Thing.rs", ".rs", "golang", "Go")]
     internal async Task MismatchedExtensionTestAsync(string fileName, string extension, string? config, string languageName)
     {
         var outputPath = Path.Combine(_directory, "folder", fileName);
@@ -291,6 +294,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("Foo", "Foo.py", "py")]
     [InlineData("Foo", "Foo.ts", "ts")]
     [InlineData("Foo.ts", "Foo.ts", "ts type")]
+    [InlineData("Foo", "Foo.go", "go")]
+    [InlineData("Foo.go", "Foo.go", "golang")]
     [InlineData("Foo.cs", "Foo.cs", "cs")]
     [InlineData("Foo.CS", "Foo.CS.cs", "cs")]
     internal async Task AcceptedExtensionTestAsync(string fileName, string expectedFileName, string config)

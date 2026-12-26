@@ -5,14 +5,15 @@ namespace Json2SharpApp.Models;
 /// <summary>
 /// Represents the tokens that define the amount of indentation characters.
 /// </summary>
-internal sealed class IndentationAmountGroup() : ConfigGroup<int>("Indentation amount", _defaultAmount)
+/// <param name="defaultAmount">The amount to use when the user does not provide any token of this group.</param>
+/// <param name="defaultNote">The text that comes after the default amount in the description.</param>
+internal sealed class IndentationAmountGroup(int defaultAmount, string defaultNote = "") : ConfigGroup<int>("Indentation amount", defaultAmount)
 {
     private const string _prefix = "ind:";
-    private const int _defaultAmount = 4;
     private const int _maxAmount = 16;
 
     /// <inheritdoc />
-    public override string Description { get; } = $"{_prefix} followed by a number from 0 to {_maxAmount} (default: {_prefix}{_defaultAmount})";
+    public override string Description { get; } = $"{_prefix} followed by a number from 0 to {_maxAmount} (default: {_prefix}{defaultAmount}{defaultNote})";
 
     /// <inheritdoc />
     public override bool Contains(string token)

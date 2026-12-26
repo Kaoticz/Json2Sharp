@@ -1,4 +1,5 @@
 using Json2SharpLib.Emitters.CSharp;
+using Json2SharpLib.Emitters.Go;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Emitters.Java;
 using Json2SharpLib.Emitters.Kotlin;
@@ -88,6 +89,7 @@ public sealed class TypeMergingTests
         yield return static (x, y) => new RustRules(new Json2SharpRustOptions() { MergeIdenticalTypes = x, TypeNameHandler = y });
         yield return static (x, y) => new TypeScriptRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
         yield return static (x, y) => new TypeScriptZodRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
+        yield return static (x, y) => new GoRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
     }
 
     /// <summary>

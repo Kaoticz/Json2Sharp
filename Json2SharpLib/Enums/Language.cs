@@ -33,5 +33,10 @@ public enum Language : byte
     /// <summary>
     /// The TypeScript language.
     /// </summary>
-    TypeScript
+    TypeScript,
+
+    /// <summary>
+    /// The Go language.
+    /// </summary>
+    Go
 }

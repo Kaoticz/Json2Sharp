@@ -164,6 +164,24 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     }
 
     /// <summary>
+    /// Converts text to the default naming convention of types.
+    /// </summary>
+    /// <param name="text">The text, which can have any character.</param>
+    /// <param name="suffix">The text that comes after the converted name.</param>
+    /// <returns>The name, which can be blank, reserved or start with a digit.</returns>
+    public virtual string GetDefaultTypeName(string text, string suffix = "")
+        => text.ToPascalCase() + suffix;
+
+    /// <summary>
+    /// Adds the name of another type to the start of a type name that is not available.
+    /// </summary>
+    /// <param name="prefix">The name of the other type.</param>
+    /// <param name="typeName">The name that is not available.</param>
+    /// <returns>The new name.</returns>
+    public virtual string AddTypeNamePrefix(string prefix, string typeName)
+        => prefix + typeName;
+
+    /// <summary>
     /// Gets the name a generated type should have if there are no clashes.
     /// </summary>
     /// <param name="jsonName">The JSON key.</param>
@@ -173,7 +191,7 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     /// <exception cref="InvalidOperationException">Occurs when the type name handler returns text that cannot be fixed.</exception>
     public string GetRequestedTypeName(string jsonName, TypeNameKind kind, IReadOnlyList<string> parents)
     {
-        var defaultName = jsonName.ToPascalCase() + ((kind is TypeNameKind.Object) ? string.Empty : _itemSuffix);
+        var defaultName = GetDefaultTypeName(jsonName, (kind is TypeNameKind.Object) ? string.Empty : _itemSuffix);
         var name = _typeNameHandler(new(jsonName, kind, parents, defaultName)) ?? string.Empty;
 
         // Leading digits are fixed later, so only what comes after them matters.

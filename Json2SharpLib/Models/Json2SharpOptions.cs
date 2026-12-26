@@ -43,4 +43,9 @@ public sealed record Json2SharpOptions
     /// Parsing options for the TypeScript language.
     /// </summary>
     public Json2SharpTypeScriptOptions TypeScriptOptions { get; init; } = new();
+
+    /// <summary>
+    /// Parsing options for the Go language.
+    /// </summary>
+    public Json2SharpGoOptions GoOptions { get; init; } = new();
 }

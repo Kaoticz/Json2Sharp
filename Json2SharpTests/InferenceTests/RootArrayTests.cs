@@ -24,7 +24,8 @@ public sealed class RootArrayTests
         ["Rust plain"] = new() { TargetLanguage = Language.Rust, RustOptions = new() { SerializationFramework = RustSerializationFramework.None } },
         ["TypeScript interface"] = new() { TargetLanguage = Language.TypeScript },
         ["TypeScript type alias"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } },
-        ["Zod"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } }
+        ["Zod"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } },
+        ["Go"] = new() { TargetLanguage = Language.Go }
     };
 
     public static TheoryData<string> Targets
@@ -46,6 +47,7 @@ public sealed class RootArrayTests
     [InlineData("TypeScript interface", "    id: number;", "    extra?: boolean;")]
     [InlineData("TypeScript type alias", "    id: number;", "    extra?: boolean;")]
     [InlineData("Zod", "    id: z.int(),", "    extra: z.boolean().optional(),")]
+    [InlineData("Go", "\tID    int   `json:\"id\"`", "\tExtra *bool `json:\"extra,omitzero\"`")]
     internal void UnevenObjectsTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"id":2,"extra":true}]""", target) + '\n';
@@ -72,6 +74,7 @@ public sealed class RootArrayTests
     [InlineData("TypeScript interface", "    id?: number;", "    name?: string;")]
     [InlineData("TypeScript type alias", "    id?: number;", "    name?: string;")]
     [InlineData("Zod", "    id: z.int().optional(),", "    name: z.string().optional(),")]
+    [InlineData("Go", "\tID   *int    `json:\"id,omitzero\"`", "\tName *string `json:\"name,omitzero\"`")]
     internal void NoSharedKeysTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"name":"blep"}]""", target);
@@ -95,6 +98,7 @@ public sealed class RootArrayTests
     [InlineData("TypeScript interface", "    a: string[];", "    n: number;", "    m: number;", "    v: string | null;")]
     [InlineData("TypeScript type alias", "    a: string[];", "    n: number;", "    m: number;", "    v: string | null;")]
     [InlineData("Zod", "    a: z.array(z.string()),", "    n: z.number(),", "    m: z.int(),", "    v: z.string().nullable(),")]
+    [InlineData("Go", "\tA []string `json:\"a\"`", "\tN float64  `json:\"n\"`", "\tM int      `json:\"m\"`", "\tV *string  `json:\"v\"`")]
     internal void MergedValuesTest(string target, params string[] expectedMembers)
     {
         const string first = """{"a":["6c33ac26-953b-46bf-8a5d-a34e1b99e5df"],"n":1,"m":1,"v":null}""";

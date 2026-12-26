@@ -1,0 +1,21 @@
+package main
+
+import (
+	"time"
+	"uuid"
+)
+
+type Root struct {
+	Text                        string       `json:"text"`
+	EmptyText                   string       `json:"empty_text"`
+	NullableText                any          `json:"nullable_text"`
+	Timespan                    string       `json:"timespan"`
+	Timespans                   []string     `json:"timespans"`
+	NullableTimespans           []*string    `json:"nullable_timespans"`
+	DateTimeOffset              time.Time    `json:"date_time_offset"`
+	DateTimeOffsetArray         []time.Time  `json:"date_time_offset_array"`
+	DateTimeOffsetNullableArray []*time.Time `json:"date_time_offset_nullable_array"`
+	ID                          uuid.UUID    `json:"id"`
+	Ids                         []uuid.UUID  `json:"ids"`
+	NullableIds                 []*uuid.UUID `json:"nullable_ids"`
+}

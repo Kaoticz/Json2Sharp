@@ -130,6 +130,14 @@ public sealed class TextDetectionTests
             ["guid: z.guid(),", "guids: z.array(z.array(z.guid())),"],
             [],
             "{0}: z.string(),"
+        ),
+        // Only timestamps with an offset have a type
+        ["Go"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.Go, GoOptions = new() { DetectDates = x, DetectGuids = y } },
+            ["\"time\"\n", "Instant   time.Time "],
+            ["\"uuid\"\n", "GUID      uuid.UUID ", "Guids     [][]uuid.UUID "],
+            [],
+            "{0,-9} string "
         )
     };
 
@@ -197,6 +205,7 @@ public sealed class TextDetectionTests
             "TypeScript interface" => new() { TargetLanguage = Language.TypeScript },
             "TypeScript type alias" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } },
             "Zod" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } },
+            "Go" => new() { TargetLanguage = Language.Go },
             _ => new() { TargetLanguage = Language.Rust }
         };
     }

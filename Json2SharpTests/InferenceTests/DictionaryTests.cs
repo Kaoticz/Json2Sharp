@@ -46,40 +46,40 @@ public sealed class DictionaryTests
 
     [Theory]
     // The values are combined like the elements of an array
-    [InlineData("""{"2024-05-19":{"a":1},"2024-05-20":{"a":2}}""", "Dictionary<string, VItem>", "Map<String, VItem>", "Map<String, VItem>", "dict[str, VItem]", "HashMap<String, VItem>", "Record<string, VItem>")]
-    [InlineData("""{"1":1,"2":2.5}""", "Dictionary<string, double>", "Map<String, Double>", "Map<String, Double>", "dict[str, float]", "HashMap<String, f64>", "Record<string, number>")]
-    [InlineData("""{"1":true,"2":false}""", "Dictionary<string, bool>", "Map<String, Boolean>", "Map<String, Boolean>", "dict[str, bool]", "HashMap<String, bool>", "Record<string, boolean>")]
-    [InlineData("""{"1":"a","2":null}""", "Dictionary<string, string?>", "Map<String, String>", "Map<String, String?>", "dict[str, str | None]", "HashMap<String, Option<String>>", "Record<string, string | null>")]
+    [InlineData("""{"2024-05-19":{"a":1},"2024-05-20":{"a":2}}""", "Dictionary<string, VItem>", "Map<String, VItem>", "Map<String, VItem>", "dict[str, VItem]", "HashMap<String, VItem>", "Record<string, VItem>", "map[string]VItem")]
+    [InlineData("""{"1":1,"2":2.5}""", "Dictionary<string, double>", "Map<String, Double>", "Map<String, Double>", "dict[str, float]", "HashMap<String, f64>", "Record<string, number>", "map[string]float64")]
+    [InlineData("""{"1":true,"2":false}""", "Dictionary<string, bool>", "Map<String, Boolean>", "Map<String, Boolean>", "dict[str, bool]", "HashMap<String, bool>", "Record<string, boolean>", "map[string]bool")]
+    [InlineData("""{"1":"a","2":null}""", "Dictionary<string, string?>", "Map<String, String>", "Map<String, String?>", "dict[str, str | None]", "HashMap<String, Option<String>>", "Record<string, string | null>", "map[string]*string")]
     // All kinds of keys can be used together
-    [InlineData("""{"1":1,"2024-05-19":2,"6c33ac26-953b-46bf-8a5d-a34e1b99e5df":3}""", "Dictionary<string, int>", "Map<String, Integer>", "Map<String, Int>", "dict[str, int]", "HashMap<String, i32>", "Record<string, number>")]
+    [InlineData("""{"1":1,"2024-05-19":2,"6c33ac26-953b-46bf-8a5d-a34e1b99e5df":3}""", "Dictionary<string, int>", "Map<String, Integer>", "Map<String, Int>", "dict[str, int]", "HashMap<String, i32>", "Record<string, number>", "map[string]int")]
     // Containers inside of containers
-    [InlineData("""{"1":[1],"2":[]}""", "Dictionary<string, int[]>", "Map<String, List<Integer>>", "Map<String, List<Int>>", "dict[str, list[int]]", "HashMap<String, Vec<i32>>", "Record<string, number[]>")]
-    [InlineData("""[{"1":1},{"2":2}]""", "Dictionary<string, int>[]", "List<Map<String, Integer>>", "List<Map<String, Int>>", "list[dict[str, int]]", "Vec<HashMap<String, i32>>", "Record<string, number>[]")]
-    [InlineData("""{"1":{"2":1},"3":{}}""", "Dictionary<string, Dictionary<string, int>>", "Map<String, Map<String, Integer>>", "Map<String, Map<String, Int>>", "dict[str, dict[str, int]]", "HashMap<String, HashMap<String, i32>>", "Record<string, Record<string, number>>")]
+    [InlineData("""{"1":[1],"2":[]}""", "Dictionary<string, int[]>", "Map<String, List<Integer>>", "Map<String, List<Int>>", "dict[str, list[int]]", "HashMap<String, Vec<i32>>", "Record<string, number[]>", "map[string][]int")]
+    [InlineData("""[{"1":1},{"2":2}]""", "Dictionary<string, int>[]", "List<Map<String, Integer>>", "List<Map<String, Int>>", "list[dict[str, int]]", "Vec<HashMap<String, i32>>", "Record<string, number>[]", "[]map[string]int")]
+    [InlineData("""{"1":{"2":1},"3":{}}""", "Dictionary<string, Dictionary<string, int>>", "Map<String, Map<String, Integer>>", "Map<String, Map<String, Int>>", "dict[str, dict[str, int]]", "HashMap<String, HashMap<String, i32>>", "Record<string, Record<string, number>>", "map[string]map[string]int")]
     // Special types
-    [InlineData("""{"1":"6c33ac26-953b-46bf-8a5d-a34e1b99e5df"}""", "Dictionary<string, Guid>", "Map<String, UUID>", "Map<String, @Contextual UUID>", "dict[str, UUID]", "HashMap<String, Uuid>", "Record<string, string>")]
+    [InlineData("""{"1":"6c33ac26-953b-46bf-8a5d-a34e1b99e5df"}""", "Dictionary<string, Guid>", "Map<String, UUID>", "Map<String, @Contextual UUID>", "dict[str, UUID]", "HashMap<String, Uuid>", "Record<string, string>", "map[string]uuid.UUID")]
     // One key that does not look like data
-    [InlineData("""{"1":1,"a":2}""", "V", "V", "V", "V", "V", "V")]
+    [InlineData("""{"1":1,"a":2}""", "V", "V", "V", "V", "V", "V", "V")]
     // Values that are mixed or null
-    [InlineData("""{"1":1,"2":"a"}""", "V", "V", "V", "V", "V", "V")]
-    [InlineData("""{"1":1,"2":{"a":1}}""", "V", "V", "V", "V", "V", "V")]
-    [InlineData("""{"1":null,"2":null}""", "V", "V", "V", "V", "V", "V")]
-    internal void DetectionTest(string value, string csharp, string java, string kotlin, string python, string rust, string typeScript)
-        => AssertType(value, new(), csharp, java, kotlin, python, rust, typeScript);
+    [InlineData("""{"1":1,"2":"a"}""", "V", "V", "V", "V", "V", "V", "V")]
+    [InlineData("""{"1":1,"2":{"a":1}}""", "V", "V", "V", "V", "V", "V", "V")]
+    [InlineData("""{"1":null,"2":null}""", "V", "V", "V", "V", "V", "V", "V")]
+    internal void DetectionTest(string value, string csharp, string java, string kotlin, string python, string rust, string typeScript, string go)
+        => AssertType(value, new(), csharp, java, kotlin, python, rust, typeScript, go);
 
     [Theory]
-    [InlineData("""{"a1":1,"b2":2}""", "Dictionary<string, int>", "Map<String, Integer>", "Map<String, Int>", "dict[str, int]", "HashMap<String, i32>", "Record<string, number>")]
-    [InlineData("""{"1":1,"2":2}""", "Dictionary<string, int>", "Map<String, Integer>", "Map<String, Int>", "dict[str, int]", "HashMap<String, i32>", "Record<string, number>")]
-    [InlineData("""{"a":{"x":1},"b":{"x":2}}""", "Dictionary<string, VItem>", "Map<String, VItem>", "Map<String, VItem>", "dict[str, VItem]", "HashMap<String, VItem>", "Record<string, VItem>")]
-    internal void NameTest(string value, string csharp, string java, string kotlin, string python, string rust, string typeScript)
+    [InlineData("""{"a1":1,"b2":2}""", "Dictionary<string, int>", "Map<String, Integer>", "Map<String, Int>", "dict[str, int]", "HashMap<String, i32>", "Record<string, number>", "map[string]int")]
+    [InlineData("""{"1":1,"2":2}""", "Dictionary<string, int>", "Map<String, Integer>", "Map<String, Int>", "dict[str, int]", "HashMap<String, i32>", "Record<string, number>", "map[string]int")]
+    [InlineData("""{"a":{"x":1},"b":{"x":2}}""", "Dictionary<string, VItem>", "Map<String, VItem>", "Map<String, VItem>", "dict[str, VItem]", "HashMap<String, VItem>", "Record<string, VItem>", "map[string]VItem")]
+    internal void NameTest(string value, string csharp, string java, string kotlin, string python, string rust, string typeScript, string go)
     {
         // Names work even if the detection is off.
-        AssertType(value, new(true, "v"), csharp, java, kotlin, python, rust, typeScript);
-        AssertType(value, new(false, "v"), csharp, java, kotlin, python, rust, typeScript);
+        AssertType(value, new(true, "v"), csharp, java, kotlin, python, rust, typeScript, go);
+        AssertType(value, new(false, "v"), csharp, java, kotlin, python, rust, typeScript, go);
 
         // They are case-sensitive.
-        AssertType(value, new(false, "V", "other"), "V", "V", "V", "V", "V", "V");
-        AssertType(value, new(false), "V", "V", "V", "V", "V", "V");
+        AssertType(value, new(false, "V", "other"), "V", "V", "V", "V", "V", "V", "V");
+        AssertType(value, new(false), "V", "V", "V", "V", "V", "V", "V");
     }
 
     [Theory]
@@ -97,6 +97,7 @@ public sealed class DictionaryTests
                 Language.Kotlin => "Map<String, @Contextual Any",
                 Language.Python => "dict[str, object",
                 Language.TypeScript => "Record<string, unknown>",
+                Language.Go => "map[string]any",
                 _ => "serde_json::Value"
             };
 
@@ -146,6 +147,7 @@ public sealed class DictionaryTests
             Assert.DoesNotContain((language is Language.Python) ? "dict[str, int" : "Map<", output);
             Assert.DoesNotContain("Dictionary<", output);
             Assert.DoesNotContain("Record<", output);
+            Assert.DoesNotContain("map[", output);
         }
     }
 
@@ -235,7 +237,7 @@ public sealed class DictionaryTests
     /// <summary>
     /// Asserts that the property "v" has the expected type in all languages.
     /// </summary>
-    private static void AssertType(string value, DictionaryOptions options, string csharp, string java, string kotlin, string python, string rust, string typeScript)
+    private static void AssertType(string value, DictionaryOptions options, string csharp, string java, string kotlin, string python, string rust, string typeScript, string go)
     {
         var input = $$"""{"v":{{value}}}""";
 
@@ -245,6 +247,7 @@ public sealed class DictionaryTests
         Assert.Contains($"    v: {python}\n", Parse(Language.Python, input, options));
         Assert.Contains($"pub v: {rust},", Parse(Language.Rust, input, options));
         Assert.Contains($"    v: {typeScript};\n", Parse(Language.TypeScript, input, options));
+        Assert.Contains($"\tV {go} `json", Parse(Language.Go, input, options));
     }
 
     /// <summary>
@@ -262,7 +265,8 @@ public sealed class DictionaryTests
             KotlinOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names },
             PythonOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names },
             RustOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names },
-            TypeScriptOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names }
+            TypeScriptOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names },
+            GoOptions = new() { DetectDictionaries = isDetected, DictionaryNames = names }
         }).ReplaceLineEndings("\n");
     }
 }

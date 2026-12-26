@@ -33,6 +33,8 @@ public sealed class ConfigHandlerTests
     [InlineData("rust", Language.Rust)]
     [InlineData("ts", Language.TypeScript)]
     [InlineData("typescript", Language.TypeScript)]
+    [InlineData("go", Language.Go)]
+    [InlineData("golang", Language.Go)]
     public void LanguageParsing(string langArg, Language expectedLanguage)
     {
         var result = ConfigHandler.Handle([langArg], out var options, out _);
@@ -321,12 +323,34 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("go", 1, IndentationCharacterType.Tab)]
+    [InlineData("go tab", 1, IndentationCharacterType.Tab)]
+    [InlineData("go ind:2", 2, IndentationCharacterType.Tab)]
+    [InlineData("go ind:0", 0, IndentationCharacterType.Tab)]
+    [InlineData("go space", 4, IndentationCharacterType.Space)]
+    [InlineData("golang IND:1 Space", 1, IndentationCharacterType.Space)]
+    public void GoIndentationParsing(string args, int expectedAmount, IndentationCharacterType expectedCharacter)
+        => Assert.Equal((expectedAmount, expectedCharacter), GetIndentation(ParseValid(args)));
+
+    [Fact]
+    public void GoValidOptionsAreListed()
+    {
+        var errors = ParseInvalid("go bogus");
+
+        Assert.Contains("  Language: cs, csharp (default); go, golang; java; kt, kotlin; py, python; rs, rust; ts, typescript", errors);
+        Assert.Contains("  Indentation character: tab (default); space", errors);
+        Assert.Contains("  Indentation amount: ind: followed by a number from 0 to 16 (default: ind:1 with tabs, ind:4 with spaces)", errors);
+        Assert.DoesNotContain(errors, x => x.Contains("duration", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
     [InlineData("cs")]
     [InlineData("java")]
     [InlineData("kt")]
     [InlineData("py")]
     [InlineData("rs")]
     [InlineData("ts")]
+    [InlineData("go")]
     public void TypeMergingParsing(string language)
     {
         Assert.False(GetOptions(ParseValid(language)).MergeIdenticalTypes);
@@ -397,6 +421,7 @@ public sealed class ConfigHandlerTests
     [InlineData("py")]
     [InlineData("rs")]
     [InlineData("ts")]
+    [InlineData("go")]
     public void DefaultsMatchLibraryDefaults(string language)
     {
         var options = ParseValid(language);
@@ -408,6 +433,7 @@ public sealed class ConfigHandlerTests
         Assert.Equal(expected.PythonOptions with { TypeNameHandler = options.PythonOptions.TypeNameHandler }, options.PythonOptions);
         Assert.Equal(expected.RustOptions with { TypeNameHandler = options.RustOptions.TypeNameHandler }, options.RustOptions);
         Assert.Equal(expected.TypeScriptOptions with { TypeNameHandler = options.TypeScriptOptions.TypeNameHandler }, options.TypeScriptOptions);
+        Assert.Equal(expected.GoOptions with { TypeNameHandler = options.GoOptions.TypeNameHandler }, options.GoOptions);
     }
 
     [Theory]
@@ -416,6 +442,7 @@ public sealed class ConfigHandlerTests
     [InlineData("cs csharp")]
     [InlineData("ntj newtonsoft")]
     [InlineData("py python")]
+    [InlineData("go golang")]
     [InlineData("ind:2 ind:2")]
     [InlineData("rs derive:eq,hash derive:hash,eq,")]
     [InlineData("rs derive: derive:,")]
@@ -445,6 +472,7 @@ public sealed class ConfigHandlerTests
     [InlineData("py Bogus", "Python")]
     [InlineData("rust Bogus", "Rust")]
     [InlineData("ts Bogus", "TypeScript")]
+    [InlineData("golang Bogus", "Go")]
     public void UnknownToken(string args, string languageName)
     {
         var errors = ParseInvalid(args);
@@ -507,6 +535,8 @@ public sealed class ConfigHandlerTests
     [InlineData("ts class", "class", "TypeScript", "C#, Java, Python")]
     [InlineData("readonly", "readonly", "C#", "TypeScript")]
     [InlineData("kt interface", "interface", "Kotlin", "TypeScript")]
+    [InlineData("go noduration", "noduration", "Go", "C#, Java, Kotlin")]
+    [InlineData("go struct", "struct", "Go", "C#")]
     public void ForeignToken(string args, string token, string languageName, string acceptedBy)
     {
         var errors = ParseInvalid(args);
@@ -556,12 +586,14 @@ public sealed class ConfigHandlerTests
     [InlineData("ts mutable readonly", "mutable", "readonly")]
     [InlineData("ts unknown any", "unknown", "any")]
     [InlineData("tab space", "tab", "space")]
+    [InlineData("go tab space", "tab", "space")]
     [InlineData("date nodate", "date", "nodate")]
     [InlineData("merge nomerge", "merge", "nomerge")]
     [InlineData("dict nodict dict:a", "dict", "nodict")]
     [InlineData("rs guid noguid", "guid", "noguid")]
     [InlineData("kt duration noduration", "duration", "noduration")]
     [InlineData("ind:2 ind:8", "ind:2", "ind:8")]
+    [InlineData("go ind:2 ind:8", "ind:2", "ind:8")]
     public void GroupConflict(string args, params string[] expectedTokens)
     {
         var error = Assert.Single(ParseInvalid(args));
@@ -580,6 +612,7 @@ public sealed class ConfigHandlerTests
     [InlineData("ind:2147483647")]
     [InlineData("ind:2147483648")]
     [InlineData("rs IND:Abc")]
+    [InlineData("go ind:x")]
     [InlineData("ind:2 ind:x")]
     public void MalformedIndentation(string args)
         => Assert.StartsWith($"Error: invalid indentation \"{args.Split(' ')[^1]}\".", Assert.Single(ParseInvalid(args)));
@@ -591,9 +624,10 @@ public sealed class ConfigHandlerTests
     [InlineData("py")]
     [InlineData("rs")]
     [InlineData("ts")]
+    [InlineData("go")]
     public void IndentationLimit(string language)
     {
-        Assert.Equal((16, IndentationCharacterType.Space), GetIndentation(ParseValid($"{language} ind:16")));
+        Assert.Equal((16, (language is "go") ? IndentationCharacterType.Tab : IndentationCharacterType.Space), GetIndentation(ParseValid($"{language} ind:16")));
         Assert.Equal("Error: invalid indentation \"ind:17\". The amount must be a whole number from 0 to 16.", Assert.Single(ParseInvalid($"{language} ind:17")));
     }
 
@@ -731,6 +765,7 @@ public sealed class ConfigHandlerTests
             Language.Python => options.PythonOptions,
             Language.Rust => options.RustOptions,
             Language.TypeScript => options.TypeScriptOptions,
+            Language.Go => options.GoOptions,
             _ => options.CSharpOptions
         };
     }
@@ -750,6 +785,7 @@ public sealed class ConfigHandlerTests
             Language.Python => (options.PythonOptions.IndentationCharacterAmount, options.PythonOptions.IndentationPaddingCharacter),
             Language.Rust => (options.RustOptions.IndentationCharacterAmount, options.RustOptions.IndentationPaddingCharacter),
             Language.TypeScript => (options.TypeScriptOptions.IndentationCharacterAmount, options.TypeScriptOptions.IndentationPaddingCharacter),
+            Language.Go => (options.GoOptions.IndentationCharacterAmount, options.GoOptions.IndentationPaddingCharacter),
             _ => (options.CSharpOptions.IndentationCharacterAmount, options.CSharpOptions.IndentationPaddingCharacter)
         };
     }
