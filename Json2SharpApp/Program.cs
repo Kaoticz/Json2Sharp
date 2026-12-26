@@ -74,6 +74,8 @@ internal sealed class Program
 
         // The language is always known if there are no errors.
         var rootName = NameHandler.GetRootName(rootObjectName, outputPath, inputFile, language, rules!);
+        options = options with { DartOptions = options.DartOptions with { FileName = OutputHandler.GetFileName(outputPath, language) } };
+
         var inputSuccessful = InputHandler.Handle(inputFile, rootName, jsonString, options, out var typeDefinition);
 
         if (inputSuccessful is null)

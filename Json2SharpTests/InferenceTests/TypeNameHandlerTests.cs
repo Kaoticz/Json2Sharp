@@ -32,8 +32,13 @@ public sealed class TypeNameHandlerTests
                 "toy|Object|cats|Toy",
                 "sizes|ArrayElement|cats/toy|SizesItem",
                 "!!|ArrayElement||Item",
-                // Go also fixes the names that would not be exported.
-                (language is Language.Go) ? "1st|Object||X1st" : "1st|Object||1st"
+                // Go also fixes the names that would not be exported, and Dart the ones that would be private.
+                language switch
+                {
+                    Language.Go => "1st|Object||X1st",
+                    Language.Dart => "1st|Object||Type1st",
+                    _ => "1st|Object||1st"
+                }
             ],
             GetContexts(language, input)
         );
@@ -85,10 +90,13 @@ public sealed class TypeNameHandlerTests
     [MemberData(nameof(Languages))]
     internal void FixedResultTest(Language language)
     {
-        Assert.Contains(" Type", Parse(""));
-        Assert.Contains(" Type", Parse(null!));
-        Assert.Contains(" Type", Parse("_"));
-        Assert.Contains(" _1st", Parse("1st"));
+        // Dart has a type with this name, and names that start with an underscore are private.
+        var prefix = (language is Language.Dart) ? "Root" : string.Empty;
+
+        Assert.Contains($" {prefix}Type", Parse(""));
+        Assert.Contains($" {prefix}Type", Parse(null!));
+        Assert.Contains($" {prefix}Type", Parse("_"));
+        Assert.Contains($" {prefix}_1st", Parse("1st"));
         Assert.Contains(" RootRoot", Parse("Root"));
         Assert.Contains(" Rootfor", Parse("for"));
 
@@ -142,7 +150,8 @@ public sealed class TypeNameHandlerTests
             PythonOptions = new() { TypeNameHandler = handler },
             RustOptions = new() { TypeNameHandler = handler },
             TypeScriptOptions = new() { TypeNameHandler = handler },
-            GoOptions = new() { TypeNameHandler = handler }
+            GoOptions = new() { TypeNameHandler = handler },
+            DartOptions = new() { TypeNameHandler = handler }
         };
     }
 }

@@ -15,6 +15,7 @@ internal static class SharedStatics
     public static ChoiceGroup<Language> Languages { get; } = new(
         "Language",
         (Language.CSharp, ["cs", "csharp"]),
+        (Language.Dart, ["dart"]),
         (Language.Go, ["go", "golang"]),
         (Language.Java, ["java"]),
         (Language.Kotlin, ["kt", "kotlin"]),
@@ -93,6 +94,7 @@ internal static class SharedStatics
     public static FrozenDictionary<Language, IReadOnlyList<ConfigGroup>> LanguageGroups { get; } = new Dictionary<Language, IReadOnlyList<ConfigGroup>>()
     {
         [Language.CSharp] = [Languages, .. CSharpStatics.Groups, DateDetection, GuidDetection, DurationDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, IndentationAmount],
+        [Language.Dart] = [Languages, .. DartStatics.Groups, DateDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, DartStatics.IndentationAmount],
         [Language.Go] = [Languages, .. GoStatics.Groups, DateDetection, GuidDetection, TypeMerging, DictionaryDetection, DictionaryNames, GoStatics.IndentationCharacters, GoStatics.IndentationAmount],
         [Language.Java] = [Languages, .. JavaStatics.Groups, DateDetection, GuidDetection, DurationDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, IndentationAmount],
         [Language.Kotlin] = [Languages, .. KotlinStatics.Groups, DateDetection, GuidDetection, DurationDetection, TypeMerging, DictionaryDetection, DictionaryNames, IndentationCharacters, IndentationAmount],

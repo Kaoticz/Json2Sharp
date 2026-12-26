@@ -46,6 +46,7 @@ internal sealed class ConfigHandler
                 RustOptions = (language is Language.Rust) ? ParseRustOptions(tokens) : new(),
                 TypeScriptOptions = (language is Language.TypeScript) ? ParseTypeScriptOptions(tokens) : new(),
                 GoOptions = (language is Language.Go) ? ParseGoOptions(tokens) : new(),
+                DartOptions = (language is Language.Dart) ? ParseDartOptions(tokens) : new(),
             };
 
         return result is not null;
@@ -59,13 +60,14 @@ internal sealed class ConfigHandler
     /// <returns>The rules of the language.</returns>
     public static LanguageRules GetLanguageRules(IReadOnlyList<string> tokens, Language language)
     {
-        // Only the names of Go, Kotlin and Rust depend on the options.
+        // Only the names of Dart, Go, Kotlin and Rust depend on the options.
         return Json2Sharp.GetLanguageRules(new()
         {
             TargetLanguage = language,
             KotlinOptions = new() { SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens) },
             RustOptions = new() { SerializationFramework = RustStatics.SerializationFrameworks.GetValue(tokens) },
-            GoOptions = new() { Visibility = GoStatics.Visibilities.GetValue(tokens) }
+            GoOptions = new() { Visibility = GoStatics.Visibilities.GetValue(tokens) },
+            DartOptions = new() { SerializationLibrary = DartStatics.SerializationLibraries.GetValue(tokens) }
         });
     }
 
@@ -461,6 +463,33 @@ internal sealed class ConfigHandler
             DetectDates = SharedStatics.DateDetection.GetValue(tokens),
             DetectGuids = SharedStatics.GuidDetection.GetValue(tokens),
             IndentationCharacterAmount = indentationAmount.GetValue(tokens),
+            IndentationPaddingCharacter = indentationCharacter
+        };
+    }
+
+    /// <summary>
+    /// Parse the Dart options.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The parsed Dart options.</returns>
+    private static Json2SharpDartOptions ParseDartOptions(IReadOnlyList<string> tokens)
+    {
+        var indentationCharacter = SharedStatics.IndentationCharacters.GetValue(tokens);
+
+        // The default amount is meant for spaces. Two tabs are never what the user wants, so they have to be explicit.
+        var indentationAmount = (indentationCharacter is IndentationCharacterType.Tab && SharedStatics.IndentationAmount.Find(tokens).Count is 0)
+            ? 1
+            : DartStatics.IndentationAmount.GetValue(tokens);
+
+        return new()
+        {
+            SerializationLibrary = DartStatics.SerializationLibraries.GetValue(tokens),
+            IsMutable = DartStatics.Mutabilities.GetValue(tokens),
+            MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
+            DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
+            DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
+            DetectDates = SharedStatics.DateDetection.GetValue(tokens),
+            IndentationCharacterAmount = indentationAmount,
             IndentationPaddingCharacter = indentationCharacter
         };
     }

@@ -48,6 +48,26 @@ internal sealed class OutputHandler
     }
 
     /// <summary>
+    /// Gets the name of the file that <see cref="HandleAsync(string?, string, Language)"/> creates.
+    /// </summary>
+    /// <param name="destinationPath">The path where the file should be created or <see langword="null"/> if there is no file.</param>
+    /// <param name="language">The language of the output.</param>
+    /// <returns>The name without the extension of the language or <see langword="null"/> if there is no file.</returns>
+    public static string? GetFileName(string? destinationPath, Language language)
+    {
+        if (string.IsNullOrWhiteSpace(destinationPath))
+            return null;
+
+        // The file only keeps the extension that was typed if its casing is the right one.
+        var fileName = Path.GetFileName(destinationPath);
+        var fileExtension = language.GetLanguageFileExtension();
+
+        return (fileName.EndsWith(fileExtension, StringComparison.Ordinal))
+            ? fileName[..^fileExtension.Length]
+            : fileName;
+    }
+
+    /// <summary>
     /// Prints a message to stderr with the specified color.
     /// </summary>
     /// <param name="errorMessage">The message to be printed.</param>

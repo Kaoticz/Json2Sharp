@@ -145,6 +145,14 @@ public sealed class TextDetectionTests
             ["\"uuid\"\n", "GUID      uuid.UUID\n", "Guids     [][]uuid.UUID\n"],
             [],
             "{0,-9} string\n"
+        ),
+        // GUIDs are always text
+        ["Dart"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.Dart, DartOptions = new() { DetectDates = x, DetectGuids = y } },
+            ["DateTime day;", "DateTime local;", "DateTime instant;", "List<List<DateTime>> days;"],
+            [],
+            [],
+            "String {0};"
         )
     };
 
@@ -214,6 +222,7 @@ public sealed class TextDetectionTests
             "Zod" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } },
             "Go" => new() { TargetLanguage = Language.Go },
             "Go without tags" => new() { TargetLanguage = Language.Go, GoOptions = new() { StructTag = GoStructTag.None } },
+            "Dart" => new() { TargetLanguage = Language.Dart },
             _ => new() { TargetLanguage = Language.Rust }
         };
     }

@@ -48,4 +48,9 @@ public sealed record Json2SharpOptions
     /// Parsing options for the Go language.
     /// </summary>
     public Json2SharpGoOptions GoOptions { get; init; } = new();
+
+    /// <summary>
+    /// Parsing options for the Dart language.
+    /// </summary>
+    public Json2SharpDartOptions DartOptions { get; init; } = new();
 }

@@ -28,7 +28,8 @@ public sealed class OutputFileTests
         ["TypeScriptInterface.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.Interface } },
         ["TypeScriptTypeAlias.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.TypeAlias } },
         ["TypeScriptZod.ts"] = static x => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TypeNameHandler = x, TargetType = TypeScriptObjectType.Zod } },
-        ["GoStruct.go"] = static x => new() { TargetLanguage = Language.Go, GoOptions = new() { TypeNameHandler = x } }
+        ["GoStruct.go"] = static x => new() { TargetLanguage = Language.Go, GoOptions = new() { TypeNameHandler = x } },
+        ["DartJsonSerializable.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x } }
     };
 
     /// <summary>

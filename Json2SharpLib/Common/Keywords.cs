@@ -92,4 +92,23 @@ internal static class Keywords
         "break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "for", "func", "go",
         "goto", "if", "import", "interface", "map", "package", "range", "return", "select", "struct", "switch", "type", "var"
     }.ToFrozenSet();
+
+    /// <summary>
+    /// The collection of reserved Dart words, which cannot be used as identifiers. Built-in identifiers are not included.
+    /// </summary>
+    public static FrozenSet<string> Dart { get; } = new[]
+    {
+        "assert", "break", "case", "catch", "class", "const", "continue", "default", "do", "else", "enum", "extends", "false",
+        "final", "finally", "for", "if", "in", "is", "new", "null", "rethrow", "return", "super", "switch", "this", "throw",
+        "true", "try", "var", "void", "while", "with"
+    }.ToFrozenSet();
+
+    /// <summary>
+    /// The collection of built-in Dart identifiers. They can be the name of a member, but not the name of a type.
+    /// </summary>
+    public static FrozenSet<string> DartBuiltIn { get; } = new[]
+    {
+        "abstract", "as", "covariant", "deferred", "dynamic", "export", "extension", "external", "factory", "Function", "get",
+        "implements", "import", "interface", "late", "library", "mixin", "operator", "part", "required", "set", "static", "typedef"
+    }.ToFrozenSet();
 }

@@ -38,5 +38,10 @@ public enum Language : byte
     /// <summary>
     /// The Go language.
     /// </summary>
-    Go
+    Go,
+
+    /// <summary>
+    /// The Dart language.
+    /// </summary>
+    Dart
 }

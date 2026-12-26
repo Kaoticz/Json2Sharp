@@ -35,6 +35,7 @@ public sealed class ConfigHandlerTests
     [InlineData("typescript", Language.TypeScript)]
     [InlineData("go", Language.Go)]
     [InlineData("golang", Language.Go)]
+    [InlineData("dart", Language.Dart)]
     public void LanguageParsing(string langArg, Language expectedLanguage)
     {
         var result = ConfigHandler.Handle([langArg], out var options, out _);
@@ -373,13 +374,52 @@ public sealed class ConfigHandlerTests
     {
         var errors = ParseInvalid("go bogus");
 
-        Assert.Contains("  Language: cs, csharp (default); go, golang; java; kt, kotlin; py, python; rs, rust; ts, typescript", errors);
+        Assert.Contains("  Language: cs, csharp (default); dart; go, golang; java; kt, kotlin; py, python; rs, rust; ts, typescript", errors);
         Assert.Contains("  Tags: json (default); noann, noannotation", errors);
         Assert.Contains("  Visibility: exported (default); unexported", errors);
         Assert.Contains("  Package name: package: followed by the name of the package, case-sensitive (default: package:main)", errors);
         Assert.Contains("  Indentation character: tab (default); space", errors);
         Assert.Contains("  Indentation amount: ind: followed by a number from 0 to 16 (default: ind:1 with tabs, ind:4 with spaces)", errors);
         Assert.DoesNotContain(errors, x => x.Contains("duration", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("dart", DartSerializationLibrary.JsonSerializable)]
+    [InlineData("dart jsonserializable", DartSerializationLibrary.JsonSerializable)]
+    [InlineData("dart Json_Serializable", DartSerializationLibrary.JsonSerializable)]
+    public void DartSerializationLibraryParsing(string args, DartSerializationLibrary expectedLibrary)
+        => Assert.Equal(expectedLibrary, ParseValid(args).DartOptions.SerializationLibrary);
+
+    [Theory]
+    [InlineData("dart", false, true)]
+    [InlineData("dart final date", false, true)]
+    [InlineData("dart Mutable NoDate", true, false)]
+    public void DartTokenParsing(string args, bool expectedMutable, bool expectedDates)
+    {
+        var options = ParseValid(args).DartOptions;
+        Assert.Equal((expectedMutable, expectedDates), (options.IsMutable, options.DetectDates));
+    }
+
+    [Theory]
+    [InlineData("dart", 2, IndentationCharacterType.Space)]
+    [InlineData("dart space", 2, IndentationCharacterType.Space)]
+    [InlineData("dart ind:4", 4, IndentationCharacterType.Space)]
+    [InlineData("dart ind:0", 0, IndentationCharacterType.Space)]
+    [InlineData("dart tab", 1, IndentationCharacterType.Tab)]
+    [InlineData("TAB dart IND:2", 2, IndentationCharacterType.Tab)]
+    public void DartIndentationParsing(string args, int expectedAmount, IndentationCharacterType expectedCharacter)
+        => Assert.Equal((expectedAmount, expectedCharacter), GetIndentation(ParseValid(args)));
+
+    [Fact]
+    public void DartValidOptionsAreListed()
+    {
+        var errors = ParseInvalid("dart bogus");
+
+        Assert.Contains("  Serialization: jsonserializable, json_serializable (default)", errors);
+        Assert.Contains("  Mutability: final (default); mutable", errors);
+        Assert.Contains("  Indentation character: space (default); tab", errors);
+        Assert.Contains("  Indentation amount: ind: followed by a number from 0 to 16 (default: ind:2 with spaces, ind:1 with tabs)", errors);
+        Assert.DoesNotContain(errors, x => x.Contains("duration", StringComparison.OrdinalIgnoreCase) || x.Contains("GUID", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -390,6 +430,7 @@ public sealed class ConfigHandlerTests
     [InlineData("rs")]
     [InlineData("ts")]
     [InlineData("go")]
+    [InlineData("dart")]
     public void TypeMergingParsing(string language)
     {
         Assert.False(GetOptions(ParseValid(language)).MergeIdenticalTypes);
@@ -408,7 +449,7 @@ public sealed class ConfigHandlerTests
     [InlineData("dict:ind:2", true, "ind:2")]
     public void DictionaryParsing(string args, bool expectedDetection, params string[] expectedNames)
     {
-        foreach (var language in new[] { "cs", "java", "kt", "py", "rs", "ts" })
+        foreach (var language in new[] { "cs", "java", "kt", "py", "rs", "ts", "dart" })
         {
             var options = GetOptions(ParseValid($"{language} {args}".TrimEnd()));
 
@@ -461,6 +502,7 @@ public sealed class ConfigHandlerTests
     [InlineData("rs")]
     [InlineData("ts")]
     [InlineData("go")]
+    [InlineData("dart")]
     public void DefaultsMatchLibraryDefaults(string language)
     {
         var options = ParseValid(language);
@@ -473,6 +515,7 @@ public sealed class ConfigHandlerTests
         Assert.Equal(expected.RustOptions with { TypeNameHandler = options.RustOptions.TypeNameHandler }, options.RustOptions);
         Assert.Equal(expected.TypeScriptOptions with { TypeNameHandler = options.TypeScriptOptions.TypeNameHandler }, options.TypeScriptOptions);
         Assert.Equal(expected.GoOptions with { TypeNameHandler = options.GoOptions.TypeNameHandler }, options.GoOptions);
+        Assert.Equal(expected.DartOptions with { TypeNameHandler = options.DartOptions.TypeNameHandler }, options.DartOptions);
     }
 
     [Theory]
@@ -486,6 +529,7 @@ public sealed class ConfigHandlerTests
     [InlineData("rs derive:eq,hash derive:hash,eq,")]
     [InlineData("rs derive: derive:,")]
     [InlineData("rs noann noannotation")]
+    [InlineData("dart jsonserializable json_serializable")]
     [InlineData("rs noann nodate guid")]
     [InlineData("rs serde date noguid")]
     [InlineData("rs miniserde merge nodict derive:eq")]
@@ -512,6 +556,7 @@ public sealed class ConfigHandlerTests
     [InlineData("rust Bogus", "Rust")]
     [InlineData("ts Bogus", "TypeScript")]
     [InlineData("golang Bogus", "Go")]
+    [InlineData("dart Bogus", "Dart")]
     public void UnknownToken(string args, string languageName)
     {
         var errors = ParseInvalid(args);
@@ -578,6 +623,10 @@ public sealed class ConfigHandlerTests
     [InlineData("kt interface", "interface", "Kotlin", "TypeScript")]
     [InlineData("go noduration", "noduration", "Go", "C#, Java, Kotlin")]
     [InlineData("go struct", "struct", "Go", "C#")]
+    [InlineData("dart guid", "guid", "Dart", "C#, Go, Java, Kotlin, Python, Rust, TypeScript")]
+    [InlineData("dart noguid", "noguid", "Dart", "C#, Go, Java, Kotlin, Python, Rust, TypeScript")]
+    [InlineData("dart noduration", "noduration", "Dart", "C#, Java, Kotlin")]
+    [InlineData("mutable", "mutable", "C#", "Dart, TypeScript")]
     public void ForeignToken(string args, string token, string languageName, string acceptedBy)
     {
         var errors = ParseInvalid(args);
@@ -633,6 +682,9 @@ public sealed class ConfigHandlerTests
     [InlineData("go package:a package:b", "package:a", "package:b")]
     [InlineData("go package:models package:Models", "package:models", "package:Models")]
     [InlineData("date nodate", "date", "nodate")]
+    [InlineData("dart final mutable", "final", "mutable")]
+    [InlineData("dart tab space", "tab", "space")]
+    [InlineData("dart ind:2 ind:8", "ind:2", "ind:8")]
     [InlineData("merge nomerge", "merge", "nomerge")]
     [InlineData("dict nodict dict:a", "dict", "nodict")]
     [InlineData("rs guid noguid", "guid", "noguid")]
@@ -658,6 +710,7 @@ public sealed class ConfigHandlerTests
     [InlineData("ind:2147483648")]
     [InlineData("rs IND:Abc")]
     [InlineData("go ind:x")]
+    [InlineData("dart ind:x")]
     [InlineData("ind:2 ind:x")]
     public void MalformedIndentation(string args)
         => Assert.StartsWith($"Error: invalid indentation \"{args.Split(' ')[^1]}\".", Assert.Single(ParseInvalid(args)));
@@ -670,6 +723,7 @@ public sealed class ConfigHandlerTests
     [InlineData("rs")]
     [InlineData("ts")]
     [InlineData("go")]
+    [InlineData("dart")]
     public void IndentationLimit(string language)
     {
         Assert.Equal((16, (language is "go") ? IndentationCharacterType.Tab : IndentationCharacterType.Space), GetIndentation(ParseValid($"{language} ind:16")));
@@ -811,6 +865,7 @@ public sealed class ConfigHandlerTests
             Language.Rust => options.RustOptions,
             Language.TypeScript => options.TypeScriptOptions,
             Language.Go => options.GoOptions,
+            Language.Dart => options.DartOptions,
             _ => options.CSharpOptions
         };
     }
@@ -831,6 +886,7 @@ public sealed class ConfigHandlerTests
             Language.Rust => (options.RustOptions.IndentationCharacterAmount, options.RustOptions.IndentationPaddingCharacter),
             Language.TypeScript => (options.TypeScriptOptions.IndentationCharacterAmount, options.TypeScriptOptions.IndentationPaddingCharacter),
             Language.Go => (options.GoOptions.IndentationCharacterAmount, options.GoOptions.IndentationPaddingCharacter),
+            Language.Dart => (options.DartOptions.IndentationCharacterAmount, options.DartOptions.IndentationPaddingCharacter),
             _ => (options.CSharpOptions.IndentationCharacterAmount, options.CSharpOptions.IndentationPaddingCharacter)
         };
     }

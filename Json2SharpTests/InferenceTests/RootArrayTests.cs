@@ -26,7 +26,8 @@ public sealed class RootArrayTests
         ["TypeScript type alias"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } },
         ["Zod"] = new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } },
         ["Go"] = new() { TargetLanguage = Language.Go },
-        ["Go without tags"] = new() { TargetLanguage = Language.Go, GoOptions = new() { StructTag = GoStructTag.None } }
+        ["Go without tags"] = new() { TargetLanguage = Language.Go, GoOptions = new() { StructTag = GoStructTag.None } },
+        ["Dart"] = new() { TargetLanguage = Language.Dart }
     };
 
     public static TheoryData<string> Targets
@@ -50,6 +51,7 @@ public sealed class RootArrayTests
     [InlineData("Zod", "    id: z.int(),", "    extra: z.boolean().optional(),")]
     [InlineData("Go", "\tID    int   `json:\"id\"`", "\tExtra *bool `json:\"extra,omitzero\"`")]
     [InlineData("Go without tags", "\tID    int\n", "\tExtra *bool\n")]
+    [InlineData("Dart", "  final int id;", "  final bool? extra;", "    required this.id,", "    this.extra,")]
     internal void UnevenObjectsTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"id":2,"extra":true}]""", target) + '\n';
@@ -78,6 +80,7 @@ public sealed class RootArrayTests
     [InlineData("Zod", "    id: z.int().optional(),", "    name: z.string().optional(),")]
     [InlineData("Go", "\tID   *int    `json:\"id,omitzero\"`", "\tName *string `json:\"name,omitzero\"`")]
     [InlineData("Go without tags", "\tID   *int\n", "\tName *string\n")]
+    [InlineData("Dart", "  final int? id;", "  final String? name;", "    this.id,", "    this.name,")]
     internal void NoSharedKeysTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"name":"blep"}]""", target);
@@ -103,6 +106,7 @@ public sealed class RootArrayTests
     [InlineData("Zod", "    a: z.array(z.string()),", "    n: z.number(),", "    m: z.int(),", "    v: z.string().nullable(),")]
     [InlineData("Go", "\tA []string `json:\"a\"`", "\tN float64  `json:\"n\"`", "\tM int      `json:\"m\"`", "\tV *string  `json:\"v\"`")]
     [InlineData("Go without tags", "\tA []string\n", "\tN float64\n", "\tM int\n", "\tV *string\n")]
+    [InlineData("Dart", "  final List<String> a;", "  final double n;", "  final int m;", "  final String? v;", "    required this.v,")]
     internal void MergedValuesTest(string target, params string[] expectedMembers)
     {
         const string first = """{"a":["6c33ac26-953b-46bf-8a5d-a34e1b99e5df"],"n":1,"m":1,"v":null}""";

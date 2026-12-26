@@ -25,6 +25,7 @@ internal static class J2SUtils
             Language.Python => TypeAliases.PythonAliasTypes,
             Language.Java => TypeAliases.JavaAliasTypes,
             Language.Kotlin => TypeAliases.KotlinAliasTypes,
+            Language.Dart => TypeAliases.DartAliasTypes,
             _ => _emptyAliasTypes
         };
 

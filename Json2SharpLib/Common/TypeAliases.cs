@@ -90,4 +90,25 @@ internal static class TypeAliases
         [typeof(DateTimeOffset)] = "OffsetDateTime",
         [typeof(BigInteger)] = "BigInteger",
     }.ToFrozenDictionary();
+
+    /// <summary>
+    /// Maps C# CLR types to their corresponding Dart aliases. <br />
+    /// Dart has no GUIDs, and integers that don't fit in 64 bits are already read as floating point numbers.
+    /// </summary>
+    public static FrozenDictionary<Type, string> DartAliasTypes { get; } = new Dictionary<Type, string>()
+    {
+        [typeof(string)] = "String",
+        [typeof(int)] = "int",
+        [typeof(long)] = "int",
+        [typeof(uint)] = "int",
+        [typeof(ulong)] = "double",
+        [typeof(double)] = "double",
+        [typeof(decimal)] = "double",
+        [typeof(object)] = "Object?",
+        [typeof(bool)] = "bool",
+        [typeof(Guid)] = "String",
+        [typeof(DateTime)] = "DateTime",
+        [typeof(DateTimeOffset)] = "DateTime",
+        [typeof(BigInteger)] = "double",
+    }.ToFrozenDictionary();
 }

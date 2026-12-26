@@ -100,6 +100,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("Record", "ts", "TypeScript")]
     [InlineData("string", "go", "Go")]
     [InlineData("String", "go unexported", "Go")]
+    [InlineData("JsonKey", "dart", "Dart")]
+    [InlineData("_a", "dart", "Dart")]
     internal async Task InvalidNameTestAsync(string name, string config, string languageName)
     {
         // The input is not valid, but the name must be checked first.
@@ -142,6 +144,37 @@ public sealed class CliProcessTests : IDisposable
 
         Assert.Equal((0, string.Empty), (exitCode, stderr));
         Assert.Contains($"pub struct {expectedName} {{", stdout);
+    }
+
+    [Theory]
+    // The name of the file is used exactly as it was typed, except for its extension
+    [InlineData("my-file", null, "my-file.dart", "part 'my-file.g.dart';", "class MyFile {")]
+    [InlineData("My.Model.dart", null, "My.Model.dart", "part 'My.Model.g.dart';", "class MyModel {")]
+    [InlineData("person.dart", "Human", "person.dart", "part 'person.g.dart';", "class Human {")]
+    [InlineData("thing.DART", null, "thing.DART.dart", "part 'thing.DART.g.dart';", "class Thing {")]
+    [InlineData("it's $5.dart", null, "it's $5.dart", "part 'it\\'s \\$5.g.dart';", "class ItS5 {")]
+    internal async Task DartOutputNameTestAsync(string fileName, string? name, string expectedFileName, string expectedPart, string expectedClass)
+    {
+        string[] nameArguments = (name is null) ? [] : ["-n", name];
+        var (exitCode, _, stderr) = await RunAsync(null, ["-j", """{"a":1}""", "-c", "dart", "-o", Path.Combine(_directory, "folder", fileName), .. nameArguments]);
+        var output = await File.ReadAllTextAsync(Path.Combine(_directory, "folder", expectedFileName), TestContext.Current.CancellationToken);
+
+        Assert.Equal((0, string.Empty), (exitCode, stderr));
+        Assert.Contains(expectedPart, output);
+        Assert.Contains(expectedClass, output);
+    }
+
+    [Fact]
+    internal async Task DartInputTestAsync()
+    {
+        var inputFile = Path.Combine(_directory, "my-input.json");
+        await File.WriteAllTextAsync(inputFile, """{"a":1}""", TestContext.Current.CancellationToken);
+
+        // Without an output file, the name comes from the root type, never from the input file.
+        Assert.Contains("part 'root.g.dart';", (await RunAsync("""{"a":1}""", "-c", "dart")).Stdout);
+        Assert.Contains("part 'root.g.dart';", (await RunAsync(null, "-j", """{"a":1}""", "-c", "dart")).Stdout);
+        Assert.Contains("part 'my_input.g.dart';", (await RunAsync(null, "-i", inputFile, "-c", "dart")).Stdout);
+        Assert.Contains("part 'some_name.g.dart';", (await RunAsync(null, "-i", inputFile, "-c", "dart", "-n", "SomeName")).Stdout);
     }
 
     [Fact]
@@ -276,6 +309,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("Thing.cs", ".cs", "ts", "TypeScript")]
     [InlineData("Thing.go", ".go", "cs", "C#")]
     [InlineData("Thing.rs", ".rs", "golang", "Go")]
+    [InlineData("Thing.dart", ".dart", "cs", "C#")]
+    [InlineData("Thing.go", ".go", "dart", "Dart")]
     internal async Task MismatchedExtensionTestAsync(string fileName, string extension, string? config, string languageName)
     {
         var outputPath = Path.Combine(_directory, "folder", fileName);
@@ -297,6 +332,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("Foo.ts", "Foo.ts", "ts type")]
     [InlineData("Foo", "Foo.go", "go")]
     [InlineData("Foo.go", "Foo.go", "golang")]
+    [InlineData("Foo", "Foo.dart", "dart")]
+    [InlineData("Foo.dart", "Foo.dart", "dart")]
     [InlineData("Foo.cs", "Foo.cs", "cs")]
     [InlineData("Foo.CS", "Foo.CS.cs", "cs")]
     internal async Task AcceptedExtensionTestAsync(string fileName, string expectedFileName, string config)

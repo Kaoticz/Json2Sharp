@@ -1,5 +1,6 @@
 using Json2SharpLib.Emitters.Abstractions;
 using Json2SharpLib.Emitters.CSharp;
+using Json2SharpLib.Emitters.Dart;
 using Json2SharpLib.Emitters.Go;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Emitters.Python;
@@ -671,6 +672,7 @@ public static class Json2Sharp
                 => new TypeScriptZodEmitter(options.TypeScriptOptions),
             Language.TypeScript => new TypeScriptTypeEmitter(options.TypeScriptOptions),
             Language.Go => new GoStructEmitter(options.GoOptions),
+            Language.Dart => new DartJsonSerializableEmitter(options.DartOptions),
             _ => throw new UnreachableException($"Emitter for language {options.TargetLanguage} was not implemented."),
         };
     }

@@ -18,22 +18,29 @@ public sealed class NameHandlerTests
         Assert.Equal("MyFile", GetInputName("my file"));
         Assert.Equal("Class", GetInputName("class.json"));
 
-        // Go names that start with an underscore are not exported.
-        var digitPrefix = (language is Language.Go) ? 'X' : '_';
+        // Names that start with an underscore are not exported in Go and are private in Dart.
+        var digitPrefix = language switch
+        {
+            Language.Go => "X",
+            Language.Dart => "Type",
+            _ => "_"
+        };
+
         Assert.Equal(digitPrefix + "2024", GetInputName("2024.json"));
         Assert.Equal(digitPrefix + "1stFile", GetInputName("1st-file.json"));
 
         // Several dots and characters outside of ASCII
         Assert.Equal("MyDataV2", GetInputName("my.data.v2.json"));
-        Assert.Equal("Café日本", GetInputName("café-日本.json"));
-        Assert.Equal("Café", GetInputName("cafe\u0301.json"));
+        Assert.Equal((language is Language.Dart) ? "Cafe" : "Café日本", GetInputName("café-日本.json"));
+        Assert.Equal((language is Language.Dart) ? "Cafe" : "Café", GetInputName("cafe\u0301.json"));
         Assert.Equal("AB", GetInputName("a🚀b.json"));
         Assert.Equal("AB", GetInputName("a\ud83db.json"));
 
-        // No usable characters
-        Assert.Equal("Type", GetInputName("---.json"));
-        Assert.Equal("Type", GetInputName(".json"));
-        Assert.Equal("Type", GetInputName("_"));
+        // No usable characters. Dart already has a type with this name.
+        var blankName = (language is Language.Dart) ? "RootType" : "Type";
+        Assert.Equal(blankName, GetInputName("---.json"));
+        Assert.Equal(blankName, GetInputName(".json"));
+        Assert.Equal(blankName, GetInputName("_"));
 
         string GetInputName(string fileName)
             => GetName(language, null, null, fileName);
@@ -49,6 +56,9 @@ public sealed class NameHandlerTests
     [InlineData(Language.Rust, "self.json", "RootSelf")]
     [InlineData(Language.TypeScript, "record.json", "RootRecord")]
     [InlineData(Language.TypeScript, "object.json", "RootObject")]
+    [InlineData(Language.Dart, "string.json", "RootString")]
+    [InlineData(Language.Dart, "json-key.json", "RootJsonKey")]
+    [InlineData(Language.Dart, "日本.json", "RootType")]
     // Only reserved in some of the languages
     [InlineData(Language.Rust, "list.json", "List")]
     [InlineData(Language.CSharp, "none.json", "None")]
@@ -89,6 +99,7 @@ public sealed class NameHandlerTests
     [InlineData(Language.Python, "my-file", "MyFile")]
     [InlineData(Language.TypeScript, "my-file.ts", "MyFile")]
     [InlineData(Language.Go, "my-file.go", "MyFile")]
+    [InlineData(Language.Dart, "my-file.dart", "MyFile")]
     // These paths don't have the extension of the language, so it is added to them
     [InlineData(Language.CSharp, "My.Model", "MyModel")]
     [InlineData(Language.CSharp, "My.Model.cs", "MyModel")]
