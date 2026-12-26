@@ -164,6 +164,14 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     }
 
     /// <summary>
+    /// Gets the final name of the root type. Most languages use it exactly as it was provided.
+    /// </summary>
+    /// <param name="typeName">The name provided by the user.</param>
+    /// <returns>The name of the root type.</returns>
+    public virtual string GetRootTypeName(string typeName)
+        => typeName;
+
+    /// <summary>
     /// Converts text to the default naming convention of types.
     /// </summary>
     /// <param name="text">The text, which can have any character.</param>
@@ -209,7 +217,7 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
         => typeName;
 
     /// <summary>
-    /// Checks if a generated type can have the specified name without any changes.
+    /// Checks if the root type can have the specified name.
     /// </summary>
     /// <param name="typeName">The name of the type.</param>
     /// <returns><see langword="true"/> if the name is an identifier and is not reserved, <see langword="false"/> otherwise.</returns>
@@ -218,7 +226,7 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
         return IsIdentifier(typeName)
             && NormalizeTypeName(typeName) is var normalizedName
             && IsIdentifier(normalizedName)
-            && !IsReservedTypeName(normalizedName);
+            && !IsReservedTypeName(GetRootTypeName(normalizedName));
     }
 
     /// <summary>

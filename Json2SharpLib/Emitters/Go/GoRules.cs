@@ -1,5 +1,6 @@
 using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
+using Json2SharpLib.Enums;
 using Json2SharpLib.Models.LanguageOptions;
 using System.Buffers;
 using System.Collections.Frozen;
@@ -38,6 +39,9 @@ internal sealed partial class GoRules(Json2SharpGoOptions options) : LanguageRul
     /// </summary>
     private static readonly SearchValues<char> _invalidTagCharacters = SearchValues.Create("\"'`\\,");
 
+    private readonly bool _hasTags = options.StructTag is GoStructTag.Json;
+    private readonly bool _isExported = options.Visibility is GoVisibility.Exported;
+
     /// <inheritdoc />
     public override string LanguageName
         => "Go";
@@ -60,7 +64,7 @@ internal sealed partial class GoRules(Json2SharpGoOptions options) : LanguageRul
 
     /// <inheritdoc />
     protected override bool HasMissingKeySyntax
-        => true;
+        => _hasTags;
 
     /// <summary>
     /// Checks if a struct tag can represent the specified JSON key.
@@ -105,16 +109,35 @@ internal sealed partial class GoRules(Json2SharpGoOptions options) : LanguageRul
     public override string GetDefaultTypeName(string text, string suffix = "")
     {
         var name = GoNaming.ToPascalCase(text) + suffix;
-        return (name.Length is 0) ? name : GoNaming.ToExported(name);
+
+        // The name given to blank names is exported.
+        if (name.Length is 0)
+            name = TypeNaming.BlankTypeName;
+
+        return (_isExported) ? GoNaming.ToExported(name) : GoNaming.ToUnexported(name);
     }
 
     /// <inheritdoc />
+    public override string GetRootTypeName(string typeName)
+        => (_isExported) ? typeName : GoNaming.ToUnexported(typeName);
+
+    /// <inheritdoc />
     public override string AddTypeNamePrefix(string prefix, string typeName)
-        => ((GoNaming.IsExported(typeName)) ? GoNaming.ToExported(prefix) : prefix) + typeName;
+    {
+        // The prefix must not change the visibility of names that already have the right one.
+        // Other names can only come from the user, so they are kept as they are.
+        return (GoNaming.IsExported(typeName) != _isExported) ? prefix + typeName
+            : (_isExported) ? GoNaming.ToExported(prefix) + typeName
+            : GoNaming.ToUnexported(prefix) + GoNaming.CapitalizeStart(typeName);
+    }
 
     /// <inheritdoc />
     protected override string ConvertMemberName(string jsonName)
-        => GetDefaultTypeName(jsonName);
+    {
+        // Fields are always exported, because JSON ignores the ones that are not.
+        var name = GoNaming.ToPascalCase(jsonName);
+        return (name.Length is 0) ? name : GoNaming.ToExported(name);
+    }
 
     /// <inheritdoc />
     protected override string GetTypeCode(InferredType type, string innermostName)
@@ -130,7 +153,7 @@ internal sealed partial class GoRules(Json2SharpGoOptions options) : LanguageRul
 
     /// <inheritdoc />
     protected override bool IsIdentifierStart(Rune character)
-        => character.Value is '_' || Rune.IsLetter(character);
+        => GoNaming.IsIdentifierStart(character);
 
     /// <inheritdoc />
     protected override bool IsIdentifierPart(Rune character)

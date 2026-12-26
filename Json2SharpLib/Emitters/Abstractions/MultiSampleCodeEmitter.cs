@@ -31,7 +31,7 @@ internal abstract class MultiSampleCodeEmitter(LanguageRules rules) : IMultiSamp
         foreach (var sample in samples)
             shape.Add(sample);
 
-        var root = shape.ToObject(objectName) ?? throw new InvalidOperationException("The samples have no keys.");
+        var root = shape.ToObject(Rules.GetRootTypeName(objectName)) ?? throw new InvalidOperationException("The samples have no keys.");
 
         return Emit(TypeNaming.AssignTypeNames(root, Rules));
     }

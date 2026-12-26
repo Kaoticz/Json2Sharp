@@ -63,6 +63,26 @@ public sealed class NameHandlerTests
         => Assert.Equal(expectedName, GetName(language, null, null, fileName));
 
     [Theory]
+    [InlineData("my-file.json", "myFile")]
+    [InlineData("url_info.json", "urlInfo")]
+    [InlineData("ID.json", "id")]
+    [InlineData("2024.json", "_2024")]
+    [InlineData("日本.json", "日本")]
+    // Reserved names
+    [InlineData("string.json", "rootString")]
+    [InlineData("time.json", "rootTime")]
+    [InlineData("---.json", "rootType")]
+    [InlineData(null, "Root")]
+    internal void UnexportedFileNameTest(string? fileName, string expectedName)
+    {
+        var rules = ConfigHandler.GetLanguageRules(["go", "unexported"], Language.Go);
+        var name = NameHandler.GetRootName(null, null, (fileName is null) ? null : new(fileName), Language.Go, rules);
+
+        Assert.Equal(expectedName, name);
+        Assert.True(rules.IsValidTypeName(name));
+    }
+
+    [Theory]
     [InlineData(Language.CSharp, "folder/my-file.cs", "MyFile")]
     [InlineData(Language.CSharp, "my-file.CS", "MyFile")]
     [InlineData(Language.Python, "my-file.py", "MyFile")]

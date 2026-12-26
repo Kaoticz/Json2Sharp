@@ -323,6 +323,42 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("go", GoStructTag.Json, GoVisibility.Exported, "main")]
+    [InlineData("go json exported package:main", GoStructTag.Json, GoVisibility.Exported, "main")]
+    [InlineData("go noann", GoStructTag.None, GoVisibility.Exported, "main")]
+    [InlineData("go NoAnnotation", GoStructTag.None, GoVisibility.Exported, "main")]
+    [InlineData("go unexported", GoStructTag.Json, GoVisibility.Unexported, "main")]
+    [InlineData("go package:models", GoStructTag.Json, GoVisibility.Exported, "models")]
+    [InlineData("go noann UNEXPORTED PACKAGE:myModels", GoStructTag.None, GoVisibility.Unexported, "myModels")]
+    // Repeated names and names that are not keywords
+    [InlineData("go package:Models Package:Models", GoStructTag.Json, GoVisibility.Exported, "Models")]
+    [InlineData("go package:日本_2", GoStructTag.Json, GoVisibility.Exported, "日本_2")]
+    [InlineData("go package:Type", GoStructTag.Json, GoVisibility.Exported, "Type")]
+    public void GoTokenParsing(string args, GoStructTag expectedTag, GoVisibility expectedVisibility, string expectedPackage)
+    {
+        var options = ParseValid(args).GoOptions;
+        Assert.Equal((expectedTag, expectedVisibility, expectedPackage), (options.StructTag, options.Visibility, options.PackageName));
+    }
+
+    [Theory]
+    [InlineData("go package:", "Error: \"package:\" has no name.")]
+    [InlineData("go Package:", "Error: \"Package:\" has no name.")]
+    [InlineData("go package:my-models", "Error: \"my-models\" is not a valid package name in Go.")]
+    [InlineData("go package:1a", "Error: \"1a\" is not a valid package name in Go.")]
+    [InlineData("go package:_", "Error: \"_\" is not a valid package name in Go.")]
+    [InlineData("go package:type", "Error: \"type\" is not a valid package name in Go.")]
+    [InlineData("go package:a.b package:a", "Error: \"a.b\" is not a valid package name in Go.")]
+    public void GoInvalidPackageName(string args, string expectedError)
+        => Assert.StartsWith(expectedError, Assert.Single(ParseInvalid(args)));
+
+    [Fact]
+    public void GoPackageNameWithoutLanguage()
+    {
+        Assert.Contains(ParseInvalid("cs go package:a-b"), x => x.StartsWith("Error: \"a-b\" is not a valid package name", StringComparison.Ordinal));
+        Assert.Contains("Error: the option \"package:a\" is not valid for C#. It is only valid for: Go.", ParseInvalid("package:a"));
+    }
+
+    [Theory]
     [InlineData("go", 1, IndentationCharacterType.Tab)]
     [InlineData("go tab", 1, IndentationCharacterType.Tab)]
     [InlineData("go ind:2", 2, IndentationCharacterType.Tab)]
@@ -338,6 +374,9 @@ public sealed class ConfigHandlerTests
         var errors = ParseInvalid("go bogus");
 
         Assert.Contains("  Language: cs, csharp (default); go, golang; java; kt, kotlin; py, python; rs, rust; ts, typescript", errors);
+        Assert.Contains("  Tags: json (default); noann, noannotation", errors);
+        Assert.Contains("  Visibility: exported (default); unexported", errors);
+        Assert.Contains("  Package name: package: followed by the name of the package, case-sensitive (default: package:main)", errors);
         Assert.Contains("  Indentation character: tab (default); space", errors);
         Assert.Contains("  Indentation amount: ind: followed by a number from 0 to 16 (default: ind:1 with tabs, ind:4 with spaces)", errors);
         Assert.DoesNotContain(errors, x => x.Contains("duration", StringComparison.OrdinalIgnoreCase));
@@ -518,7 +557,9 @@ public sealed class ConfigHandlerTests
     [InlineData("py noduration", "noduration", "Python", "C#, Java, Kotlin")]
     [InlineData("rs noduration", "noduration", "Rust", "C#, Java, Kotlin")]
     [InlineData("rs duration", "duration", "Rust", "C#, Java, Kotlin")]
-    [InlineData("cs noann", "noann", "C#", "Java, Kotlin, Rust")]
+    [InlineData("cs noann", "noann", "C#", "Go, Java, Kotlin, Rust")]
+    [InlineData("rs unexported", "unexported", "Rust", "Go")]
+    [InlineData("go pub", "pub", "Go", "Rust")]
     [InlineData("cs miniserde", "miniserde", "C#", "Rust")]
     [InlineData("kt serde", "serde", "Kotlin", "Rust")]
     [InlineData("java struct", "struct", "Java", "C#")]
@@ -587,6 +628,10 @@ public sealed class ConfigHandlerTests
     [InlineData("ts unknown any", "unknown", "any")]
     [InlineData("tab space", "tab", "space")]
     [InlineData("go tab space", "tab", "space")]
+    [InlineData("go json noann", "json", "noann")]
+    [InlineData("go exported unexported", "exported", "unexported")]
+    [InlineData("go package:a package:b", "package:a", "package:b")]
+    [InlineData("go package:models package:Models", "package:models", "package:Models")]
     [InlineData("date nodate", "date", "nodate")]
     [InlineData("merge nomerge", "merge", "nomerge")]
     [InlineData("dict nodict dict:a", "dict", "nodict")]

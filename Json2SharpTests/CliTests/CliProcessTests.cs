@@ -99,6 +99,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("String", "rs", "Rust")]
     [InlineData("Record", "ts", "TypeScript")]
     [InlineData("string", "go", "Go")]
+    [InlineData("String", "go unexported", "Go")]
     internal async Task InvalidNameTestAsync(string name, string config, string languageName)
     {
         // The input is not valid, but the name must be checked first.
@@ -348,6 +349,7 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("ind:-1", "Error: invalid indentation \"ind:-1\".")]
     [InlineData("ind:17", "Error: invalid indentation \"ind:17\". The amount must be a whole number from 0 to 16.")]
     [InlineData("rust derive:Copy", "Error: unknown Rust trait \"Copy\".")]
+    [InlineData("go package:my-models", "Error: \"my-models\" is not a valid package name in Go.")]
     [InlineData("rs miniserde nodate", "Error: \"nodate\" has no effect with \"miniserde\"")]
     [InlineData("struct sealed", "Error: \"sealed\" has no effect with \"struct\"")]
     [InlineData("ts nodate", "Error: \"nodate\" has no effect on interfaces and type aliases")]

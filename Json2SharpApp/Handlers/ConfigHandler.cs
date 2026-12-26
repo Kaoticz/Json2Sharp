@@ -25,9 +25,9 @@ internal sealed class ConfigHandler
     /// <returns><see langword="true"/> if the options were parsed successfully, <see langword="false"/> otherwise.</returns>
     public static bool Handle(IReadOnlyList<string> options, [NotNullWhen(true)] out Json2SharpOptions? result, out IReadOnlyList<string> errors)
     {
-        // Repeated options are allowed. The names of dictionaries are the only options that are case-sensitive.
+        // Repeated options are allowed. Only the names of dictionaries and packages are case-sensitive.
         var tokens = options
-            .DistinctBy(x => (SharedStatics.DictionaryNames.Contains(x)) ? x : x.ToUpperInvariant(), StringComparer.Ordinal)
+            .DistinctBy(x => (SharedStatics.DictionaryNames.Contains(x) || GoStatics.PackageName.Contains(x)) ? x : x.ToUpperInvariant(), StringComparer.Ordinal)
             .ToArray();
 
         errors = (SharedStatics.Languages.TryGetValue(tokens, out var language))
@@ -59,12 +59,13 @@ internal sealed class ConfigHandler
     /// <returns>The rules of the language.</returns>
     public static LanguageRules GetLanguageRules(IReadOnlyList<string> tokens, Language language)
     {
-        // Only the reserved names of Kotlin and Rust depend on the options.
+        // Only the names of Go, Kotlin and Rust depend on the options.
         return Json2Sharp.GetLanguageRules(new()
         {
             TargetLanguage = language,
             KotlinOptions = new() { SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens) },
-            RustOptions = new() { SerializationFramework = RustStatics.SerializationFrameworks.GetValue(tokens) }
+            RustOptions = new() { SerializationFramework = RustStatics.SerializationFrameworks.GetValue(tokens) },
+            GoOptions = new() { Visibility = GoStatics.Visibilities.GetValue(tokens) }
         });
     }
 
@@ -137,7 +138,8 @@ internal sealed class ConfigHandler
             CreateConflictError(SharedStatics.Languages.Name, SharedStatics.Languages.GetConflicts(tokens)),
             .. tokens.Where(x => GetLanguagesThatAccept(x).Count is 0).Select(CreateUnknownTokenError),
             .. SharedStatics.IndentationAmount.Find(tokens).SelectMany(SharedStatics.IndentationAmount.GetTokenErrors),
-            .. SharedStatics.DictionaryNames.Find(tokens).SelectMany(SharedStatics.DictionaryNames.GetTokenErrors)
+            .. SharedStatics.DictionaryNames.Find(tokens).SelectMany(SharedStatics.DictionaryNames.GetTokenErrors),
+            .. GoStatics.PackageName.Find(tokens).SelectMany(GoStatics.PackageName.GetTokenErrors)
         ];
     }
 
@@ -450,6 +452,9 @@ internal sealed class ConfigHandler
 
         return new()
         {
+            StructTag = GoStatics.StructTags.GetValue(tokens),
+            Visibility = GoStatics.Visibilities.GetValue(tokens),
+            PackageName = GoStatics.PackageName.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
             DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),

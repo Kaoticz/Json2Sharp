@@ -9,6 +9,29 @@ namespace Json2SharpApp.Common;
 internal static class GoStatics
 {
     /// <summary>
+    /// Defines CLI options for struct tags.
+    /// </summary>
+    public static ChoiceGroup<GoStructTag> StructTags { get; } = new(
+        "Tags",
+        (GoStructTag.Json, ["json"]),
+        (GoStructTag.None, ["noann", "noannotation"])
+    );
+
+    /// <summary>
+    /// Defines CLI options for struct visibility.
+    /// </summary>
+    public static ChoiceGroup<GoVisibility> Visibilities { get; } = new(
+        "Visibility",
+        (GoVisibility.Exported, ["exported"]),
+        (GoVisibility.Unexported, ["unexported"])
+    );
+
+    /// <summary>
+    /// Defines the CLI option for the name of the package.
+    /// </summary>
+    public static PackageNameGroup PackageName { get; } = new();
+
+    /// <summary>
     /// Defines CLI options for the indentation character. Go uses tabs by default.
     /// </summary>
     public static ChoiceGroup<IndentationCharacterType> IndentationCharacters { get; } = new(
@@ -25,5 +48,5 @@ internal static class GoStatics
     /// <summary>
     /// Defines all option groups that are specific to Go, except for the ones that replace shared groups.
     /// </summary>
-    public static IReadOnlyList<ConfigGroup> Groups { get; } = [];
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [StructTags, Visibilities, PackageName];
 }

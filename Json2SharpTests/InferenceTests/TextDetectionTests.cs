@@ -138,6 +138,13 @@ public sealed class TextDetectionTests
             ["\"uuid\"\n", "GUID      uuid.UUID ", "Guids     [][]uuid.UUID "],
             [],
             "{0,-9} string "
+        ),
+        ["Go without tags"] = (
+            static (x, y, _) => new() { TargetLanguage = Language.Go, GoOptions = new() { StructTag = GoStructTag.None, DetectDates = x, DetectGuids = y } },
+            ["\"time\"\n", "Instant   time.Time\n"],
+            ["\"uuid\"\n", "GUID      uuid.UUID\n", "Guids     [][]uuid.UUID\n"],
+            [],
+            "{0,-9} string\n"
         )
     };
 
@@ -206,6 +213,7 @@ public sealed class TextDetectionTests
             "TypeScript type alias" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.TypeAlias } },
             "Zod" => new() { TargetLanguage = Language.TypeScript, TypeScriptOptions = new() { TargetType = TypeScriptObjectType.Zod } },
             "Go" => new() { TargetLanguage = Language.Go },
+            "Go without tags" => new() { TargetLanguage = Language.Go, GoOptions = new() { StructTag = GoStructTag.None } },
             _ => new() { TargetLanguage = Language.Rust }
         };
     }

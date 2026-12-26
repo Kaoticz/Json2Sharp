@@ -12,6 +12,8 @@ namespace Json2SharpLib.Emitters.Go;
 /// </summary>
 internal sealed class GoStructEmitter : MultiSampleCodeEmitter
 {
+    private readonly string _packageName;
+    private readonly bool _hasTags;
     private readonly string _indentationPadding;
 
     /// <summary>
@@ -20,6 +22,8 @@ internal sealed class GoStructEmitter : MultiSampleCodeEmitter
     /// <param name="options">The parsing options.</param>
     internal GoStructEmitter(Json2SharpGoOptions options) : base(new GoRules(options))
     {
+        _packageName = options.PackageName;
+        _hasTags = options.StructTag is GoStructTag.Json;
         _indentationPadding = new string(
             options.IndentationPaddingCharacter is IndentationCharacterType.Space ? ' ' : '\t',
             options.IndentationCharacterAmount
@@ -31,7 +35,7 @@ internal sealed class GoStructEmitter : MultiSampleCodeEmitter
     {
         var stringBuilder = new StringBuilder();
 
-        stringBuilder.AppendLine("package main");
+        stringBuilder.AppendLine($"package {_packageName}");
         AppendImports(stringBuilder, types);
 
         foreach (var type in types)
@@ -96,14 +100,14 @@ internal sealed class GoStructEmitter : MultiSampleCodeEmitter
         foreach (var (field, identifier) in GetMembers(goStruct))
         {
             // The columns are not aligned across comments.
-            if (!GoRules.IsTagName(field.JsonName))
+            if (_hasTags && !GoRules.IsTagName(field.JsonName))
             {
                 AppendSection(stringBuilder, section);
                 section.Clear();
                 stringBuilder.AppendIndentedLine($"// The key \"{Rules.EscapeString(field.JsonName)}\" cannot be mapped by a struct tag.", _indentationPadding, 1);
             }
 
-            section.Add((identifier, Rules.GetTypeCode(field.Type), GetTag(field)));
+            section.Add((identifier, Rules.GetTypeCode(field.Type), (_hasTags) ? GetTag(field) : string.Empty));
         }
 
         AppendSection(stringBuilder, section);
@@ -121,7 +125,7 @@ internal sealed class GoStructEmitter : MultiSampleCodeEmitter
         var typeWidth = fields.Select(x => GetWidth(x.Type)).DefaultIfEmpty().Max();
 
         foreach (var (name, type, tag) in fields)
-            stringBuilder.AppendIndentedLine($"{Pad(name, nameWidth)} {Pad(type, typeWidth)} {tag}", _indentationPadding, 1);
+            stringBuilder.AppendIndentedLine((_hasTags) ? $"{Pad(name, nameWidth)} {Pad(type, typeWidth)} {tag}" : $"{Pad(name, nameWidth)} {type}", _indentationPadding, 1);
 
         static string Pad(string text, int width)
             => text + new string(' ', width - GetWidth(text));

@@ -10,7 +10,7 @@ internal static class TypeNaming
     /// <summary>
     /// The name of generated types whose requested name has no meaningful characters.
     /// </summary>
-    private const string _blankTypeName = "Type";
+    public const string BlankTypeName = "Type";
 
     /// <summary>
     /// The name of the root type when there is no better one.
@@ -145,7 +145,7 @@ internal static class TypeNaming
     /// <returns>The type name, which can be reserved.</returns>
     private static string ToTypeName(string requestedName, LanguageRules rules)
     {
-        return (IsBlank(requestedName)) ? _blankTypeName
+        return (IsBlank(requestedName)) ? BlankTypeName
             : (char.IsDigit(requestedName[0])) ? '_' + requestedName
             : rules.NormalizeTypeName(requestedName);
     }
