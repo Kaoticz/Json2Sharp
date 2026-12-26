@@ -47,6 +47,23 @@ public sealed class RootArrayTests
     }
 
     [Theory]
+    [InlineData("C# record", "int? Id", "string? Name")]
+    [InlineData("C# class", "public int? Id", "public string? Name")]
+    [InlineData("C# struct", "public int? Id", "public string? Name")]
+    [InlineData("Java record", "@Nullable Integer id", "@Nullable String name")]
+    [InlineData("Java class", "private Integer id;", "private String name;")]
+    [InlineData("Kotlin", "val id: Int? = null", "val name: String? = null")]
+    [InlineData("Python class", "id: int | None", "name: str | None", "json_dict.get('id')", "json_dict.get('name')")]
+    [InlineData("Python data class", "id: int | None", "name: str | None", "json_dict.get('id')", "json_dict.get('name')")]
+    [InlineData("Pydantic", "id: Annotated[int | None, Field(alias='id')] = None", "name: Annotated[str | None, Field(alias='name')] = None")]
+    [InlineData("Rust", "pub id: Option<i32>", "pub name: Option<String>")]
+    internal void NoSharedKeysTest(string target, params string[] expectedMembers)
+    {
+        var output = Parse("""[{"id":1},{"name":"blep"}]""", target);
+        Assert.All(expectedMembers, x => Assert.Contains(x, output));
+    }
+
+    [Theory]
     // All values of a key are taken into account
     [InlineData("C# record", "string[] A", "float N", "uint M", "string? V")]
     [InlineData("C# class", "string[] A", "float N", "uint M", "string? V")]

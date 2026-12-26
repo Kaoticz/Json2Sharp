@@ -1,6 +1,4 @@
-using Json2SharpLib;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models;
 using Json2SharpLib.Models.LanguageOptions;
 using System.Text.RegularExpressions;
 
@@ -199,21 +197,13 @@ public sealed partial class JavaInferenceTests
     /// Converts JSON data to Java, with normalized line endings. There are no annotations by default.
     /// </summary>
     private static string Parse(string input, bool useRecord, Json2SharpJavaOptions? options = null)
-    {
-        options = (options ?? _noAnnotationOptions) with { UseRecord = useRecord };
-        return Json2Sharp.Parse("Root", input, new Json2SharpOptions() { TargetLanguage = Language.Java, JavaOptions = options }).ReplaceLineEndings("\n");
-    }
+        => JavaTestUtils.Parse(input, (options ?? _noAnnotationOptions) with { UseRecord = useRecord });
 
     /// <summary>
     /// Gets the names and members of the generated types.
     /// </summary>
     private static string Summarize(string output)
-    {
-        return string.Join(
-            ' ',
-            TypeRegex().Matches(output).Select(x => $"{x.Groups[1].Value}{{{string.Join(',', MemberRegex().Matches(x.Groups[2].Value).Select(y => y.Groups[1].Value))}}}")
-        );
-    }
+        => OutputUtils.Summarize(output, TypeRegex(), MemberRegex(), " ");
 
     [GeneratedRegex(@"(?:record|class) (\w+) ?[({]\n(.*?)^[)}]", RegexOptions.Singleline | RegexOptions.Multiline)]
     private static partial Regex TypeRegex();

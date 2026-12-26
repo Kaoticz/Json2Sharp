@@ -1,7 +1,4 @@
-using Json2SharpLib;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models;
-using Json2SharpLib.Models.LanguageOptions;
 using System.Text.RegularExpressions;
 
 namespace Json2SharpTests.KotlinTests;
@@ -192,26 +189,13 @@ public sealed partial class KotlinInferenceTests
         KotlinSerializationAnnotation annotation = KotlinSerializationAnnotation.NoAnnotation,
         KotlinxTypeHandling typeHandling = KotlinxTypeHandling.Contextual
     )
-    {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.Kotlin,
-            KotlinOptions = new Json2SharpKotlinOptions() { SerializationAnnotation = annotation, KotlinxTypeHandling = typeHandling }
-        };
-
-        return Json2Sharp.Parse("Root", input, options).ReplaceLineEndings("\n");
-    }
+        => KotlinTestUtils.Parse(input, new() { SerializationAnnotation = annotation, KotlinxTypeHandling = typeHandling });
 
     /// <summary>
     /// Gets the names and members of the generated types.
     /// </summary>
     private static string Summarize(string output)
-    {
-        return string.Join(
-            ' ',
-            TypeRegex().Matches(output).Select(x => $"{x.Groups[1].Value}{{{string.Join(',', MemberRegex().Matches(x.Groups[2].Value).Select(y => $"{y.Groups[1].Value}:{y.Groups[2].Value}"))}}}")
-        );
-    }
+        => OutputUtils.Summarize(output, TypeRegex(), MemberRegex(), ":");
 
     [GeneratedRegex(@"^import (\S+)$", RegexOptions.Multiline)]
     private static partial Regex ImportRegex();

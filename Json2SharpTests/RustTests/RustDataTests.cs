@@ -1,35 +1,11 @@
 using Json2SharpLib;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models.LanguageOptions;
-using Json2SharpTests.RustTests.Models.Answers;
-using Kotz.Extensions;
 
 namespace Json2SharpTests.RustTests;
 
 public sealed class RustDataTests
 {
-    [Theory]
-    [InlineData(IntegerTypes.Input, IntegerTypes.Output)]
-    [InlineData(BoolTypes.Input, BoolTypes.Output)]
-    [InlineData(FloatTypes.Input, FloatTypes.Output)]
-    [InlineData(TextTypes.Input, TextTypes.Output)]
-    [InlineData(ArrayRoot.Input, ArrayRoot.Output)]
-    [InlineData(ObjectTypes.Input, ObjectTypes.Output)]
-    [InlineData(ArrayTypes.Input, ArrayTypes.Output)]
-    [InlineData(WeirdNameTypes.Input, WeirdNameTypes.Output)]
-    [InlineData(KeywordTypes.Input, KeywordTypes.Output)]
-    internal void OutputTest(string input, string expectedOutput)
-        => RustTestUtils.AssertOutput(expectedOutput, RustTestUtils.Parse(input));
-
-    [Fact]
-    internal void TypeHandleOutputTest()
-    {
-        var options = new Json2SharpRustOptions() { TypeNameHandler = propertyType => propertyType.ToSnakeCase() };
-        var actualOutput = RustTestUtils.Parse(CustomHandleTypes.Input, options, nameof(CustomHandleTypes).ToSnakeCase());
-
-        RustTestUtils.AssertOutput(CustomHandleTypes.Output, actualOutput);
-    }
-
     [Theory]
     [InlineData(RustVisibility.Public, "pub struct")]
     [InlineData(RustVisibility.Crate, "pub(crate) struct")]
@@ -50,13 +26,11 @@ public sealed class RustDataTests
             }
             """;
 
-        RustTestUtils.AssertOutput(expectedOutput, RustTestUtils.Parse("""{"thing":{"id":1}}""", new() { Visibility = visibility }));
+        OutputUtils.AssertOutput(expectedOutput, RustTestUtils.Parse("""{"thing":{"id":1}}""", new() { Visibility = visibility }));
     }
 
     [Theory]
-    [InlineData(IndentationCharacterType.Space, 2, "  ")]
-    [InlineData(IndentationCharacterType.Space, 0, "")]
-    [InlineData(IndentationCharacterType.Tab, 1, "\t")]
+    [MemberData(nameof(OutputUtils.Indentations), MemberType = typeof(OutputUtils))]
     internal void IndentationTest(IndentationCharacterType character, int amount, string expectedPadding)
     {
         var options = new Json2SharpRustOptions() { IndentationPaddingCharacter = character, IndentationCharacterAmount = amount };

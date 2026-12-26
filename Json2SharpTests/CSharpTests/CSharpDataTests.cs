@@ -1,178 +1,142 @@
-using Json2SharpLib;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models;
-using Json2SharpTests.CSharpTests.Models.Answers;
-using Kotz.Extensions;
 
 namespace Json2SharpTests.CSharpTests;
 
 public sealed class CSharpDataTests
 {
-    private static readonly CSharpAccessibilityLevel[] _accessibilityLevels = Enum.GetValues<CSharpAccessibilityLevel>();
-    private static readonly CSharpSetterType[] _setterTypes = Enum.GetValues<CSharpSetterType>();
-    private static readonly bool[] _boolValues = [true, false];
-
-    public static IEnumerable<object[]> GetExhaustiveTestMatrix()
-    {
-        return Enum.GetValues<CSharpObjectType>()
-            .SelectMany(_ => _accessibilityLevels, (targetType, accessibility) => new { targetType, accessibility })
-            .SelectMany(_ => _boolValues, (prev, isSealed) => new { prev.targetType, prev.accessibility, isSealed })
-            .SelectMany(_ => _boolValues, (prev, isRequired) => new { prev.targetType, prev.accessibility, prev.isSealed, isRequired })
-            .SelectMany(
-                _ => _setterTypes, 
-                (prev, setter) => new object[] 
-                { 
-                    prev.targetType, 
-                    prev.accessibility, 
-                    prev.isSealed, 
-                    prev.isRequired, 
-                    setter 
-                }
-            );
-    }
+    private const string _nestedInput = """{"thing":{"id":1}}""";
 
     [Theory]
-    [MemberData(nameof(GetExhaustiveTestMatrix))]
-    internal void ExhaustiveMatrixTest(CSharpObjectType targetType, CSharpAccessibilityLevel accessibility, bool isSealed, bool isRequired, CSharpSetterType setter)
+    [InlineData(CSharpSerializationAttribute.SystemTextJson, "using System.Text.Json.Serialization;\n\n", "[property: JsonPropertyName(\"some_id\")] ", "    [JsonPropertyName(\"some_id\")]\n")]
+    [InlineData(CSharpSerializationAttribute.NewtonsoftJson, "using Newtonsoft.Json;\n\n", "[JsonProperty(\"some_id\")] ", "    [JsonProperty(\"some_id\")]\n")]
+    [InlineData(CSharpSerializationAttribute.NoAttribute, "", "", "")]
+    internal void SerializationAttributeTest(CSharpSerializationAttribute attribute, string expectedUsing, string expectedParameterAttribute, string expectedPropertyAttribute)
     {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.CSharp,
-            CSharpOptions = new()
-            {
-                TargetType = targetType,
-                AccessibilityLevel = accessibility,
-                IsSealed = isSealed,
-                IsPropertyRequired = isRequired,
-                SetterType = setter,
-                SerializationAttribute = CSharpSerializationAttribute.SystemTextJson
-            }
-        };
-
-        // We just want to ensure it doesn't throw and generates SOMETHING for now.
-        // The more specific tests below verify exact output for common configurations.
-        var actualOutput = Json2Sharp.Parse("TestClass", BoolTypes.Input, options);
-        Assert.NotEmpty(actualOutput);
-    }
-
-    [Theory]
-    [InlineData(nameof(KeywordTypes), KeywordTypes.Input, KeywordTypes.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(KeywordTypes), KeywordTypes.Input, KeywordTypes.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.RecordPrimaryCtorOutputNoAtt, CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.RecordPrimaryCtorOutput, CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.ClassOutputNoAtt, CSharpObjectType.Class, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.StructOutput, CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.RecordPrimaryCtorOutputNoAtt, CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.RecordPrimaryCtorOutput, CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.ClassOutputNoAtt, CSharpObjectType.Class, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.StructOutput, CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.RecordPrimaryCtorOutputNoAtt, CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.RecordPrimaryCtorOutput, CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.ClassOutputNoAtt, CSharpObjectType.Class, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.StructOutput, CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.RecordPrimaryCtorOutputNoAtt, CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.RecordPrimaryCtorOutput, CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.ClassOutputNoAtt, CSharpObjectType.Class, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.StructOutput, CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.RecordPrimaryCtorOutputNoAtt, CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.RecordPrimaryCtorOutput, CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.ClassOutputNoAtt, CSharpObjectType.Class, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.StructOutput, CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.RecordPrimaryCtorOutputNoAtt, CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.RecordPrimaryCtorOutput, CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.ClassOutputNoAtt, CSharpObjectType.Class, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.StructOutput, CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(ArrayRoot), ArrayRoot.Input, ArrayRoot.RecordPrimaryCtorOutputNoAtt, CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(ArrayRoot), ArrayRoot.Input, ArrayRoot.RecordPrimaryCtorOutput, CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData(nameof(ArrayRoot), ArrayRoot.Input, ArrayRoot.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(ArrayRoot), ArrayRoot.Input, ArrayRoot.ClassOutputNoAtt, CSharpObjectType.Class, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(ArrayRoot), ArrayRoot.Input, ArrayRoot.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(ArrayRoot), ArrayRoot.Input, ArrayRoot.StructOutput, CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.RecordPrimaryCtorOutputNoAtt, CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.RecordPrimaryCtorOutput, CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.ClassOutputNoAtt, CSharpObjectType.Class, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.StructOutput, CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData("EmptyObject", "{}", "", CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData("EmptyObject", "{}", "", CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData("EmptyObject", "{}", "", CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData("EmptyObject", "{}", "", CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData("EmptyObject", "{}", "", CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    internal void OutputTest(string className, string input, string expectedOutput, CSharpObjectType targetType, CSharpSerializationAttribute serializationAttribute)
-    {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.CSharp,
-            CSharpOptions = new()
-            {
-                TargetType = targetType,
-                SerializationAttribute = serializationAttribute
-            }
-        };
-
-        var actualOutput = Json2Sharp.Parse(className, input, options);
+        Assert.Equal(
+            $"{expectedUsing}public sealed record Root(\n    {expectedParameterAttribute}int SomeId\n);",
+            Parse(CSharpObjectType.Record)
+        );
 
         Assert.Equal(
-            expectedOutput.Replace("\r", string.Empty),
-            actualOutput.Replace("\r", string.Empty)
+            $$"""{{expectedUsing}}public sealed class Root{{'\n'}}{{{'\n'}}{{expectedPropertyAttribute}}    public required int SomeId { get; init; }{{'\n'}}}""",
+            Parse(CSharpObjectType.Class)
+        );
+
+        Assert.Equal(
+            $$"""{{expectedUsing}}public readonly struct Root{{'\n'}}{{{'\n'}}{{expectedPropertyAttribute}}    public required int SomeId { get; init; }{{'\n'}}}""",
+            Parse(CSharpObjectType.Struct)
+        );
+
+        string Parse(CSharpObjectType type)
+            => CSharpTestUtils.Parse("""{"some_id":1}""", new() { TargetType = type, SerializationAttribute = attribute });
+    }
+
+    [Theory]
+    [InlineData(CSharpAccessibilityLevel.Public, "public")]
+    [InlineData(CSharpAccessibilityLevel.Internal, "internal")]
+    [InlineData(CSharpAccessibilityLevel.Protected, "protected")]
+    [InlineData(CSharpAccessibilityLevel.Private, "private")]
+    [InlineData(CSharpAccessibilityLevel.ProtectedInternal, "protected internal")]
+    [InlineData(CSharpAccessibilityLevel.PrivateProtected, "private protected")]
+    internal void AccessibilityTest(CSharpAccessibilityLevel accessibility, string expectedModifier)
+    {
+        foreach (var (type, declaration) in new[] { (CSharpObjectType.Record, "sealed record"), (CSharpObjectType.Class, "sealed class"), (CSharpObjectType.Struct, "readonly struct") })
+        {
+            var lines = CSharpTestUtils.Parse(_nestedInput, new() { TargetType = type, AccessibilityLevel = accessibility }).Split('\n');
+
+            Assert.Contains(lines, x => x.TrimEnd('(') == $"{expectedModifier} {declaration} Root");
+            Assert.Contains(lines, x => x.TrimEnd('(') == $"{expectedModifier} {declaration} Thing");
+
+            // The members are always public.
+            Assert.Equal(type is not CSharpObjectType.Record, lines.Contains("    public required int Id { get; init; }"));
+        }
+    }
+
+    [Theory]
+    [InlineData(CSharpObjectType.Record, CSharpSetterType.Init, true, "public sealed record Root(")]
+    [InlineData(CSharpObjectType.Record, CSharpSetterType.Init, false, "public record Root(")]
+    [InlineData(CSharpObjectType.Record, CSharpSetterType.Set, true, "public sealed record Root")]
+    [InlineData(CSharpObjectType.Record, CSharpSetterType.Set, false, "public record Root")]
+    [InlineData(CSharpObjectType.Class, CSharpSetterType.Init, true, "public sealed class Root")]
+    [InlineData(CSharpObjectType.Class, CSharpSetterType.Set, false, "public class Root")]
+    // Structs cannot be inherited and are only immutable without setters
+    [InlineData(CSharpObjectType.Struct, CSharpSetterType.Init, true, "public readonly struct Root")]
+    [InlineData(CSharpObjectType.Struct, CSharpSetterType.Init, false, "public readonly struct Root")]
+    [InlineData(CSharpObjectType.Struct, CSharpSetterType.Set, true, "public struct Root")]
+    [InlineData(CSharpObjectType.Struct, CSharpSetterType.Set, false, "public struct Root")]
+    internal void DeclarationTest(CSharpObjectType type, CSharpSetterType setter, bool isSealed, string expectedDeclaration)
+    {
+        var output = CSharpTestUtils.Parse(_nestedInput, new() { TargetType = type, SetterType = setter, IsSealed = isSealed }).Split('\n');
+
+        Assert.Contains(expectedDeclaration, output);
+        Assert.Contains(expectedDeclaration.Replace("Root", "Thing"), output);
+    }
+
+    [Theory]
+    [InlineData(CSharpObjectType.Class, CSharpSetterType.Init, true, "public required int A { get; init; }", "public int? B { get; init; }")]
+    [InlineData(CSharpObjectType.Class, CSharpSetterType.Init, false, "public int A { get; init; }", "public int? B { get; init; }")]
+    [InlineData(CSharpObjectType.Class, CSharpSetterType.Set, true, "public required int A { get; set; }", "public int? B { get; set; }")]
+    [InlineData(CSharpObjectType.Class, CSharpSetterType.Set, false, "public int A { get; set; }", "public int? B { get; set; }")]
+    [InlineData(CSharpObjectType.Struct, CSharpSetterType.Init, true, "public required int A { get; init; }", "public int? B { get; init; }")]
+    [InlineData(CSharpObjectType.Struct, CSharpSetterType.Set, false, "public int A { get; set; }", "public int? B { get; set; }")]
+    // Records only have a primary constructor if their properties cannot be changed
+    [InlineData(CSharpObjectType.Record, CSharpSetterType.Set, true, "public required int A { get; set; }", "public int? B { get; set; }")]
+    [InlineData(CSharpObjectType.Record, CSharpSetterType.Set, false, "public int A { get; set; }", "public int? B { get; set; }")]
+    [InlineData(CSharpObjectType.Record, CSharpSetterType.Init, true, "int A,", "int? B")]
+    [InlineData(CSharpObjectType.Record, CSharpSetterType.Init, false, "int A,", "int? B")]
+    internal void PropertyTest(CSharpObjectType type, CSharpSetterType setter, bool isRequired, string expectedMember, string expectedOptionalMember)
+    {
+        var output = CSharpTestUtils.Parse(
+            """[{"a":1,"b":2},{"a":3}]""",
+            new() { TargetType = type, SetterType = setter, IsPropertyRequired = isRequired, SerializationAttribute = CSharpSerializationAttribute.NoAttribute }
+        );
+
+        Assert.Contains($"    {expectedMember}\n", output);
+        Assert.Contains($"    {expectedOptionalMember}\n", output);
+    }
+
+    [Theory]
+    [MemberData(nameof(OutputUtils.Indentations), MemberType = typeof(OutputUtils))]
+    internal void IndentationTest(IndentationCharacterType character, int amount, string expectedPadding)
+    {
+        Assert.Contains($"{expectedPadding}[property: JsonPropertyName(\"id\")] int Id", Parse(CSharpObjectType.Record));
+
+        foreach (var type in new[] { CSharpObjectType.Class, CSharpObjectType.Struct })
+        {
+            Assert.Contains($"{expectedPadding}[JsonPropertyName(\"id\")]", Parse(type));
+            Assert.Contains($"{expectedPadding}public required int Id {{ get; init; }}", Parse(type));
+        }
+
+        string[] Parse(CSharpObjectType type)
+            => CSharpTestUtils.Parse("""{"id":1}""", new() { TargetType = type, IndentationPaddingCharacter = character, IndentationCharacterAmount = amount }).Split('\n');
+    }
+
+    [Theory]
+    [InlineData("\"2024-05-19T01:23:10Z\"", "DateTimeOffset")]
+    [InlineData("\"00:00:01\"", "TimeSpan")]
+    [InlineData("\"6c33ac26-953b-46bf-8a5d-a34e1b99e5df\"", "Guid")]
+    [InlineData("[1]", "int[]")]
+    [InlineData("18446744073709551616", "BigInteger", "using System.Numerics;\n")]
+    internal void ImportTest(string value, string expectedType, string expectedUsing = "")
+    {
+        // The other types are in the "System" namespace, which is imported by default.
+        Assert.Equal(
+            $"using System.Text.Json.Serialization;\n{expectedUsing}\npublic sealed record Root(\n    [property: JsonPropertyName(\"v\")] {expectedType} V\n);",
+            CSharpTestUtils.Parse($$"""{"v":{{value}}}""")
         );
     }
 
     [Theory]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.RecordPrimaryCtorOutputNoAtt, CSharpObjectType.Record, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.RecordPrimaryCtorOutput, CSharpObjectType.Record, CSharpSerializationAttribute.NewtonsoftJson)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.RecordOutput, CSharpObjectType.Record, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.ClassOutputNoAtt, CSharpObjectType.Class, CSharpSerializationAttribute.NoAttribute)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.ClassOutput, CSharpObjectType.Class, CSharpSerializationAttribute.SystemTextJson)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.StructOutput, CSharpObjectType.Struct, CSharpSerializationAttribute.SystemTextJson)]
-    internal void TypeHandleOutputTest(string className, string input, string expectedOutput, CSharpObjectType targetType, CSharpSerializationAttribute serializationAttribute)
+    [InlineData(CSharpObjectType.Record, "public sealed record my_some_thing(")]
+    [InlineData(CSharpObjectType.Class, "public sealed class my_some_thing")]
+    [InlineData(CSharpObjectType.Struct, "public readonly struct my_some_thing")]
+    internal void TypeNameHandlerTest(CSharpObjectType type, string expectedDeclaration)
     {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.CSharp,
+        var output = CSharpTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { TargetType = type, TypeNameHandler = static x => $"my_{x}" }, "root_name");
 
-            CSharpOptions = new()
-            {
-                TargetType = targetType,
-                SerializationAttribute = serializationAttribute,
-                TypeNameHandler = propertyType => propertyType.ToSnakeCase()
-            }
-        };
-
-        var actualOutput = Json2Sharp.Parse(className.ToSnakeCase(), input, options);
-
-        Assert.Equal(
-            expectedOutput.Replace("\r", string.Empty),
-            actualOutput.Replace("\r", string.Empty)
-        );
-    }
-
-
-    [Theory]
-    [InlineData(ArrayRoot.BadInput1)]
-    [InlineData(ArrayRoot.BadInput2)]
-    internal void FailTest(string input)
-        => Assert.Throws<InvalidOperationException>(() => Json2Sharp.Parse("Root", input));
-
-    [Theory]
-    [InlineData(ArrayRoot.UnevenInput1, "int? Id", "int? Number")]
-    [InlineData(ArrayRoot.UnevenInput2, "int? Id", "string? Name")]
-    internal void UnevenRootTest(string input, params string[] expectedParameters)
-    {
-        var output = Json2Sharp.Parse("Root", input);
-        Assert.All(expectedParameters, x => Assert.Contains(x, output));
+        // The handler does not change the name of the root or of the members.
+        Assert.Contains(" root_name", output);
+        Assert.Contains("my_some_thing SomeThing", output);
+        Assert.Contains($"\n{expectedDeclaration}\n", output);
     }
 }

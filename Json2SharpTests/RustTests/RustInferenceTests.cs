@@ -164,7 +164,7 @@ public sealed class RustInferenceTests
             }
             """;
 
-        RustTestUtils.AssertOutput(expectedOutput, RustTestUtils.Parse(input));
+        OutputUtils.AssertOutput(expectedOutput, RustTestUtils.Parse(input));
     }
 
     [Fact]
@@ -191,10 +191,10 @@ public sealed class RustInferenceTests
         var bytes = Encoding.UTF8.GetBytes(input);
         using var stream = new MemoryStream(bytes);
 
-        RustTestUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(input, options));
-        RustTestUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(stream, options));
-        RustTestUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(input.AsMemory(), options));
-        RustTestUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(new ReadOnlyMemory<byte>(bytes), options));
-        RustTestUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(new ReadOnlySequence<byte>(bytes), options));
+        OutputUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(input, options));
+        OutputUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(stream, options));
+        OutputUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(input.AsMemory(), options));
+        OutputUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(new ReadOnlyMemory<byte>(bytes), options));
+        OutputUtils.AssertOutput(expectedOutput, Json2Sharp.Parse(new ReadOnlySequence<byte>(bytes), options));
     }
 }

@@ -1,6 +1,4 @@
-using Json2SharpLib;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models;
 using Json2SharpLib.Models.LanguageOptions;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -206,10 +204,7 @@ public sealed partial class CSharpInferenceTests
     /// Converts JSON data to C#, with normalized line endings. There are no attributes by default.
     /// </summary>
     private static string Parse(string input, CSharpObjectType type, Json2SharpCSharpOptions? options = null)
-    {
-        options = (options ?? _noAttributeOptions) with { TargetType = type };
-        return Json2Sharp.Parse("Root", input, new Json2SharpOptions() { TargetLanguage = Language.CSharp, CSharpOptions = options }).ReplaceLineEndings("\n");
-    }
+        => CSharpTestUtils.Parse(input, (options ?? _noAttributeOptions) with { TargetType = type });
 
     /// <summary>
     /// Reverses the outermost JSON array, if there is one.

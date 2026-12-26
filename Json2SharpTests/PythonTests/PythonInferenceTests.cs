@@ -1,6 +1,4 @@
-using Json2SharpLib;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models;
 using Json2SharpLib.Models.LanguageOptions;
 using System.Text.RegularExpressions;
 
@@ -200,21 +198,13 @@ public sealed partial class PythonInferenceTests
     /// Converts JSON data to Python, with normalized line endings.
     /// </summary>
     private static string Parse(string input, PythonObjectType type, Json2SharpPythonOptions? options = null)
-    {
-        options = (options ?? new()) with { TargetType = type };
-        return Json2Sharp.Parse("Root", input, new Json2SharpOptions() { TargetLanguage = Language.Python, PythonOptions = options }).ReplaceLineEndings("\n");
-    }
+        => PythonTestUtils.Parse(input, (options ?? new()) with { TargetType = type });
 
     /// <summary>
     /// Gets the names and members of the generated classes.
     /// </summary>
     private static string Summarize(string output)
-    {
-        return string.Join(
-            ' ',
-            ClassRegex().Matches(output).Select(x => $"{x.Groups[1].Value}{{{string.Join(',', MemberRegex().Matches(x.Groups[2].Value).Select(y => $"{y.Groups[1].Value}:{y.Groups[2].Value}"))}}}")
-        );
-    }
+        => OutputUtils.Summarize(output, ClassRegex(), MemberRegex(), ":");
 
     [GeneratedRegex(@"^class (\w+)(?:\(BaseModel\))?:\n(.*?)(?=^\S|\z)", RegexOptions.Singleline | RegexOptions.Multiline)]
     private static partial Regex ClassRegex();

@@ -1,224 +1,148 @@
-using Json2SharpLib;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Models;
-using Json2SharpTests.PythonTests.Models.Answers;
-using Kotz.Extensions;
 
 namespace Json2SharpTests.PythonTests;
 
 public sealed class PythonDataTests
 {
-    private static readonly bool[] _boolValues = [true, false];
+    private const string _date = "\"2024-05-19T01:23:10Z\"";
+    private const string _duration = "\"00:00:01\"";
+    private const string _guid = "\"6c33ac26-953b-46bf-8a5d-a34e1b99e5df\"";
 
-    public static IEnumerable<object[]> GetExhaustiveTestMatrix()
+    private static readonly PythonObjectType[] _objectTypes = Enum.GetValues<PythonObjectType>();
+
+    [Theory]
+    // Data classes need type hints, so a regular class is generated without them
+    [InlineData(PythonObjectType.Class, false)]
+    [InlineData(PythonObjectType.Class, true)]
+    [InlineData(PythonObjectType.DataClass, false)]
+    [InlineData(PythonObjectType.DataClass, true)]
+    internal void NoTypeHintsTest(PythonObjectType type, bool useOptional)
     {
-        foreach (var targetType in Enum.GetValues<PythonObjectType>())
+        const string expectedOutput = """
+            class Thing:
+                def __init__(
+                    self,
+                    at
+                ):
+                    self.at = at
+
+                @classmethod
+                def from_json(cls, json_dict):
+                    data = {
+                        'at': json_dict['at'],
+                    }
+
+                    return cls(**data)
+
+
+            class Root:
+                def __init__(
+                    self,
+                    some_id,
+                    thing
+                ):
+                    self.some_id = some_id
+                    self.thing = thing
+
+                @classmethod
+                def from_json(cls, json_dict):
+                    data = {
+                        'some_id': json_dict['some-id'],
+                        'thing': json_dict['thing'],
+                    }
+
+                    return cls(**data)
+            """;
+
+        OutputUtils.AssertOutput(
+            expectedOutput,
+            PythonTestUtils.Parse($$"""{"some-id":null,"thing":{"at":{{_date}} } }""", new() { TargetType = type, AddTypeHints = false, UseOptional = useOptional })
+        );
+    }
+
+    [Theory]
+    [InlineData(PythonObjectType.Class, "from typing import Any, Self\n", "from typing import Optional, Any, Self\n")]
+    [InlineData(PythonObjectType.DataClass, "from dataclasses import dataclass\nfrom typing import Any, Self\n", "from dataclasses import dataclass\nfrom typing import Optional, Any, Self\n")]
+    [InlineData(PythonObjectType.Pydantic, "from pydantic import BaseModel, Field\nfrom typing import Annotated\n", "from pydantic import BaseModel, Field\nfrom typing import Annotated, Optional\n")]
+    internal void OptionalTest(PythonObjectType type, string expectedPipeImports, string expectedOptionalImports)
+    {
+        var pipeOutput = PythonTestUtils.Parse("""{"a":[1,null]}""", new() { TargetType = type });
+        var optionalOutput = PythonTestUtils.Parse("""{"a":[1,null]}""", new() { TargetType = type, UseOptional = true });
+
+        Assert.StartsWith(expectedPipeImports + "\n\n", pipeOutput);
+        Assert.Contains("list[int | None]", pipeOutput);
+        Assert.DoesNotContain("Optional", pipeOutput);
+
+        Assert.StartsWith(expectedOptionalImports + "\n\n", optionalOutput);
+        Assert.Contains("list[Optional[int]]", optionalOutput);
+        Assert.DoesNotContain("| None", optionalOutput);
+
+        // It is not imported if nothing is nullable.
+        Assert.StartsWith(expectedPipeImports + "\n\n", PythonTestUtils.Parse("""{"a":1}""", new() { TargetType = type, UseOptional = true }));
+    }
+
+    [Theory]
+    [InlineData(_date, "datetime", "from datetime import datetime\n")]
+    [InlineData(_duration, "timedelta", "from datetime import timedelta\n")]
+    [InlineData(_guid, "UUID", "from uuid import UUID\n")]
+    [InlineData($"[{_date}]", "list[datetime]", "from datetime import datetime\n")]
+    [InlineData("18446744073709551616", "int", "")]
+    [InlineData("[1]", "list[int]", "")]
+    internal void ImportTest(string value, string expectedType, string expectedImport)
+    {
+        foreach (var type in _objectTypes)
         {
-            foreach (var addTypeHints in _boolValues)
-            {
-                foreach (var useOptional in _boolValues)
-                {
-                    yield return [targetType, addTypeHints, useOptional];
-                }
-            }
+            var output = PythonTestUtils.Parse($$"""{"v":{{value}}}""", new() { TargetType = type });
+            var imports = output[..output.IndexOf("\n\n\n", StringComparison.Ordinal)] + '\n';
+
+            Assert.Contains((type is PythonObjectType.Pydantic) ? $"v: Annotated[{expectedType}, " : $"v: {expectedType}", output);
+            Assert.EndsWith(((type is PythonObjectType.Pydantic) ? "import Annotated\n" : "import Any, Self\n") + expectedImport, imports);
         }
     }
 
-    [Theory]
-    [MemberData(nameof(GetExhaustiveTestMatrix))]
-    internal void ExhaustiveMatrixTest(PythonObjectType targetType, bool addTypeHints, bool useOptional)
-    {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.Python,
-            PythonOptions = new()
-            {
-                TargetType = targetType,
-                AddTypeHints = addTypeHints,
-                UseOptional = useOptional
-            }
-        };
+    [Fact]
+    internal void AllImportsTest()
+        => Assert.Contains("Self\nfrom datetime import datetime, timedelta\nfrom uuid import UUID\n\n\n", PythonTestUtils.Parse($$"""{"a":{{_duration}},"b":[{{_guid}}],"c":{{_date}}}"""));
 
-        // We just want to ensure it doesn't throw and generates SOMETHING.
-        var actualOutput = Json2Sharp.Parse("TestClass", BoolTypes.Input, options);
-        Assert.NotEmpty(actualOutput);
+    [Theory]
+    [InlineData("class", "class_")]
+    [InlineData("for", "for_")]
+    [InlineData("some-name:colon", "some_name_colon")]
+    [InlineData("SCREAMING_SNAKE", "screaming_snake")]
+    internal void MemberNameTest(string key, string expectedName)
+    {
+        var input = $$"""{"{{key}}":1}""";
+
+        Assert.Contains($"self.{expectedName}: int = {expectedName}\n", PythonTestUtils.Parse(input, new() { TargetType = PythonObjectType.Class }));
+        Assert.Contains($"    {expectedName}: int\n", PythonTestUtils.Parse(input, new() { TargetType = PythonObjectType.DataClass }));
+        Assert.Contains($"'{expectedName}': json_dict['{key}'],\n", PythonTestUtils.Parse(input, new() { TargetType = PythonObjectType.DataClass }));
+        Assert.Contains($"    {expectedName}: Annotated[int, Field(alias='{key}')]", PythonTestUtils.Parse(input, new() { TargetType = PythonObjectType.Pydantic }));
     }
 
     [Theory]
-    [InlineData(KeywordTypes.Input, KeywordTypes.Output, true, PythonObjectType.Class, true)]
-    [InlineData(KeywordTypes.Input, KeywordTypes.DataClassOutput, true, PythonObjectType.DataClass, true)]
-    [InlineData(KeywordTypes.Input, KeywordTypes.PydanticOutput, true, PythonObjectType.Pydantic, true)]
-    internal void KeywordTest(string input, string expectedOutput, bool addTypeHints, PythonObjectType targetType, bool useOptional)
+    [MemberData(nameof(OutputUtils.Indentations), MemberType = typeof(OutputUtils))]
+    internal void IndentationTest(IndentationCharacterType character, int amount, string expectedPadding)
     {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.Python,
-            PythonOptions = new()
-            {
-                AddTypeHints = addTypeHints,
-                TargetType = targetType,
-                UseOptional = useOptional
-            }
-        };
+        Assert.Contains($"{expectedPadding}{expectedPadding}self.id: int = id", Parse(PythonObjectType.Class));
+        Assert.Contains($"{expectedPadding}id: int", Parse(PythonObjectType.DataClass));
+        Assert.Contains($"{expectedPadding}{expectedPadding}{expectedPadding}'id': json_dict['id'],", Parse(PythonObjectType.DataClass));
+        Assert.Contains($"{expectedPadding}id: Annotated[int, Field(alias='id')]", Parse(PythonObjectType.Pydantic));
 
-        var actualOutput = Json2Sharp.Parse("KeywordTypes", input, options);
-
-        Assert.Equal(
-            expectedOutput.Replace("\r", string.Empty),
-            actualOutput.Replace("\r", string.Empty)
-        );
+        string[] Parse(PythonObjectType type)
+            => PythonTestUtils.Parse("""{"id":1}""", new() { TargetType = type, IndentationPaddingCharacter = character, IndentationCharacterAmount = amount }).Split('\n');
     }
 
     [Theory]
-    // Optional[T] tests
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.OutputOptional, true, PythonObjectType.Class, true)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.DataClassOutputOptional, true, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.PydanticOptionalOutput, true, PythonObjectType.Pydantic, true)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.OutputOptional, true, PythonObjectType.Class, true)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.DataClassOutputOptional, true, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.PydanticOptionalOutput, true, PythonObjectType.Pydantic, true)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.OutputOptional, true, PythonObjectType.Class, true)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.DataClassOutputOptional, true, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.PydanticOptionalOutput, true, PythonObjectType.Pydantic, true)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.OutputOptional, true, PythonObjectType.Class, true)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.DataClassOutputOptional, true, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.PydanticOptionalOutput, true, PythonObjectType.Pydantic, true)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.OutputOptional, true, PythonObjectType.Class, true)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.DataClassOutputOptional, true, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.PydanticOptionalOutput, true, PythonObjectType.Pydantic, true)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.OutputOptional, true, PythonObjectType.Class, true)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.DataClassOutputOptional, true, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.PydanticOptionalOutput, true, PythonObjectType.Pydantic, true)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.OutputOptional, true, PythonObjectType.Class, true)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.DataClassOutputOptional, true, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.PydanticOptionalOutput, true, PythonObjectType.Pydantic, true)]
-
-    // T | None tests
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.OutputPipe, true, PythonObjectType.Class, false)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.DataClassOutputPipe, true, PythonObjectType.DataClass, false)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.PydanticPipeOutput, true, PythonObjectType.Pydantic, false)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.OutputPipe, true, PythonObjectType.Class, false)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.DataClassOutputPipe, true, PythonObjectType.DataClass, false)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.PydanticPipeOutput, true, PythonObjectType.Pydantic, false)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.OutputPipe, true, PythonObjectType.Class, false)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.DataClassOutputPipe, true, PythonObjectType.DataClass, false)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.PydanticPipeOutput, true, PythonObjectType.Pydantic, false)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.OutputPipe, true, PythonObjectType.Class, false)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.DataClassOutputPipe, true, PythonObjectType.DataClass, false)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.PydanticPipeOutput, true, PythonObjectType.Pydantic, false)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.OutputPipe, true, PythonObjectType.Class, false)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.DataClassOutputPipe, true, PythonObjectType.DataClass, false)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.PydanticPipeOutput, true, PythonObjectType.Pydantic, false)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.OutputPipe, true, PythonObjectType.Class, false)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.DataClassOutputPipe, true, PythonObjectType.DataClass, false)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.PydanticPipeOutput, true, PythonObjectType.Pydantic, false)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.OutputPipe, true, PythonObjectType.Class, false)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.DataClassOutputPipe, true, PythonObjectType.DataClass, false)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.PydanticPipeOutput, true, PythonObjectType.Pydantic, false)]
-    [InlineData(nameof(ArrayRoot), ArrayRoot.Input, ArrayRoot.OutputOptional, true, PythonObjectType.Class, true)]
-    [InlineData(nameof(ArrayRoot), ArrayRoot.Input, ArrayRoot.DataClassOutputOptional, true, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(ArrayRoot), ArrayRoot.Input, ArrayRoot.PydanticOptionalOutput, true, PythonObjectType.Pydantic, true)]
-
-    // No type hints tests (should be the same regardless of UseOptional)
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.OutputNoTypeHints, false, PythonObjectType.Class, true)]
-    [InlineData(nameof(IntegerTypes), IntegerTypes.Input, IntegerTypes.OutputNoTypeHints, false, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.OutputNoTypeHints, false, PythonObjectType.Class, true)]
-    [InlineData(nameof(FloatTypes), FloatTypes.Input, FloatTypes.OutputNoTypeHints, false, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.OutputNoTypeHints, false, PythonObjectType.Class, true)]
-    [InlineData(nameof(TextTypes), TextTypes.Input, TextTypes.OutputNoTypeHints, false, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.OutputNoTypeHints, false, PythonObjectType.Class, true)]
-    [InlineData(nameof(BoolTypes), BoolTypes.Input, BoolTypes.OutputNoTypeHints, false, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.OutputNoTypeHints, false, PythonObjectType.Class, true)]
-    [InlineData(nameof(ObjectTypes), ObjectTypes.Input, ObjectTypes.OutputNoTypeHints, false, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.OutputNoTypeHints, false, PythonObjectType.Class, true)]
-    [InlineData(nameof(ArrayTypes), ArrayTypes.Input, ArrayTypes.OutputNoTypeHints, false, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.OutputNoTypeHints, false, PythonObjectType.Class, true)]
-    [InlineData(nameof(WeirdNameTypes), WeirdNameTypes.Input, WeirdNameTypes.OutputNoTypeHints, false, PythonObjectType.DataClass, true)]
-
-    // Empty object tests
-    [InlineData("EmptyObject", "{}", "", true, PythonObjectType.Class, true)]
-    [InlineData("EmptyObject", "{}", "", true, PythonObjectType.Class, false)]
-    [InlineData("EmptyObject", "{}", "", false, PythonObjectType.Class, true)]
-    [InlineData("EmptyObject", "{}", "", true, PythonObjectType.DataClass, true)]
-    [InlineData("EmptyObject", "{}", "", true, PythonObjectType.DataClass, false)]
-    internal void OutputTest(string className, string input, string expectedOutput, bool addTypeHints, PythonObjectType targetType, bool useOptional)
+    [InlineData(PythonObjectType.Class, "class my__some_thing:", "some_thing: my__some_thing")]
+    [InlineData(PythonObjectType.DataClass, "class my__some_thing:", "some_thing: my__some_thing")]
+    [InlineData(PythonObjectType.Pydantic, "class my__some_thing(BaseModel):", "some_thing: Annotated[my__some_thing, ")]
+    internal void TypeNameHandlerTest(PythonObjectType type, string expectedDeclaration, string expectedMember)
     {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.Python,
-            PythonOptions = new()
-            {
-                AddTypeHints = addTypeHints,
-                TargetType = targetType,
-                UseOptional = useOptional
-            }
-        };
+        var output = PythonTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { TargetType = type, TypeNameHandler = static x => $"my__{x}" }, "root__name");
 
-        var actualOutput = Json2Sharp.Parse(className, input, options);
-
-        Assert.Equal(
-            expectedOutput.Replace("\r", string.Empty),
-            actualOutput.Replace("\r", string.Empty)
-        );
-    }
-
-    [Theory]
-    [InlineData(nameof(NoneTypeHintTypes), NoneTypeHintTypes.Input, NoneTypeHintTypes.OutputOptional, PythonObjectType.Class, true)]
-    [InlineData(nameof(NoneTypeHintTypes), NoneTypeHintTypes.Input, NoneTypeHintTypes.DataClassOutputOptional, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(NoneTypeHintTypes), NoneTypeHintTypes.Input, NoneTypeHintTypes.PydanticOptionalOutput, PythonObjectType.Pydantic, true)]
-    [InlineData(nameof(NoneTypeHintTypes), NoneTypeHintTypes.Input, NoneTypeHintTypes.OutputPipe, PythonObjectType.Class, false)]
-    [InlineData(nameof(NoneTypeHintTypes), NoneTypeHintTypes.Input, NoneTypeHintTypes.DataClassOutputPipe, PythonObjectType.DataClass, false)]
-    [InlineData(nameof(NoneTypeHintTypes), NoneTypeHintTypes.Input, NoneTypeHintTypes.PydanticPipeOutput, PythonObjectType.Pydantic, false)]
-    internal void OutputNoneTypeHintsTest(string className, string input, string expectedOutput, PythonObjectType targetType, bool useOptional)
-    {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.Python,
-            PythonOptions = new()
-            {
-                AddTypeHints = true,
-                TargetType = targetType,
-                UseOptional = useOptional
-            }
-        };
-
-        var actualOutput = Json2Sharp.Parse(className, input, options);
-
-        Assert.Equal(
-            expectedOutput.Replace("\r", string.Empty),
-            actualOutput.Replace("\r", string.Empty)
-        );
-    }
-
-
-    [Theory]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.OutputOptional, true, PythonObjectType.Class, true)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.DataClassOutputOptional, true, PythonObjectType.DataClass, true)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.PydanticOptionalOutput, true, PythonObjectType.Pydantic, true)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.OutputPipe, true, PythonObjectType.Class, false)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.DataClassOutputPipe, true, PythonObjectType.DataClass, false)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.PydanticPipeOutput, true, PythonObjectType.Pydantic, false)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.OutputNoTypeHints, false, PythonObjectType.Class, true)]
-    internal void TypeHandleOutputTest(string className, string input, string expectedOutput, bool addTypeHints, PythonObjectType targetType, bool useOptional)
-    {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.Python,
-
-            PythonOptions = new()
-            {
-                AddTypeHints = addTypeHints,
-                TargetType = targetType,
-                UseOptional = useOptional,
-                TypeNameHandler = propertyType => propertyType.ToSnakeCase().Replace("_", "__")
-            }
-        };
-
-        var actualOutput = Json2Sharp.Parse(className.ToSnakeCase().Replace("_", "__"), input, options);
-
-        Assert.Equal(
-            expectedOutput.Replace("\r", string.Empty),
-            actualOutput.Replace("\r", string.Empty)
-        );
+        // The handler does not change the name of the root or of the members.
+        Assert.Contains("\nclass root__name", output);
+        Assert.Contains($"\n{expectedDeclaration}\n", output);
+        Assert.Contains(expectedMember, output);
     }
 }

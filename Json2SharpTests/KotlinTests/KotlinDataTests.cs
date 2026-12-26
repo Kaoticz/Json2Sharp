@@ -1,111 +1,76 @@
-using Json2SharpLib;
 using Json2SharpLib.Enums;
-using Json2SharpLib.Extensions;
-using Json2SharpLib.Models;
-using Json2SharpTests.KotlinTests.Models.Answers;
-using Kotz.Extensions;
 
 namespace Json2SharpTests.KotlinTests;
 
 public sealed class KotlinDataTests
 {
     [Theory]
-    // Integer Types
-    [InlineData(IntegerTypes.Input, IntegerTypes.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(IntegerTypes.Input, IntegerTypes.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(IntegerTypes.Input, IntegerTypes.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(IntegerTypes.Input, IntegerTypes.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(IntegerTypes.Input, IntegerTypes.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    // Bool Types
-    [InlineData(BoolTypes.Input, BoolTypes.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(BoolTypes.Input, BoolTypes.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(BoolTypes.Input, BoolTypes.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(BoolTypes.Input, BoolTypes.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(BoolTypes.Input, BoolTypes.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    // Float Types
-    [InlineData(FloatTypes.Input, FloatTypes.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(FloatTypes.Input, FloatTypes.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(FloatTypes.Input, FloatTypes.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(FloatTypes.Input, FloatTypes.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(FloatTypes.Input, FloatTypes.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    // Text Types
-    [InlineData(TextTypes.Input, TextTypes.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(TextTypes.Input, TextTypes.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(TextTypes.Input, TextTypes.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(TextTypes.Input, TextTypes.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(TextTypes.Input, TextTypes.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    // Array Root
-    [InlineData(ArrayRoot.Input, ArrayRoot.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(ArrayRoot.Input, ArrayRoot.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(ArrayRoot.Input, ArrayRoot.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(ArrayRoot.Input, ArrayRoot.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(ArrayRoot.Input, ArrayRoot.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    // Object Types
-    [InlineData(ObjectTypes.Input, ObjectTypes.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(ObjectTypes.Input, ObjectTypes.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(ObjectTypes.Input, ObjectTypes.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(ObjectTypes.Input, ObjectTypes.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(ObjectTypes.Input, ObjectTypes.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    // Array Types
-    [InlineData(ArrayTypes.Input, ArrayTypes.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(ArrayTypes.Input, ArrayTypes.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(ArrayTypes.Input, ArrayTypes.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(ArrayTypes.Input, ArrayTypes.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(ArrayTypes.Input, ArrayTypes.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    // Weird Name Types
-    [InlineData(WeirdNameTypes.Input, WeirdNameTypes.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(WeirdNameTypes.Input, WeirdNameTypes.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(WeirdNameTypes.Input, WeirdNameTypes.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(WeirdNameTypes.Input, WeirdNameTypes.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(WeirdNameTypes.Input, WeirdNameTypes.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    // Keyword Types
-    [InlineData(KeywordTypes.Input, KeywordTypes.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(KeywordTypes.Input, KeywordTypes.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(KeywordTypes.Input, KeywordTypes.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(KeywordTypes.Input, KeywordTypes.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(KeywordTypes.Input, KeywordTypes.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    internal void OutputTest(string input, string expectedOutput, KotlinSerializationAnnotation serializationAnnotation)
+    [InlineData(
+        KotlinSerializationAnnotation.Kotlinx,
+        "import kotlinx.serialization.Serializable\nimport kotlinx.serialization.SerialName\n\n@Serializable\n",
+        "@SerialName(\"some_id\") "
+    )]
+    [InlineData(KotlinSerializationAnnotation.Jackson, "import com.fasterxml.jackson.annotation.JsonProperty\n\n", "@JsonProperty(\"some_id\") ")]
+    [InlineData(KotlinSerializationAnnotation.Gson, "import com.google.gson.annotations.SerializedName\n\n", "@SerializedName(\"some_id\") ")]
+    [InlineData(
+        KotlinSerializationAnnotation.Moshi,
+        "import com.squareup.moshi.Json\nimport com.squareup.moshi.JsonClass\n\n@JsonClass(generateAdapter = true)\n",
+        "@Json(name = \"some_id\") "
+    )]
+    [InlineData(KotlinSerializationAnnotation.NoAnnotation, "", "")]
+    internal void SerializationAnnotationTest(KotlinSerializationAnnotation annotation, string expectedStart, string expectedAnnotation)
     {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.Kotlin,
-            KotlinOptions = new()
-            {
-                SerializationAnnotation = serializationAnnotation
-            }
-        };
-
-        var actualOutput = Json2Sharp.Parse("Root", input, options);
-
         Assert.Equal(
-            expectedOutput.Replace("\r", string.Empty).Trim(),
-            actualOutput.Replace("\r", string.Empty).Trim()
+            $"{expectedStart}data class Root(\n    {expectedAnnotation}val someId: Int\n)",
+            KotlinTestUtils.Parse("""{"some_id":1}""", new() { SerializationAnnotation = annotation })
         );
     }
 
     [Theory]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.NoAnnotationOutput, KotlinSerializationAnnotation.NoAnnotation)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.KotlinxOutput, KotlinSerializationAnnotation.Kotlinx)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.JacksonOutput, KotlinSerializationAnnotation.Jackson)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.GsonOutput, KotlinSerializationAnnotation.Gson)]
-    [InlineData(nameof(CustomHandleTypes), CustomHandleTypes.Input, CustomHandleTypes.MoshiOutput, KotlinSerializationAnnotation.Moshi)]
-    internal void TypeHandleOutputTest(string className, string input, string expectedOutput, KotlinSerializationAnnotation serializationAnnotation)
+    [InlineData(KotlinSerializationAnnotation.Kotlinx, "@Serializable\n")]
+    [InlineData(KotlinSerializationAnnotation.Moshi, "@JsonClass(generateAdapter = true)\n")]
+    internal void NestedTypeAnnotationTest(KotlinSerializationAnnotation annotation, string expectedAnnotation)
+        => Assert.Contains($"\n)\n\n{expectedAnnotation}data class Thing(\n", KotlinTestUtils.Parse("""{"thing":{"id":1}}""", new() { SerializationAnnotation = annotation }));
+
+    [Theory]
+    [InlineData("\"2024-05-19T01:23:10Z\"", "OffsetDateTime", "import java.time.OffsetDateTime\n\n")]
+    [InlineData("\"00:00:01\"", "Duration", "import java.time.Duration\n\n")]
+    [InlineData("\"6c33ac26-953b-46bf-8a5d-a34e1b99e5df\"", "UUID", "import java.util.UUID\n\n")]
+    [InlineData("18446744073709551616", "BigInteger", "import java.math.BigInteger\n\n")]
+    [InlineData("[1]", "List<Int>", "")]
+    [InlineData("null", "Any?", "")]
+    internal void ImportTest(string value, string expectedType, string expectedImport)
     {
-        var options = new Json2SharpOptions()
-        {
-            TargetLanguage = Language.Kotlin,
-            KotlinOptions = new()
-            {
-                SerializationAnnotation = serializationAnnotation,
-                TypeNameHandler = propertyType => propertyType.ToSnakeCase()
-            }
-        };
-
-        var actualOutput = Json2Sharp.Parse(className.ToSnakeCase(), input, options);
-
         Assert.Equal(
-            expectedOutput.Replace("\r", string.Empty).Trim(),
-            actualOutput.Replace("\r", string.Empty).Trim()
+            $"{expectedImport}data class Root(\n    val v: {expectedType}\n)",
+            KotlinTestUtils.Parse($$"""{"v":{{value}}}""", new() { SerializationAnnotation = KotlinSerializationAnnotation.NoAnnotation })
         );
+    }
+
+    [Theory]
+    [InlineData("class", "`class`")]
+    [InlineData("for", "`for`")]
+    [InlineData("1_number", "_1Number")]
+    [InlineData("some-name:colon", "someNameColon")]
+    internal void MemberNameTest(string key, string expectedName)
+        => Assert.Contains($"    @SerialName(\"{key}\") val {expectedName}: Int\n", KotlinTestUtils.Parse($$"""{"{{key}}":1}"""));
+
+    [Theory]
+    [MemberData(nameof(OutputUtils.Indentations), MemberType = typeof(OutputUtils))]
+    internal void IndentationTest(IndentationCharacterType character, int amount, string expectedPadding)
+    {
+        var lines = KotlinTestUtils.Parse("""{"id":1}""", new() { IndentationPaddingCharacter = character, IndentationCharacterAmount = amount }).Split('\n');
+        Assert.Contains($"{expectedPadding}@SerialName(\"id\") val id: Int", lines);
+    }
+
+    [Fact]
+    internal void TypeNameHandlerTest()
+    {
+        var output = KotlinTestUtils.Parse("""{"some_thing":{"id":1}}""", new() { TypeNameHandler = static x => $"my_{x}" }, "root_name");
+
+        // The handler does not change the name of the root or of the members.
+        Assert.Contains("\ndata class root_name(\n", output);
+        Assert.Contains("val someThing: my_some_thing\n", output);
+        Assert.Contains("\ndata class my_some_thing(\n", output);
     }
 }
