@@ -81,13 +81,15 @@ internal sealed class DartRules(Json2SharpDartOptions options) : AliasedLanguage
     {
         return _library switch
         {
-            // The last two are functions.
+            // The last two are functions, not types.
             DartSerializationLibrary.Freezed =>
             [
                 $"{typeName}Patterns", $"${typeName}CopyWith",
                 $"_{typeName}", $"_${typeName}", $"_${typeName}CopyWith", $"_${typeName}CopyWithImpl", $"__${typeName}CopyWithImpl",
                 $"_${typeName}FromJson", $"_${typeName}ToJson"
             ],
+            DartSerializationLibrary.DartMappable =>
+                [$"{typeName}Mapper", $"{typeName}Mappable", $"{typeName}CopyWith", $"{typeName}ValueCopy", $"_{typeName}CopyWithImpl"],
             _ => []
         };
     }
@@ -179,6 +181,14 @@ internal sealed class DartRules(Json2SharpDartOptions options) : AliasedLanguage
                 "call", "copyWith", "e", "freezed", "fromJson", "hashCode", "instance", "json", "k", "map", "mapOrNull", "maybeMap", "maybeWhen",
                 "optionalTypeArgs", "other", "self", "that", "then", "toJson", "toString", "unfreezed", "useResult", "when", "whenOrNull"
             ],
+            DartSerializationLibrary.DartMappable =>
+            [
+                "ClassCopyWith", "ClassCopyWithBase", "ClassMapperBase", "CopyWithData", "DecodingData", "Field", "FieldCopyWithData", "ListCopyWith",
+                "MapCopyWith", "MappableClass", "MappableField", "MappableFields", "MapperContainer", "ObjectCopyWith", "Then",
+                "$In", "$Out", "$Out2", "$R", "$R2", "$base", "$chain", "$identity", "$mapper", "$then", "$value",
+                "call", "copyWith", "data", "ensureInitialized", "fields", "fromJson", "fromMap", "hashCode", "id", "instantiate", "json", "map", "other",
+                "toJson", "toMap", "toString"
+            ],
             _ => []
         };
     }
@@ -194,6 +204,7 @@ internal sealed class DartRules(Json2SharpDartOptions options) : AliasedLanguage
         {
             DartSerializationLibrary.JsonSerializable or DartSerializationLibrary.DartConvert => ["fromJson", "toJson"],
             DartSerializationLibrary.Freezed => ["await", "call", "copyWith", "freezed", "fromJson", "identical", "override", "pragma", "toJson", "useResult"],
+            DartSerializationLibrary.DartMappable => ["as", "call", "copyWith", "or", "override", "toJson", "toMap"],
             _ => []
         };
     }

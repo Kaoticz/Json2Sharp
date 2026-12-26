@@ -390,6 +390,8 @@ public sealed class ConfigHandlerTests
     [InlineData("dart convert", DartSerializationLibrary.DartConvert)]
     [InlineData("dart dartconvert mutable", DartSerializationLibrary.DartConvert)]
     [InlineData("dart freezed", DartSerializationLibrary.Freezed)]
+    [InlineData("dart dartmappable", DartSerializationLibrary.DartMappable)]
+    [InlineData("dart Dart_Mappable", DartSerializationLibrary.DartMappable)]
     [InlineData("dart noann", DartSerializationLibrary.None)]
     [InlineData("dart noannotation", DartSerializationLibrary.None)]
     public void DartSerializationLibraryParsing(string args, DartSerializationLibrary expectedLibrary)
@@ -427,7 +429,7 @@ public sealed class ConfigHandlerTests
     {
         var errors = ParseInvalid("dart bogus");
 
-        Assert.Contains("  Serialization: jsonserializable, json_serializable (default); convert, dartconvert; freezed; noann, noannotation", errors);
+        Assert.Contains("  Serialization: jsonserializable, json_serializable (default); convert, dartconvert; freezed; dartmappable, dart_mappable; noann, noannotation", errors);
         Assert.Contains("  Class style of freezed: primary (default); factory", errors);
         Assert.Contains("  Mutability: final (default); mutable", errors);
         Assert.Contains("  Indentation character: space (default); tab", errors);
@@ -543,6 +545,7 @@ public sealed class ConfigHandlerTests
     [InlineData("rs derive: derive:,")]
     [InlineData("rs noann noannotation")]
     [InlineData("dart jsonserializable json_serializable")]
+    [InlineData("dart dartmappable dart_mappable mutable nodate")]
     [InlineData("rs noann nodate guid")]
     [InlineData("rs serde date noguid")]
     [InlineData("rs miniserde merge nodict derive:eq")]
@@ -772,6 +775,7 @@ public sealed class ConfigHandlerTests
     [InlineData("dart jsonserializable factory", "factory", "freezed")]
     [InlineData("dart convert primary mutable", "primary", "freezed")]
     [InlineData("dart noann factory", "factory", "freezed")]
+    [InlineData("dart dartmappable factory", "factory", "freezed")]
     [InlineData("ts date", "date", "zod")]
     [InlineData("ts nodate", "nodate", "zod")]
     [InlineData("ts guid", "guid", "zod")]

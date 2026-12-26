@@ -132,14 +132,19 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
         if (await RunAsync("run", "build_runner", "build") is { IsSuccess: false } buildResult)
             return buildResult;
 
+        // These are independent, but the errors of the analyzer are easier to understand.
+        var analysisTask = RunAsync("analyze", "--no-fatal-warnings", "--format=machine", "lib", "bin");
+        var checkTask = RunAsync("run", "bin/check.dart");
+        await Task.WhenAll(analysisTask, checkTask);
+
         // Hints and warnings don't fail, but they would hide the errors.
-        if (await RunAsync("analyze", "--no-fatal-warnings", "--format=machine", "lib", "bin") is { IsSuccess: false } analysis)
+        if (await analysisTask is { IsSuccess: false } analysis)
         {
             var errors = analysis.Log.Split('\n').Where(x => x.StartsWith("ERROR|", StringComparison.Ordinal)).ToArray();
             return new(false, (errors.Length is 0) ? analysis.Log : string.Join('\n', errors));
         }
 
-        if (await RunAsync("run", "bin/check.dart") is { IsSuccess: false } checkResult)
+        if (await checkTask is { IsSuccess: false } checkResult)
             return checkResult;
 
         var differences = convertedOutputs
@@ -205,7 +210,7 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
     private static string CreateCheckProgram(IReadOnlyList<GeneratedCode> outputs, IReadOnlyList<GeneratedCode> convertedOutputs)
     {
         var imports = outputs.Select(x => $"import 'package:json2sharp_tests/{x.Id}/{Uri.EscapeDataString(x.Options.DartOptions.FileName!)}.dart' as {x.Id};");
-        var conversions = convertedOutputs.Select(x => $"  '{x.Id}': (json) => {x.Id}.{GetRootName(x)}.fromJson(json).toJson(),");
+        var conversions = convertedOutputs.Select(x => $"  '{x.Id}': (json) => {x.Id}.{GetRootName(x)}{GetConversionCode(x)},");
 
         // This only compiles if the fields can be changed.
         var assignments = outputs
@@ -228,6 +233,27 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
     }
 
     /// <summary>
+    /// Gets the code that reads and writes the root type.
+    /// </summary>
+    /// <param name="output">The generated code.</param>
+    /// <returns>The code that comes after the name of the root type.</returns>
+    private static string GetConversionCode(GeneratedCode output)
+    {
+        return (output.Options.DartOptions.SerializationLibrary is DartSerializationLibrary.DartMappable)
+            ? "Mapper.fromMap(json).toMap()"
+            : ".fromJson(json).toJson()";
+    }
+
+    /// <summary>
+    /// Checks if a class has a field for the specified key.
+    /// </summary>
+    /// <param name="output">The generated code.</param>
+    /// <param name="jsonName">The JSON key.</param>
+    /// <returns><see langword="true"/> if the key is preserved, <see langword="false"/> if the library does not support it.</returns>
+    private static bool HasField(GeneratedCode output, string jsonName)
+        => output.Options.DartOptions.SerializationLibrary is not DartSerializationLibrary.DartMappable || DartMappableEmitter.IsMappableKey(jsonName);
+
+    /// <summary>
     /// Gets the name of the root type.
     /// </summary>
     /// <param name="output">The generated code.</param>
@@ -245,7 +271,12 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
         using var input = JsonDocument.Parse(output.TestCase.Input);
         var rules = new DartRules(output.Options.DartOptions);
 
-        return TypeNaming.GetMemberNames(TypeNaming.AssignTypeNames(InferRoot(input.RootElement, rules, GetRootName(output)), rules)[0], rules);
+        var root = TypeNaming.AssignTypeNames(InferRoot(input.RootElement, rules, GetRootName(output)), rules)[0];
+
+        return root.Members
+            .Zip(TypeNaming.GetMemberNames(root, rules))
+            .Where(x => HasField(output, x.First.JsonName))
+            .Select(x => x.Second);
     }
 
     /// <summary>
@@ -278,7 +309,7 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
 
         var rootType = new InferredType(null, InferRoot(input.RootElement, new DartRules(output.Options.DartOptions), "Root"), null, false);
         var expected = JsonSerializer.SerializeToElement(
-            GetExpected(input.RootElement, (input.RootElement.ValueKind is JsonValueKind.Array) ? new(null, null, rootType, false) : rootType)
+            GetExpected(output, input.RootElement, (input.RootElement.ValueKind is JsonValueKind.Array) ? new(null, null, rootType, false) : rootType)
         );
 
         // The keys that can be added are already part of the expected data.
@@ -292,19 +323,20 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
     /// <summary>
     /// Gets the JSON data Dart should write after reading the specified value.
     /// </summary>
+    /// <param name="output">The code that was used to convert the value.</param>
     /// <param name="value">The original value.</param>
     /// <param name="type">The type of the value.</param>
     /// <returns>The value. It is only different from the original where Dart cannot preserve it.</returns>
-    private static JsonNode? GetExpected(JsonElement value, InferredType type)
+    private static JsonNode? GetExpected(GeneratedCode output, JsonElement value, InferredType type)
     {
         if (value.ValueKind is JsonValueKind.Null)
             return null;
 
         if (type.IsArray)
-            return new JsonArray([.. value.EnumerateArray().Select(x => GetExpected(x, type.Element!))]);
+            return new JsonArray([.. value.EnumerateArray().Select(x => GetExpected(output, x, type.Element!))]);
 
         if (type.IsDictionary)
-            return CreateObject(value.EnumerateObject().Select(x => (x.Name, GetExpected(x.Value, type.Element!))));
+            return CreateObject(value.EnumerateObject().Select(x => (x.Name, GetExpected(output, x.Value, type.Element!))));
 
         if (type.Object is not null)
         {
@@ -312,8 +344,9 @@ public sealed partial class DartCompilerTests : ExternalCompilerTests
             return CreateObject(
                 type.Object.Members
                     .Where(x => x.CanBeMissing)
-                    .Select(x => (x.JsonName, (JsonNode?)null))
-                    .Concat(value.EnumerateObject().Select(x => (x.Name, GetExpected(x.Value, type.Object.Members.First(y => y.JsonName == x.Name).Type))))
+                    .Select(x => (Name: x.JsonName, Value: (JsonNode?)null))
+                    .Concat(value.EnumerateObject().Select(x => (x.Name, Value: GetExpected(output, x.Value, type.Object.Members.First(y => y.JsonName == x.Name).Type))))
+                    .Where(x => HasField(output, x.Name))
             );
         }
 

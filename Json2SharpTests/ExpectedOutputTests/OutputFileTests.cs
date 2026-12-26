@@ -32,6 +32,7 @@ public sealed class OutputFileTests
         ["DartJsonSerializable.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x } },
         ["DartConvert.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x, SerializationLibrary = DartSerializationLibrary.DartConvert } },
         ["DartFreezed.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x, SerializationLibrary = DartSerializationLibrary.Freezed } },
+        ["DartMappable.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x, SerializationLibrary = DartSerializationLibrary.DartMappable } },
         ["DartPlain.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x, SerializationLibrary = DartSerializationLibrary.None } }
     };
 

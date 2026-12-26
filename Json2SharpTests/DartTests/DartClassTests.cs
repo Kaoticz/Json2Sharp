@@ -258,6 +258,91 @@ public sealed class DartClassTests
     }
 
     [Fact]
+    internal void DartMappableTest()
+    {
+        const string expectedOutput = """
+            import 'package:dart_mappable/dart_mappable.dart';
+
+            part 'root.mapper.dart';
+
+            @MappableClass()
+            class Root with RootMappable {
+              @MappableField(key: 'id')
+              final int id;
+
+              @MappableField(key: 'items')
+              final List<ItemsItem> items;
+
+              const Root({
+                required this.id,
+                required this.items,
+              });
+            }
+
+            @MappableClass()
+            class ItemsItem with ItemsItemMappable {
+              @MappableField(key: 'name')
+              final String? name;
+
+              @MappableField(key: 'price')
+              final double? price;
+
+              const ItemsItem({
+                required this.name,
+                this.price,
+              });
+            }
+            """;
+
+        OutputUtils.AssertOutput(expectedOutput, DartTestUtils.Parse(_input, new() { SerializationLibrary = DartSerializationLibrary.DartMappable }));
+    }
+
+    [Fact]
+    internal void DartMappableInvalidKeyTest()
+    {
+        const string expectedOutput = """
+            import 'package:dart_mappable/dart_mappable.dart';
+
+            part 'root.mapper.dart';
+
+            @MappableClass()
+            class Root with RootMappable {
+              // The key "a\'b" cannot be mapped by dart_mappable.
+
+              @MappableField(key: 'c')
+              final int c;
+
+              // The key "d\ne" cannot be mapped by dart_mappable.
+
+              @MappableField(key: 'f')
+              final F f;
+
+              const Root({
+                required this.c,
+                required this.f,
+              });
+            }
+
+            @MappableClass()
+            class F with FMappable {
+              // The key "\'" cannot be mapped by dart_mappable.
+
+              const F();
+            }
+            """;
+
+        const string input = """{"a'b":1,"c":1,"d\ne":1,"f":{"'":1}}""";
+
+        OutputUtils.AssertOutput(expectedOutput, DartTestUtils.Parse(input, new() { SerializationLibrary = DartSerializationLibrary.DartMappable }));
+
+        // The other libraries have no such limit.
+        Assert.All(
+            Enum.GetValues<DartSerializationLibrary>().Where(x => x is not DartSerializationLibrary.DartMappable),
+            x => Assert.DoesNotContain("cannot be mapped", DartTestUtils.Parse(input, new() { SerializationLibrary = x }))
+        );
+    }
+
+    [Fact]
     internal void PlainTest()
     {
         const string expectedOutput = """
@@ -288,6 +373,7 @@ public sealed class DartClassTests
     [Theory]
     [InlineData(DartSerializationLibrary.JsonSerializable)]
     [InlineData(DartSerializationLibrary.DartConvert)]
+    [InlineData(DartSerializationLibrary.DartMappable)]
     [InlineData(DartSerializationLibrary.None)]
     internal void MutabilityTest(DartSerializationLibrary library)
     {

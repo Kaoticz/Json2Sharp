@@ -28,6 +28,22 @@ internal abstract class DartClassEmitter(Json2SharpDartOptions options) : DartEm
         => null;
 
     /// <summary>
+    /// Gets the code that adds the generated mixin to a class.
+    /// </summary>
+    /// <param name="type">The class.</param>
+    /// <returns>The code that comes after the name of the class. It is empty if there is no mixin.</returns>
+    protected virtual string GetClassMixin(InferredObject type)
+        => string.Empty;
+
+    /// <summary>
+    /// Gets the reason why a class cannot have the field of a member. It is written as a comment in the place of the field.
+    /// </summary>
+    /// <param name="member">The member the field would represent.</param>
+    /// <returns>The reason or <see langword="null"/> if the class can have the field.</returns>
+    protected virtual string? GetOmissionReason(InferredMember member)
+        => null;
+
+    /// <summary>
     /// Appends everything that comes after the constructor of a class.
     /// </summary>
     /// <param name="stringBuilder">The string builder to append the methods to.</param>
@@ -45,10 +61,10 @@ internal abstract class DartClassEmitter(Json2SharpDartOptions options) : DartEm
         if (GetClassAnnotation(type) is { } classAnnotation)
             stringBuilder.AppendLine(classAnnotation);
 
-        stringBuilder.AppendLine($"class {type.Name} {{");
+        stringBuilder.AppendLine($"class {type.Name}{GetClassMixin(type)} {{");
 
         AppendFields(stringBuilder, members);
-        AppendConstructor(stringBuilder, type, members);
+        AppendConstructor(stringBuilder, type, [.. members.Where(x => GetOmissionReason(x.Member) is null)]);
         AppendMethods(stringBuilder, type, members);
 
         stringBuilder.AppendLine("}");
@@ -66,6 +82,16 @@ internal abstract class DartClassEmitter(Json2SharpDartOptions options) : DartEm
 
         foreach (var (member, identifier) in members)
         {
+            if (GetOmissionReason(member) is { } omissionReason)
+            {
+                if (hasAnnotation)
+                    stringBuilder.AppendLine();
+
+                stringBuilder.AppendIndentedLine($"// {omissionReason}", IndentationPadding, 1);
+                hasAnnotation = true;
+                continue;
+            }
+
             if (GetFieldAnnotation(member) is { } annotation)
             {
                 // Fields with annotations have more than one line, so they are separated from each other.
@@ -87,10 +113,17 @@ internal abstract class DartClassEmitter(Json2SharpDartOptions options) : DartEm
     /// </summary>
     /// <param name="stringBuilder">The string builder to append the constructor to.</param>
     /// <param name="type">The class.</param>
-    /// <param name="members">The members of the class and their identifiers.</param>
+    /// <param name="members">The members that have a field and their identifiers.</param>
     private void AppendConstructor(StringBuilder stringBuilder, InferredObject type, IReadOnlyList<(InferredMember Member, string Identifier)> members)
     {
         var modifier = (IsMutable) ? string.Empty : "const ";
+
+        // Empty lists of named parameters are not valid.
+        if (members.Count is 0)
+        {
+            stringBuilder.AppendIndentedLine($"{modifier}{type.Name}();", IndentationPadding, 1);
+            return;
+        }
 
         stringBuilder.AppendIndentedLine($"{modifier}{type.Name}({{", IndentationPadding, 1);
 

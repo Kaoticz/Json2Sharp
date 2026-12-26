@@ -16,6 +16,7 @@ internal static class DartStatics
         (DartSerializationLibrary.JsonSerializable, ["jsonserializable", "json_serializable"]),
         (DartSerializationLibrary.DartConvert, ["convert", "dartconvert"]),
         (DartSerializationLibrary.Freezed, ["freezed"]),
+        (DartSerializationLibrary.DartMappable, ["dartmappable", "dart_mappable"]),
         (DartSerializationLibrary.None, ["noann", "noannotation"])
     );
 

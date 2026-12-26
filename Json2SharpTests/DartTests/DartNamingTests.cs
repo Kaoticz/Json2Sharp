@@ -118,6 +118,10 @@ public sealed class DartNamingTests
     [InlineData(DartSerializationLibrary.Freezed, "toJson", "toJsonValue")]
     [InlineData(DartSerializationLibrary.Freezed, "when", "when")]
     [InlineData(DartSerializationLibrary.Freezed, "toMap", "toMap")]
+    [InlineData(DartSerializationLibrary.DartMappable, "toMap", "toMapValue")]
+    [InlineData(DartSerializationLibrary.DartMappable, "toJson", "toJsonValue")]
+    [InlineData(DartSerializationLibrary.DartMappable, "copyWith", "copyWithValue")]
+    [InlineData(DartSerializationLibrary.DartMappable, "fromJson", "fromJson")]
     [InlineData(DartSerializationLibrary.None, "fromJson", "fromJson")]
     [InlineData(DartSerializationLibrary.None, "toJson", "toJson")]
     [InlineData(DartSerializationLibrary.None, "hashCode", "hashCodeValue")]
@@ -127,6 +131,8 @@ public sealed class DartNamingTests
     [Theory]
     [InlineData(DartSerializationLibrary.DartConvert, "json", "item", "item2", "key", "value3", "toJson")]
     [InlineData(DartSerializationLibrary.Freezed, "JsonKey", "TResult", "DeepCollectionEquality", "when", "copyWith", "freezed", "json")]
+    // The library would create a type with the name of one of its own types for the first name
+    [InlineData(DartSerializationLibrary.DartMappable, "Class", "MappableClass", "Field", "Then", "$R", "toMap", "data", "json")]
     internal void LibraryTypeNameTest(DartSerializationLibrary library, params string[] names)
     {
         var rules = Json2Sharp.GetLanguageRules(DartTestUtils.ToOptions(new() { SerializationLibrary = library }));
@@ -143,6 +149,8 @@ public sealed class DartNamingTests
     [InlineData(DartSerializationLibrary.Freezed, "a", "a_patterns", "Root{A,RootAPatterns} A{} RootAPatterns{}")]
     [InlineData(DartSerializationLibrary.Freezed, "a_patterns", "a", "Root{APatterns,RootA} APatterns{} RootA{}")]
     [InlineData(DartSerializationLibrary.Freezed, "root_patterns", "a_from_json", "Root{RootRootPatterns,AFromJson} RootRootPatterns{} AFromJson{}")]
+    [InlineData(DartSerializationLibrary.DartMappable, "a", "a_mapper", "Root{A,RootAMapper} A{} RootAMapper{}")]
+    [InlineData(DartSerializationLibrary.DartMappable, "class", "root_copy_with", "Root{RootClass,RootRootCopyWith} RootClass{} RootRootCopyWith{}")]
     [InlineData(DartSerializationLibrary.JsonSerializable, "a", "a_patterns", "Root{A,APatterns} A{} APatterns{}")]
     internal void DerivedTypeNameTest(DartSerializationLibrary library, string firstKey, string secondKey, string expectedTypes)
     {
