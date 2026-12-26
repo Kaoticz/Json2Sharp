@@ -27,6 +27,12 @@ internal sealed class JsonShape(LanguageRules rules)
         => BitOperations.IsPow2((int)(_kinds & ~Kinds.Null));
 
     /// <summary>
+    /// Whether any of the values is null.
+    /// </summary>
+    private bool HasNull
+        => _kinds.HasFlag(Kinds.Null);
+
+    /// <summary>
     /// Adds a JSON value to this shape.
     /// </summary>
     /// <param name="jsonElement">The JSON value.</param>
@@ -84,7 +90,13 @@ internal sealed class JsonShape(LanguageRules rules)
             return null;
 
         var members = _keys
-            .Select(x => new InferredMember(x.JsonName, x.Shape.ToType(x.JsonName, TypeNameKind.Object, parents, x.ObjectAmount < _objects.Count), x.ObjectAmount < _objects.Count))
+            .Select(x => (Key: x, CanBeMissing: x.ObjectAmount < _objects.Count))
+            .Select(x => new InferredMember(
+                x.Key.JsonName,
+                x.Key.Shape.ToType(x.Key.JsonName, TypeNameKind.Object, parents, x.CanBeMissing && !_rules.SeparatesMissingAndNull),
+                x.CanBeMissing,
+                x.Key.Shape.HasNull
+            ))
             .ToArray();
 
         return new(name, members, _rules);
@@ -96,11 +108,11 @@ internal sealed class JsonShape(LanguageRules rules)
     /// <param name="jsonName">The JSON key the values belong to.</param>
     /// <param name="kind">Where the values were found.</param>
     /// <param name="parents">The JSON keys of the parents, from the root to the direct parent.</param>
-    /// <param name="canBeMissing">Whether the value can be missing.</param>
+    /// <param name="isAlwaysNullable">Whether the type should be nullable even if none of the values is null.</param>
     /// <returns>The type.</returns>
-    private InferredType ToType(string jsonName, TypeNameKind kind, IReadOnlyList<string> parents, bool canBeMissing)
+    private InferredType ToType(string jsonName, TypeNameKind kind, IReadOnlyList<string> parents, bool isAlwaysNullable)
     {
-        var isNullable = canBeMissing || _kinds.HasFlag(Kinds.Null);
+        var isNullable = isAlwaysNullable || HasNull;
 
         return (_kinds & ~Kinds.Null) switch
         {

@@ -42,7 +42,7 @@ internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPy
 
         AppendImports(stringBuilder, types);
 
-        foreach (var type in SortByDependency(types))
+        foreach (var type in TypeSorting.SortByDependency(types))
         {
             if (classesBuilder.Length is not 0)
                 classesBuilder.AppendLine().AppendLine();
@@ -186,32 +186,5 @@ internal abstract class PythonEmitter(Json2SharpPythonOptions options, bool isPy
 
         if (stringBuilder.Length is not 0)
             stringBuilder.AppendLine().AppendLine();
-    }
-
-    /// <summary>
-    /// Sorts types so that each one comes after all types it refers to.
-    /// </summary>
-    /// <param name="types">The types, starting with the root.</param>
-    /// <returns>The sorted types.</returns>
-    private static IReadOnlyList<InferredObject> SortByDependency(IReadOnlyList<InferredObject> types)
-    {
-        var result = new List<InferredObject>(types.Count);
-        var typesByName = types.ToDictionary(x => x.Name, StringComparer.Ordinal);
-
-        AddWithDependencies(types[0]);
-
-        return result;
-
-        void AddWithDependencies(InferredObject type)
-        {
-            // Types can be shared by multiple parents, but should only be added once.
-            if (!typesByName.Remove(type.Name, out var emittedType))
-                return;
-
-            foreach (var dependency in emittedType.Dependencies.Reverse())
-                AddWithDependencies(dependency);
-
-            result.Add(emittedType);
-        }
     }
 }

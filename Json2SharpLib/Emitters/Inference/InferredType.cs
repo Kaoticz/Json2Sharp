@@ -8,7 +8,7 @@ namespace Json2SharpLib.Emitters.Inference;
 /// <param name="Element">
 /// The type of the array elements or of the dictionary values, or <see langword="null"/> if it is neither an array nor a dictionary.
 /// </param>
-/// <param name="IsNullable">Whether the value can be null or missing.</param>
+/// <param name="IsNullable">Whether the value can be null. See <see cref="InferredMember"/> for values that can be missing.</param>
 /// <param name="IsDictionary">Whether <paramref name="Element"/> is the type of the values of a dictionary.</param>
 internal sealed record InferredType(string? Scalar, InferredObject? Object, InferredType? Element, bool IsNullable, bool IsDictionary = false)
 {

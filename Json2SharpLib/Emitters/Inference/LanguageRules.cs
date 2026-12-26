@@ -73,6 +73,13 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     /// Whether the code of a member whose key can be missing is different from the code of a nullable member.
     /// </summary>
     protected virtual bool HasMissingKeySyntax
+        => SeparatesMissingAndNull;
+
+    /// <summary>
+    /// Whether the language distinguishes keys that can be missing, values that can be null, and members with both.
+    /// If it does not, the type of a member whose key can be missing is nullable.
+    /// </summary>
+    public virtual bool SeparatesMissingAndNull
         => false;
 
     /// <summary>
