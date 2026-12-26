@@ -1,0 +1,13 @@
+{
+    "null_thing": null,
+    "empty_thing": {},
+    "thing": {
+        "text": "hello world",
+        "number": 1,
+        "int_array": [ 1, 2, 3 ],
+        "prop_base:colon": 2,
+        "prop_custom:colon": { "blep": "nested" }
+    },
+    "simple_object": { "text": "hello" },
+    "nested_object": { "id": 1, "data": { "text": "nested" } }
+}

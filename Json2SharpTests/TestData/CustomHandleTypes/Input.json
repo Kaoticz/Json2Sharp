@@ -1,0 +1,16 @@
+{
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "date": "2021-01-01T00:00:00Z",
+    "duration": "00:00:01",
+    "null_thing": null,
+    "empty_thing": {},
+    "thing": [
+        {
+            "text": "hello world",
+            "number": 1,
+            "int_array": [ 1, 2, 3 ],
+            "prop_base:colon": 2,
+            "prop_custom:colon": { "blep": "nested" }
+        }
+    ]
+}

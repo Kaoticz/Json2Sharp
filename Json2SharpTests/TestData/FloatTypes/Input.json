@@ -1,0 +1,9 @@
+{
+    "float": 1.1,
+    "double": 1.1,
+    "decimal": 1.1,
+    "nullable_float": null,
+    "float_number": 3.4028235E+38,
+    "double_number": 1.7976931348623157E+308,
+    "decimal_number": 7.9228162514264337593543950335
+}

@@ -1,0 +1,10 @@
+{
+    "int": 1,
+    "long": 2147483648,
+    "nullable_int": null,
+    "int_number": 2147483647,
+    "uint_number": 2147483648,
+    "long_number": 4294967296,
+    "ulong_number": 9223372036854775808,
+    "big_int": 18446744073709551616
+}

@@ -12,6 +12,8 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="Kotz.Extensions" Version="3.0.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -20,6 +22,16 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The expected outputs are not part of this project. -->
+    <Compile Remove="TestData/**" />
+    <None Include="TestData/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The files are read from the source code, so that they never differ from the ones that are versioned. -->
+    <AssemblyMetadata Include="TestDataFolder" Value="$(MSBuildProjectDirectory)/TestData" />
+    <AssemblyMetadata Include="RustCrateFolder" Value="$(MSBuildProjectDirectory)/CompilerTests/Rust" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Json2SharpLib\Json2SharpLib.csproj" />

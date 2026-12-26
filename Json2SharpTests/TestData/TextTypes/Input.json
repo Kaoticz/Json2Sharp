@@ -1,0 +1,14 @@
+{
+    "text": "hello world",
+    "empty_text": "",
+    "nullable_text": null,
+    "timespan": "00:00:01",
+    "timespans": [ "00:00:01" ],
+    "nullable_timespans": [ "00:00:01", null ],
+    "date_time_offset": "2024-05-19T01:23:10.000Z",
+    "date_time_offset_array": [ "2024-05-19T01:23:10.000Z" ],
+    "date_time_offset_nullable_array": [ "2024-05-19T01:23:10.000Z", null ],
+    "id": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df",
+    "ids": [ "6c33ac26-953b-46bf-8a5d-a34e1b99e5df" ],
+    "nullable_ids": [ "6c33ac26-953b-46bf-8a5d-a34e1b99e5df", null ]
+}

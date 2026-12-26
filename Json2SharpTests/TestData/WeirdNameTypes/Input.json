@@ -1,0 +1,30 @@
+{
+    "snake_case": 1,
+    "camelCase": 2,
+    "PascalCase": 3,
+    "SCREAMINGCASE": 4,
+    "SCREAMING_SNAKE": 5,
+    "kebab-case": 6,
+    "Pascal_Snake": 7,
+    "snake_case:colon": 8,
+    "camelCase:colon": 9,
+    "PascalCase:Colon": 10,
+    "SCREAMINGCASE:COLON": 11,
+    "SCREAMING_SNAKE:COLON": 12,
+    "kebab-case:colon": 13,
+    "Pascal_Snake:Colon": 14,
+    "colon:object": {
+        "normal_prop": 15,
+        "nested:colon": 16
+    },
+    "snake.dot": 17,
+    "snake@at": 18,
+    "snake#hash": 19,
+    "snake$dollar": 20,
+    "snake%percentage": 21,
+    "snake&ampersand": 22,
+    "snake*asterisk": 23,
+    "1-weird-name": "hello",
+    "class": "world",
+    "for": "!"
+}

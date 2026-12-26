@@ -1,0 +1,23 @@
+{
+    "empty_array": [],
+    "int_array": [ 1, 2, 3 ],
+    "nullable_int_array": [ 1, 2, null ],
+    "float_array": [ 1.0, 2.0, 3.0 ],
+    "nullable_float_array": [ 1.0, 2.0, null ],
+    "string_array": [ "a", "b", "c" ],
+    "nullable_string_array": [ "a", "b", null ],
+    "mixed_array": [ 1, "a", 2.1 ],
+    "nullable_mixed_array": [ 1, "a", 2.1, null ],
+    "thing_array": [ { "text": "hello" } ],
+    "nullable_thing_array": [ { "text": "hello" }, null ],
+    "null_array": [ null ],
+    "objects_array": [
+        { "text": "hello" },
+        { "id": 1 }
+    ],
+    "nullable_objects_array": [
+        { "text": "hello" },
+        { "id": 1 },
+        null
+    ]
+}
