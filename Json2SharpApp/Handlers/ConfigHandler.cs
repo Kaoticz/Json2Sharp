@@ -194,17 +194,46 @@ internal sealed class ConfigHandler
     /// <returns>The error messages.</returns>
     private static IEnumerable<string> GetJavaScriptCombinationErrors(IReadOnlyList<string> tokens)
     {
+        // If the structure is in conflict, there is no way to know what has no effect.
+        if (!JavaScriptStatics.ObjectTypes.TryGetValue(tokens, out var objectType))
+            yield break;
+
+        var layoutTokens = (JavaScriptStatics.JsDocLayouts.TryGetValue(tokens, out var layout))
+            ? JavaScriptStatics.JsDocLayouts.Find(tokens)
+            : [];
+
+        var dateHandlingTokens = (JavaScriptStatics.ZodDateHandlings.TryGetValue(tokens, out _))
+            ? JavaScriptStatics.ZodDateHandlings.Find(tokens)
+            : [];
+
+        if (objectType is JavaScriptObjectType.Zod)
+        {
+            if (layoutTokens.Count is not 0)
+                yield return $"Error: {Quote(layoutTokens)} has no effect on Zod schemas, because it only changes JSDoc type definitions. It needs \"jsdoc\".";
+
+            if (dateHandlingTokens.Count is not 0 && SharedStatics.DateDetection.TryGetValue(tokens, out var detectDates) && !detectDates)
+                yield return $"Error: {Quote(dateHandlingTokens)} has no effect with {Quote(SharedStatics.DateDetection.Find(tokens))}, because it only changes the dates that are detected.";
+
+            yield break;
+        }
+
         foreach (var group in new[] { SharedStatics.DateDetection, SharedStatics.GuidDetection })
         {
             if (group.TryGetValue(tokens, out _) && group.Find(tokens) is { Count: > 0 } detectionTokens)
-                yield return $"Error: {Quote(detectionTokens)} has no effect on JSDoc type definitions, because their dates and GUIDs are always strings.";
+                yield return $"Error: {Quote(detectionTokens)} has no effect on JSDoc type definitions, because their dates and GUIDs are always strings. It needs \"zod\".";
         }
 
-        if (JavaScriptStatics.JsDocLayouts.TryGetValue(tokens, out var layout)
-            && layout is JsDocLayout.Property
+        if (dateHandlingTokens.Count is not 0)
+            yield return $"Error: {Quote(dateHandlingTokens)} has no effect on JSDoc type definitions, because it only changes Zod schemas. It needs \"zod\".";
+
+        if (JavaScriptStatics.Exports.TryGetValue(tokens, out _) && JavaScriptStatics.Exports.Find(tokens) is { Count: > 0 } exportTokens)
+            yield return $"Error: {Quote(exportTokens)} has no effect on JSDoc type definitions, because it only changes Zod schemas. It needs \"zod\".";
+
+        if (layout is JsDocLayout.Property
+            && layoutTokens.Count is not 0
             && JavaScriptStatics.Mutabilities.TryGetValue(tokens, out var isReadOnly)
             && isReadOnly)
-            yield return $"Error: {Quote(JavaScriptStatics.Mutabilities.Find(tokens))} cannot be used with {Quote(JavaScriptStatics.JsDocLayouts.Find(tokens))}, because \"@property\" tags cannot be read-only. It needs \"inline\".";
+            yield return $"Error: {Quote(JavaScriptStatics.Mutabilities.Find(tokens))} cannot be used with {Quote(layoutTokens)}, because \"@property\" tags cannot be read-only. It needs \"inline\".";
     }
 
     /// <summary>
@@ -544,8 +573,10 @@ internal sealed class ConfigHandler
         {
             TargetType = JavaScriptStatics.ObjectTypes.GetValue(tokens),
             JsDocLayout = JavaScriptStatics.JsDocLayouts.GetValue(tokens),
+            IsExported = JavaScriptStatics.Exports.GetValue(tokens),
             IsReadOnly = JavaScriptStatics.Mutabilities.GetValue(tokens),
             UseAny = JavaScriptStatics.UnknownTypes.GetValue(tokens),
+            ZodDateHandling = JavaScriptStatics.ZodDateHandlings.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
             DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),

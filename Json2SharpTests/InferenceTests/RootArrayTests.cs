@@ -29,7 +29,8 @@ public sealed class RootArrayTests
         ["Go without tags"] = new() { TargetLanguage = Language.Go, GoOptions = new() { StructTag = GoStructTag.None } },
         ["Dart"] = new() { TargetLanguage = Language.Dart },
         ["JSDoc"] = new() { TargetLanguage = Language.JavaScript },
-        ["JSDoc properties"] = new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { JsDocLayout = JsDocLayout.Property } }
+        ["JSDoc properties"] = new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { JsDocLayout = JsDocLayout.Property } },
+        ["JavaScript Zod"] = new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { TargetType = JavaScriptObjectType.Zod } }
     };
 
     public static TheoryData<string> Targets
@@ -56,6 +57,7 @@ public sealed class RootArrayTests
     [InlineData("Dart", "  final int id;", "  final bool? extra;", "    required this.id,", "    this.extra,")]
     [InlineData("JSDoc", " *     id: number;", " *     extra?: boolean;")]
     [InlineData("JSDoc properties", " * @property {number} id\n", " * @property {boolean} [extra]\n")]
+    [InlineData("JavaScript Zod", "    id: z.int(),", "    extra: z.boolean().optional(),")]
     internal void UnevenObjectsTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"id":2,"extra":true}]""", target) + '\n';
@@ -87,6 +89,7 @@ public sealed class RootArrayTests
     [InlineData("Dart", "  final int? id;", "  final String? name;", "    this.id,", "    this.name,")]
     [InlineData("JSDoc", " *     id?: number;", " *     name?: string;")]
     [InlineData("JSDoc properties", " * @property {number} [id]\n", " * @property {string} [name]\n")]
+    [InlineData("JavaScript Zod", "    id: z.int().optional(),", "    name: z.string().optional(),")]
     internal void NoSharedKeysTest(string target, params string[] expectedMembers)
     {
         var output = Parse("""[{"id":1},{"name":"blep"}]""", target);
@@ -115,6 +118,7 @@ public sealed class RootArrayTests
     [InlineData("Dart", "  final List<String> a;", "  final double n;", "  final int m;", "  final String? v;", "    required this.v,")]
     [InlineData("JSDoc", " *     a: string[];", " *     n: number;", " *     m: number;", " *     v: string | null;")]
     [InlineData("JSDoc properties", " * @property {string[]} a\n", " * @property {number} n\n", " * @property {number} m\n", " * @property {string | null} v\n")]
+    [InlineData("JavaScript Zod", "    a: z.array(z.string()),", "    n: z.number(),", "    m: z.int(),", "    v: z.string().nullable(),")]
     internal void MergedValuesTest(string target, params string[] expectedMembers)
     {
         const string first = """{"a":["6c33ac26-953b-46bf-8a5d-a34e1b99e5df"],"n":1,"m":1,"v":null}""";

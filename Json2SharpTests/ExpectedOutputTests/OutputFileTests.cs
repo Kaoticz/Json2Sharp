@@ -35,7 +35,8 @@ public sealed class OutputFileTests
         ["DartMappable.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x, SerializationLibrary = DartSerializationLibrary.DartMappable } },
         ["DartPlain.dart"] = static x => new() { TargetLanguage = Language.Dart, DartOptions = new() { TypeNameHandler = x, SerializationLibrary = DartSerializationLibrary.None } },
         ["JavaScriptJsDocInline.js"] = static x => new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { TypeNameHandler = x, JsDocLayout = JsDocLayout.Inline } },
-        ["JavaScriptJsDocProperty.js"] = static x => new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { TypeNameHandler = x, JsDocLayout = JsDocLayout.Property } }
+        ["JavaScriptJsDocProperty.js"] = static x => new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { TypeNameHandler = x, JsDocLayout = JsDocLayout.Property } },
+        ["JavaScriptZod.js"] = static x => new() { TargetLanguage = Language.JavaScript, JavaScriptOptions = new() { TypeNameHandler = x, TargetType = JavaScriptObjectType.Zod } }
     };
 
     /// <summary>

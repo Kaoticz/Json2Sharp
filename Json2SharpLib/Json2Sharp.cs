@@ -682,6 +682,8 @@ public static class Json2Sharp
                 DartSerializationLibrary.None => new DartPlainEmitter(options.DartOptions),
                 _ => throw new UnreachableException($"Dart serialization library of type \"{options.DartOptions.SerializationLibrary}\" was not implemented.")
             },
+            Language.JavaScript when options.JavaScriptOptions is { TargetType: JavaScriptObjectType.Zod }
+                => new JavaScriptZodEmitter(options.JavaScriptOptions),
             Language.JavaScript => new JavaScriptJsDocEmitter(options.JavaScriptOptions),
             _ => throw new UnreachableException($"Emitter for language {options.TargetLanguage} was not implemented."),
         };

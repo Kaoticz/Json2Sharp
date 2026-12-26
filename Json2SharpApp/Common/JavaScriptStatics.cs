@@ -13,7 +13,8 @@ internal static class JavaScriptStatics
     /// </summary>
     public static ChoiceGroup<JavaScriptObjectType> ObjectTypes { get; } = new(
         "Structure",
-        (JavaScriptObjectType.JsDoc, ["jsdoc"])
+        (JavaScriptObjectType.JsDoc, ["jsdoc"]),
+        (JavaScriptObjectType.Zod, ["zod"])
     );
 
     /// <summary>
@@ -23,6 +24,15 @@ internal static class JavaScriptStatics
         "JSDoc layout",
         (JsDocLayout.Inline, ["inline"]),
         (JsDocLayout.Property, ["property"])
+    );
+
+    /// <summary>
+    /// Defines CLI options for whether Zod schemas are exported.
+    /// </summary>
+    public static ChoiceGroup<bool> Exports { get; } = new(
+        "Export",
+        (true, ["export"]),
+        (false, ["noexport"])
     );
 
     /// <summary>
@@ -44,7 +54,16 @@ internal static class JavaScriptStatics
     );
 
     /// <summary>
+    /// Defines CLI options for how Zod schemas handle dates.
+    /// </summary>
+    public static ChoiceGroup<ZodDateHandling> ZodDateHandlings { get; } = new(
+        "Zod dates",
+        (ZodDateHandling.IsoDate, ["isodate"]),
+        (ZodDateHandling.JsDate, ["jsdate"])
+    );
+
+    /// <summary>
     /// Defines all option groups that are specific to JavaScript.
     /// </summary>
-    public static IReadOnlyList<ConfigGroup> Groups { get; } = [ObjectTypes, JsDocLayouts, Mutabilities, UnknownTypes];
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [ObjectTypes, JsDocLayouts, Exports, Mutabilities, UnknownTypes, ZodDateHandlings];
 }

@@ -23,16 +23,30 @@ public sealed record Json2SharpJavaScriptOptions : BaseLanguageOptions
     /// Default is <see cref="Enums.JsDocLayout.Inline"/>.
     /// </summary>
     /// <remarks>
+    /// This only has an effect if <see cref="TargetType"/> is <see cref="JavaScriptObjectType.JsDoc"/>. <br />
     /// <see cref="Enums.JsDocLayout.Property"/> has no effect if <see cref="IsReadOnly"/> is enabled, because <c>@property</c> tags
     /// cannot be read-only. All types use <see cref="Enums.JsDocLayout.Inline"/> in that case.
     /// </remarks>
     public JsDocLayout JsDocLayout { get; init; } = JsDocLayout.Inline;
 
     /// <summary>
+    /// Defines whether the Zod schemas should be exported. <br />
+    /// Default is <see langword="true"/>.
+    /// </summary>
+    /// <remarks>
+    /// This only has an effect if <see cref="TargetType"/> is <see cref="JavaScriptObjectType.Zod"/>. The type definitions have no
+    /// export keyword, and TypeScript tools always treat them as exported, even if this is disabled.
+    /// </remarks>
+    public bool IsExported { get; init; } = true;
+
+    /// <summary>
     /// Defines whether members, arrays and dictionaries should be read-only, at every level. <br />
     /// Default is <see langword="false"/>.
     /// </summary>
-    /// <remarks>JSDoc type definitions always use <see cref="Enums.JsDocLayout.Inline"/> if this is enabled, regardless of <see cref="JsDocLayout"/>.</remarks>
+    /// <remarks>
+    /// JSDoc type definitions always use <see cref="Enums.JsDocLayout.Inline"/> if this is enabled, regardless of <see cref="JsDocLayout"/>. <br />
+    /// With <see cref="JavaScriptObjectType.Zod"/>, the parsed data is also frozen at run time.
+    /// </remarks>
     public bool IsReadOnly { get; init; }
 
     /// <summary>
@@ -40,4 +54,14 @@ public sealed record Json2SharpJavaScriptOptions : BaseLanguageOptions
     /// Default is <see langword="false"/>.
     /// </summary>
     public bool UseAny { get; init; }
+
+    /// <summary>
+    /// Defines how Zod schemas handle text that represents a date. <br />
+    /// Default is <see cref="Enums.ZodDateHandling.IsoDate"/>.
+    /// </summary>
+    /// <remarks>
+    /// This only has an effect if <see cref="TargetType"/> is <see cref="JavaScriptObjectType.Zod"/> and
+    /// <see cref="BaseLanguageOptions.DetectDates"/> is enabled.
+    /// </remarks>
+    public ZodDateHandling ZodDateHandling { get; init; } = ZodDateHandling.IsoDate;
 }

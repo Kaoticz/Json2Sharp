@@ -1,6 +1,7 @@
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models.LanguageOptions;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -8,10 +9,14 @@ using System.Text.RegularExpressions;
 namespace Json2SharpLib.Emitters.TypeScript;
 
 /// <summary>
-/// Defines how Zod represents inferred types and names. The code of a type is its schema.
+/// Defines how Zod represents inferred types and names. The code of a type is its schema. JavaScript shares these rules.
 /// </summary>
 /// <param name="options">The parsing options.</param>
-internal sealed partial class TypeScriptZodRules(Json2SharpTypeScriptOptions options) : TypeScriptRules(options)
+/// <param name="isReadOnly">Whether the results of the schemas are read-only.</param>
+/// <param name="useAny">Whether the type of values that cannot be inferred is "any".</param>
+/// <param name="dateHandling">Defines how text that represents a date is handled.</param>
+internal partial class TypeScriptZodRules(BaseLanguageOptions options, bool isReadOnly, bool useAny, ZodDateHandling dateHandling)
+    : TypeScriptRules(options, isReadOnly, useAny)
 {
     /// <summary>
     /// The code that makes the result of a schema read-only.
@@ -23,11 +28,19 @@ internal sealed partial class TypeScriptZodRules(Json2SharpTypeScriptOptions opt
     /// </summary>
     private const long _maxSafeInteger = (1L << 53) - 1;
 
-    private readonly string _containerModifier = (options.IsReadOnly) ? ReadOnlyModifier : string.Empty;
+    private readonly string _containerModifier = (isReadOnly) ? ReadOnlyModifier : string.Empty;
 
-    private readonly string _dateTimeType = (options.ZodDateHandling is ZodDateHandling.JsDate)
+    private readonly string _dateTimeType = (dateHandling is ZodDateHandling.JsDate)
         ? "z.iso.datetime({ offset: true }).transform((value) => new Date(value))"
         : "z.iso.datetime({ offset: true })";
+
+    /// <summary>
+    /// Defines how Zod represents inferred types and names in TypeScript.
+    /// </summary>
+    /// <param name="options">The parsing options.</param>
+    public TypeScriptZodRules(Json2SharpTypeScriptOptions options) : this(options, options.IsReadOnly, options.UseAny, options.ZodDateHandling)
+    {
+    }
 
     /// <inheritdoc />
     public override string BoolType
@@ -38,7 +51,7 @@ internal sealed partial class TypeScriptZodRules(Json2SharpTypeScriptOptions opt
         => "z.string()";
 
     /// <inheritdoc />
-    public override string UnknownType { get; } = (options.UseAny) ? "z.any()" : "z.unknown()";
+    public override string UnknownType { get; } = (useAny) ? "z.any()" : "z.unknown()";
 
     /// <inheritdoc />
     public override string GetKeyCode(string jsonName)

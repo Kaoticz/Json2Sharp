@@ -94,6 +94,7 @@ public sealed class TypeMergingTests
         yield return static (x, y) => new GoRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
         yield return static (x, y) => new DartRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
         yield return static (x, y) => new JavaScriptRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
+        yield return static (x, y) => new JavaScriptZodRules(new() { MergeIdenticalTypes = x, TypeNameHandler = y });
     }
 
     /// <summary>

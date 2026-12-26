@@ -1,18 +1,30 @@
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Extensions;
 using Json2SharpLib.Models.LanguageOptions;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Text;
 
 namespace Json2SharpLib.Emitters.TypeScript;
 
 /// <summary>
-/// Parses JSON data into Zod schemas and the types inferred from them.
+/// Parses JSON data into Zod schemas and the types inferred from them. JavaScript only differs in how it declares these types.
 /// </summary>
 /// <param name="options">The parsing options.</param>
-internal sealed class TypeScriptZodEmitter(Json2SharpTypeScriptOptions options) : TypeScriptEmitter(options, new TypeScriptZodRules(options))
+/// <param name="rules">The rules of the schemas.</param>
+/// <param name="isExported">Whether the declarations are exported.</param>
+/// <param name="isReadOnly">Whether the results of the schemas are read-only.</param>
+internal class TypeScriptZodEmitter(BaseLanguageOptions options, TypeScriptZodRules rules, bool isExported, bool isReadOnly) : TypeScriptEmitter(options, rules)
 {
-    private readonly string _exportModifier = (options.IsExported) ? "export " : string.Empty;
-    private readonly string _objectModifier = (options.IsReadOnly) ? TypeScriptZodRules.ReadOnlyModifier : string.Empty;
+    private readonly string _exportModifier = (isExported) ? "export " : string.Empty;
+    private readonly string _objectModifier = (isReadOnly) ? TypeScriptZodRules.ReadOnlyModifier : string.Empty;
+
+    /// <summary>
+    /// Parses JSON data into Zod schemas and the TypeScript types inferred from them.
+    /// </summary>
+    /// <param name="options">The parsing options.</param>
+    public TypeScriptZodEmitter(Json2SharpTypeScriptOptions options) : this(options, new TypeScriptZodRules(options), options.IsExported, options.IsReadOnly)
+    {
+    }
 
     /// <inheritdoc />
     protected override string Emit(IReadOnlyList<InferredObject> types)
@@ -34,6 +46,14 @@ internal sealed class TypeScriptZodEmitter(Json2SharpTypeScriptOptions options) 
         }
 
         stringBuilder.AppendLine($"}}){_objectModifier};");
-        stringBuilder.AppendLine($"{_exportModifier}type {type.Name} = z.infer<typeof {type.Name}>;");
+        stringBuilder.AppendLine(GetInferredTypeCode(type.Name));
     }
+
+    /// <summary>
+    /// Gets the declaration of the type inferred from a schema. They have the same name.
+    /// </summary>
+    /// <param name="name">The name of the schema.</param>
+    /// <returns>The declaration of the type.</returns>
+    protected virtual string GetInferredTypeCode(string name)
+        => $"{_exportModifier}type {name} = z.infer<typeof {name}>;";
 }
