@@ -11,7 +11,7 @@ public sealed class RustCompilerTests : ExternalCompilerTests
     /// <summary>
     /// The maximum amount of targets the generated code is split into.
     /// </summary>
-    private const int _targetAmount = 8;
+    private const int _targetAmount = 32;
 
     /// <summary>
     /// The folder that contains the manifest and the lock file of the crate the generated code is compiled in.
@@ -72,6 +72,8 @@ public sealed class RustCompilerTests : ExternalCompilerTests
         var compiler = await Tool.FindAsync(["cargo"], "--version", @"cargo (\d+\.\d+)", new(1, 85), cancellationToken);
         var environment = new Dictionary<string, string>()
         {
+            // The folder is deleted afterwards, so the data that speeds up the next compilation is never used.
+            ["CARGO_INCREMENTAL"] = "0",
             ["CARGO_HOME"] = Path.Combine(LibraryCache.Shared.Folder, "cargo"),
             ["CARGO_TARGET_DIR"] = Path.Combine(folder, "target"),
             ["CARGO_TERM_COLOR"] = "never",
@@ -81,13 +83,14 @@ public sealed class RustCompilerTests : ExternalCompilerTests
         foreach (var fileName in new[] { "Cargo.toml", "Cargo.lock" })
             File.Copy(Path.Combine(_crateFolder, fileName), Path.Combine(folder, fileName));
 
-        // Each target is checked by a single thread, so the code is split into several targets of the same crate.
-        foreach (var (index, chunk) in outputs.Chunk((outputs.Count + _targetAmount - 1) / _targetAmount).Index())
+        // Each target is checked mostly by a single thread, so the code is split into several targets of the same crate. Similar code is
+        // consecutive and some of it takes much longer to check, so it is distributed among all targets.
+        foreach (var (index, group) in outputs.Index().GroupBy(x => x.Index % _targetAmount, x => x.Item).Index())
         {
-            foreach (var output in chunk)
+            foreach (var output in group)
                 WriteFile(output.Code, folder, "src", "bin", $"target{index}", $"{output.Id}.rs");
 
-            WriteFile(string.Join('\n', chunk.Select(x => $"mod {x.Id};").Append("fn main() {}")), folder, "src", "bin", $"target{index}", "main.rs");
+            WriteFile(string.Join('\n', group.Select(x => $"mod {x.Id};").Append("fn main() {}")), folder, "src", "bin", $"target{index}", "main.rs");
         }
 
         // Cargo already verifies the checksums in the lock file and supports being run by several processes.
