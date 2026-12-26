@@ -46,6 +46,15 @@ internal sealed record GeneratedCode(string Id, string Description, string Code)
             }
             """
         ),
+        TestCase.FromJson(
+            "Identical types",
+            """
+            {
+                "author": { "id": 1, "tag": { "x": 1 } }, "category": { "tag": { "x": 2 }, "id": 2 }, "label": { "x": 3 },
+                "books": [ { "writer": { "id": 1, "tag": { "x": 1 } }, "chapters": [ [ { "x": 1 } ] ] } ]
+            }
+            """
+        ),
         TestCase.FromJson("Escaped names", """{"a\"b":1,"c\\d":2,"e$f":3,"${g}":4,"h\ni\r\t":5,"j\u0001k\u2028":6,"l'm":7,"n\\u0041":8}"""),
         .. new[] { "my-file", "class", "2024", "string", "list", "my.data.v2", "café-日本", "---" }
             .Select(x => TestCase.FromJson($"File named {x}", """{"a":{"x":1}}""") with { ObjectName = x, IsFileName = true })

@@ -21,6 +21,13 @@ internal sealed class InferredObject
     public string Signature { get; }
 
     /// <summary>
+    /// Text that is equal for types with identical members, in any order, regardless of the names of generated types. <br />
+    /// Unlike <see cref="Signature"/>, it has the nullability of the members even if the generated code does not show it.
+    /// </summary>
+    public string Structure
+        => $"{{{CreateSignature(Members, static x => (x.CanBeMissing) ? x.Type.Structure + " missing" : x.Type.Structure)}}}";
+
+    /// <summary>
     /// The final name of this type.
     /// </summary>
     public string Name { get; set; }
@@ -43,11 +50,21 @@ internal sealed class InferredObject
         Name = requestedName;
         Members = members;
 
-        // Keys can contain any character, so their length is included to keep signatures unambiguous.
-        var memberSignatures = members
-            .OrderBy(x => x.JsonName, StringComparer.Ordinal)
-            .Select(x => $"{x.JsonName.Length}:{x.JsonName}:{rules.GetMemberSignature(x)};");
+        Signature = $"{requestedName.Length}:{requestedName}{{{CreateSignature(members, rules.GetMemberSignature)}}}";
+    }
 
-        Signature = $"{requestedName.Length}:{requestedName}{{{string.Concat(memberSignatures)}}}";
+    /// <summary>
+    /// Creates text that is equal for identical members, in any order.
+    /// </summary>
+    /// <param name="members">The members.</param>
+    /// <param name="signatureSelector">Gets the signature of a member, without its key.</param>
+    /// <returns>The signature of the members.</returns>
+    private static string CreateSignature(IEnumerable<InferredMember> members, Func<InferredMember, string> signatureSelector)
+    {
+        // Keys can contain any character, so their length is included to keep signatures unambiguous.
+        return string.Concat(
+            members.OrderBy(x => x.JsonName, StringComparer.Ordinal)
+                .Select(x => $"{x.JsonName.Length}:{x.JsonName}:{signatureSelector(x)};")
+        );
     }
 }

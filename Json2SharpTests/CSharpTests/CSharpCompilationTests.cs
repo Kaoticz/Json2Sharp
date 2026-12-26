@@ -29,6 +29,7 @@ public sealed class CSharpCompilationTests
                 $"{x.TargetType}, {x.AccessibilityLevel}, sealed {x.IsSealed}, required {x.IsPropertyRequired}, setter {x.SetterType}, attribute {x.SerializationAttribute}",
                 x
             ))
+            .Append(($"{type}, merge", defaultOptions with { MergeIdenticalTypes = true }))
             .Append(($"{type}, no dates", defaultOptions with { DetectDates = false }))
             .Append(($"{type}, no GUIDs", defaultOptions with { DetectGuids = false }))
             .Append(($"{type}, no durations", defaultOptions with { DetectDurations = false }))

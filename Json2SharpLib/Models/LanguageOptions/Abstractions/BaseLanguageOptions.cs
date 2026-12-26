@@ -40,6 +40,16 @@ public abstract record BaseLanguageOptions
     public bool DetectGuids { get; init; } = true;
 
     /// <summary>
+    /// Defines whether nested types with identical members should be generated only once, even if their names are different. <br />
+    /// Default is <see langword="false"/>.
+    /// </summary>
+    /// <remarks>
+    /// The name of the first type is used, so unrelated types can end up sharing a name. The root type is never merged. <br />
+    /// Identical types that also have the same name are always generated only once.
+    /// </remarks>
+    public bool MergeIdenticalTypes { get; init; }
+
+    /// <summary>
     /// Defines the amount of <see cref="IndentationPaddingCharacter"/> that should be prepended to member declarations.
     /// <br />
     /// Default is 4.

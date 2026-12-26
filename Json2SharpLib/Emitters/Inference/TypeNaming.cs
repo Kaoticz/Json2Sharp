@@ -18,7 +18,8 @@ internal static class TypeNaming
     public const string DefaultRootName = "Root";
 
     /// <summary>
-    /// Assigns the final name of all types reachable from <paramref name="root"/>. Identical types share the same name.
+    /// Assigns the final name of all types reachable from <paramref name="root"/>. Identical types share the same name. <br />
+    /// By default, types are only identical if they also have the same requested name.
     /// </summary>
     /// <param name="root">The root type. Its name is not changed.</param>
     /// <param name="rules">The rules of the target language.</param>
@@ -28,6 +29,7 @@ internal static class TypeNaming
         var types = new List<InferredObject>() { root };
         var usedNames = new HashSet<string>(StringComparer.Ordinal) { rules.NormalizeTypeName(root.Name) };
         var namesBySignature = new Dictionary<string, string>(StringComparer.Ordinal);
+        var namesByStructure = new Dictionary<string, string>(StringComparer.Ordinal);
 
         AssignNestedNames(root);
 
@@ -37,19 +39,31 @@ internal static class TypeNaming
         {
             foreach (var nested in parent.Dependencies)
             {
-                if (namesBySignature.TryGetValue(nested.Signature, out var sharedName))
+                var structure = (rules.MergeIdenticalTypes) ? nested.Structure : null;
+
+                if (namesBySignature.TryGetValue(nested.Signature, out var sharedName)
+                    || (structure is not null && namesByStructure.TryGetValue(structure, out sharedName)))
                 {
                     nested.Name = sharedName;
+                    AddSharedName(nested, structure);
                     continue;
                 }
 
                 nested.Name = GetUniqueTypeName(nested.RequestedName, parent.Name, x => !usedNames.Contains(x) && !rules.IsReservedTypeName(x), rules);
                 usedNames.Add(nested.Name);
-                namesBySignature.Add(nested.Signature, nested.Name);
+                AddSharedName(nested, structure);
                 types.Add(nested);
 
                 AssignNestedNames(nested);
             }
+        }
+
+        void AddSharedName(InferredObject type, string? structure)
+        {
+            namesBySignature.TryAdd(type.Signature, type.Name);
+
+            if (structure is not null)
+                namesByStructure.TryAdd(structure, type.Name);
         }
     }
 

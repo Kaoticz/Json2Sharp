@@ -50,6 +50,8 @@ public sealed class PythonCompilerTests : ExternalCompilerTests
             // The command-line interface rejects the other combinations.
             .Where(x => x.AddTypeHints || x is { TargetType: PythonObjectType.Class, UseOptional: false })
             .Select(x => ($"{x.TargetType}, type hints {x.AddTypeHints}, optional {x.UseOptional}", x))
+            .Append(("merge", new() { MergeIdenticalTypes = true }))
+            .Append(("Pydantic, merge", new() { TargetType = PythonObjectType.Pydantic, MergeIdenticalTypes = true }))
             .Append(("no dates", new() { DetectDates = false }))
             .Append(("no GUIDs", new() { DetectGuids = false }))
             .Append(("no special text", new() { DetectDates = false, DetectGuids = false }))

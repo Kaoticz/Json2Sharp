@@ -29,6 +29,7 @@ public sealed class RustCompilerTests : ExternalCompilerTests
             .Select(x => new Json2SharpRustOptions() { Visibility = x })
             .SelectMany(_ => derives.Append(derives.Aggregate((x, y) => x | y)), (x, y) => x with { Derives = y })
             .Select(x => ($"visibility {x.Visibility}, derives {x.Derives}", x))
+            .Append(("merge", new() { MergeIdenticalTypes = true }))
             .Append(("no dates", new() { DetectDates = false }))
             .Append(("no GUIDs", new() { DetectGuids = false }))
             .Append(("no special text", new() { DetectDates = false, DetectGuids = false }));

@@ -14,4 +14,16 @@ internal sealed record InferredType(string? Scalar, InferredObject? Object, Infe
     /// </summary>
     public InferredType Innermost
         => Element?.Innermost ?? this;
+
+    /// <summary>
+    /// Text that is equal for identical types, regardless of the names of generated types.
+    /// </summary>
+    public string Structure
+    {
+        get
+        {
+            var structure = (Element is not null) ? $"[{Element.Structure}]" : Object?.Structure ?? Scalar;
+            return (IsNullable) ? structure + '?' : structure!;
+        }
+    }
 }

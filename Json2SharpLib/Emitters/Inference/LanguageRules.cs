@@ -31,6 +31,11 @@ internal abstract class LanguageRules(BaseLanguageOptions options)
     protected bool DetectGuids { get; } = options.DetectGuids;
 
     /// <summary>
+    /// Whether types with identical members should be merged, even if their names are different.
+    /// </summary>
+    public bool MergeIdenticalTypes { get; } = options.MergeIdenticalTypes;
+
+    /// <summary>
     /// The name of the language, as it should be shown to the user.
     /// </summary>
     public abstract string LanguageName { get; }

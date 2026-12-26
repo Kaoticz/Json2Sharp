@@ -1,6 +1,7 @@
 using Json2SharpApp.Handlers;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models;
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 
 namespace Json2SharpTests.CliTests;
 
@@ -277,6 +278,19 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("cs")]
+    [InlineData("java")]
+    [InlineData("kt")]
+    [InlineData("py")]
+    [InlineData("rs")]
+    public void TypeMergingParsing(string language)
+    {
+        Assert.False(GetOptions(ParseValid(language)).MergeIdenticalTypes);
+        Assert.False(GetOptions(ParseValid($"{language} nomerge")).MergeIdenticalTypes);
+        Assert.True(GetOptions(ParseValid($"{language} Merge")).MergeIdenticalTypes);
+    }
+
+    [Theory]
     [InlineData("", true, true, true)]
     [InlineData("date guid duration", true, true, true)]
     [InlineData("nodate", false, true, true)]
@@ -442,6 +456,7 @@ public sealed class ConfigHandlerTests
     [InlineData("rs derive:eq derive:hash", "derive:eq", "derive:hash")]
     [InlineData("tab space", "tab", "space")]
     [InlineData("date nodate", "date", "nodate")]
+    [InlineData("merge nomerge", "merge", "nomerge")]
     [InlineData("rs guid noguid", "guid", "noguid")]
     [InlineData("kt duration noduration", "duration", "noduration")]
     [InlineData("ind:2 ind:8", "ind:2", "ind:8")]
@@ -568,6 +583,23 @@ public sealed class ConfigHandlerTests
         Assert.NotEmpty(errors);
 
         return errors;
+    }
+
+    /// <summary>
+    /// Gets the options of the target language.
+    /// </summary>
+    /// <param name="options">The parsed options.</param>
+    /// <returns>The options of the language.</returns>
+    private static BaseLanguageOptions GetOptions(Json2SharpOptions options)
+    {
+        return options.TargetLanguage switch
+        {
+            Language.Java => options.JavaOptions,
+            Language.Kotlin => options.KotlinOptions,
+            Language.Python => options.PythonOptions,
+            Language.Rust => options.RustOptions,
+            _ => options.CSharpOptions
+        };
     }
 
     /// <summary>
