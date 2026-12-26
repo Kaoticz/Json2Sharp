@@ -34,10 +34,6 @@ public sealed class CSharpDataTests
     [Theory]
     [InlineData(CSharpAccessibilityLevel.Public, "public")]
     [InlineData(CSharpAccessibilityLevel.Internal, "internal")]
-    [InlineData(CSharpAccessibilityLevel.Protected, "protected")]
-    [InlineData(CSharpAccessibilityLevel.Private, "private")]
-    [InlineData(CSharpAccessibilityLevel.ProtectedInternal, "protected internal")]
-    [InlineData(CSharpAccessibilityLevel.PrivateProtected, "private protected")]
     internal void AccessibilityTest(CSharpAccessibilityLevel accessibility, string expectedModifier)
     {
         foreach (var (type, declaration) in new[] { (CSharpObjectType.Record, "sealed record"), (CSharpObjectType.Class, "sealed class"), (CSharpObjectType.Struct, "readonly struct") })

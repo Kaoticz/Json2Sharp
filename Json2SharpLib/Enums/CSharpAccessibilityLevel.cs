@@ -1,8 +1,9 @@
 namespace Json2SharpLib.Enums;
 
 /// <summary>
-/// Represents the level of accessibility a C# class member can have.
+/// Represents the level of accessibility the generated C# types can have.
 /// </summary>
+/// <remarks>The other levels of the language are not valid for types that are not inside of another type.</remarks>
 public enum CSharpAccessibilityLevel : byte
 {
     /// <summary>
@@ -11,27 +12,7 @@ public enum CSharpAccessibilityLevel : byte
     Public,
 
     /// <summary>
-    /// Access is limited to the containing class or types derived from the containing class.
-    /// </summary>
-    Protected,
-
-    /// <summary>
     /// Access is limited to the current assembly.
     /// </summary>
-    Internal,
-
-    /// <summary>
-    /// Access is limited to the current assembly or types derived from the containing class.
-    /// </summary>
-    ProtectedInternal,
-
-    /// <summary>
-    /// Access is limited to the containing type.
-    /// </summary>
-    Private,
-
-    /// <summary>
-    /// Access is limited to the containing class or types derived from the containing class within the current assembly.
-    /// </summary>
-    PrivateProtected
+    Internal
 }

@@ -30,26 +30,12 @@ public sealed class CSharpCompilationTests
             ));
 
         var outputs = GeneratedCode.Generate(variants, static (x, handler) => new() { CSharpOptions = x with { TypeNameHandler = handler } });
-        var errors = CSharpCompiler.Compile(outputs.Select(x => (x.Id, Isolate(x))))
+        var errors = CSharpCompiler.Compile(outputs.Select(x => ($"{x.Id}.cs", $"namespace {x.Id};\n\n{x.Code}")))
             .GetDiagnostics(TestContext.Current.CancellationToken)
             .Where(x => x.Severity is DiagnosticSeverity.Error)
             .ToArray();
 
         var result = new CompilerResult(errors.Length is 0, string.Join('\n', errors.AsEnumerable()));
         Assert.True(result.IsSuccess, result.Describe(outputs));
-    }
-
-    /// <summary>
-    /// Puts code in its own namespace and class. Some accessibility levels are only valid inside of other types.
-    /// </summary>
-    /// <param name="output">The code.</param>
-    /// <returns>The isolated code.</returns>
-    private static string Isolate(GeneratedCode output)
-    {
-        var start = output.Code.LastIndexOf("using ", StringComparison.Ordinal) is var lastUsing and not -1
-            ? output.Code.IndexOf('\n', lastUsing) + 1
-            : 0;
-
-        return $"namespace {output.Id};\n{output.Code[..start]}\npublic class Json2SharpContainer\n{{\n{output.Code[start..]}\n}}";
     }
 }

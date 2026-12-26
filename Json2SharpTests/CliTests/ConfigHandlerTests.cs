@@ -167,10 +167,6 @@ public sealed class ConfigHandlerTests
     [InlineData("struct", CSharpObjectType.Struct)]
     [InlineData("public", CSharpAccessibilityLevel.Public)]
     [InlineData("internal", CSharpAccessibilityLevel.Internal)]
-    [InlineData("protected", CSharpAccessibilityLevel.Protected)]
-    [InlineData("private", CSharpAccessibilityLevel.Private)]
-    [InlineData("protectedinternal", CSharpAccessibilityLevel.ProtectedInternal)]
-    [InlineData("privateprotected", CSharpAccessibilityLevel.PrivateProtected)]
     [InlineData("stj", CSharpSerializationAttribute.SystemTextJson)]
     [InlineData("systemtextjson", CSharpSerializationAttribute.SystemTextJson)]
     [InlineData("ntj", CSharpSerializationAttribute.NewtonsoftJson)]
@@ -336,6 +332,18 @@ public sealed class ConfigHandlerTests
         Assert.DoesNotContain(errors.Skip(1), x => x.StartsWith("Error:", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("protected")]
+    [InlineData("protectedinternal")]
+    [InlineData("privateprotected")]
+    public void RemovedAccessibilityLevel(string token)
+    {
+        var errors = ParseInvalid($"cs {token}");
+
+        Assert.Equal($"Error: unknown option \"{token}\".", errors[0]);
+        Assert.Contains("  Visibility: public (default); internal", errors);
+    }
+
     [Fact]
     public void WikiMisspelling()
         => Assert.Contains("\"nopotional\"", ParseInvalid("py nopotional")[0]);
@@ -358,7 +366,8 @@ public sealed class ConfigHandlerTests
     [InlineData("cs derive:invalid", "derive:invalid", "C#", "Rust")]
     [InlineData("cs noann", "noann", "C#", "Java, Kotlin")]
     [InlineData("java struct", "struct", "Java", "C#")]
-    [InlineData("java private", "private", "Java", "C#, Rust")]
+    [InlineData("java private", "private", "Java", "Rust")]
+    [InlineData("cs private", "private", "C#", "Rust")]
     [InlineData("kt class", "class", "Kotlin", "C#, Java, Python")]
     [InlineData("kt record", "record", "Kotlin", "C#, Java")]
     [InlineData("py jackson", "jackson", "Python", "Java, Kotlin")]
@@ -377,7 +386,7 @@ public sealed class ConfigHandlerTests
     [Theory]
     [InlineData("py java", "py", "java")]
     [InlineData("record class struct", "record", "class", "struct")]
-    [InlineData("public private", "public", "private")]
+    [InlineData("public internal", "public", "internal")]
     [InlineData("stj ntj newtonsoft", "stj", "ntj", "newtonsoft")]
     [InlineData("class required notrequired", "required", "notrequired")]
     [InlineData("init set", "init", "set")]

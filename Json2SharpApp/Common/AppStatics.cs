@@ -24,11 +24,7 @@ internal static class CSharpStatics
     public static ChoiceGroup<CSharpAccessibilityLevel> AccessibilityLevels { get; } = new(
         "Visibility",
         (CSharpAccessibilityLevel.Public, ["public"]),
-        (CSharpAccessibilityLevel.Internal, ["internal"]),
-        (CSharpAccessibilityLevel.Protected, ["protected"]),
-        (CSharpAccessibilityLevel.Private, ["private"]),
-        (CSharpAccessibilityLevel.ProtectedInternal, ["protectedinternal"]),
-        (CSharpAccessibilityLevel.PrivateProtected, ["privateprotected"])
+        (CSharpAccessibilityLevel.Internal, ["internal"])
     );
 
     /// <summary>

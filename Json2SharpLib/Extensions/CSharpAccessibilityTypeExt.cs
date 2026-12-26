@@ -19,11 +19,7 @@ internal static class CSharpAccessibilityTypeExt
         return accessibilityLevel switch
         {
             CSharpAccessibilityLevel.Public => "public",
-            CSharpAccessibilityLevel.Protected => "protected",
             CSharpAccessibilityLevel.Internal => "internal",
-            CSharpAccessibilityLevel.ProtectedInternal => "protected internal",
-            CSharpAccessibilityLevel.Private => "private",
-            CSharpAccessibilityLevel.PrivateProtected => "private protected",
             _ => throw new UnreachableException($"Accessibility level {accessibilityLevel} is not implemented."),
         };
     }
