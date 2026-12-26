@@ -2,6 +2,7 @@ using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using System.Collections.Frozen;
+using System.Text;
 
 namespace Json2SharpLib.Emitters.CSharp;
 
@@ -46,6 +47,14 @@ internal sealed class CSharpRules(Func<string, string> typeNameHandler, bool has
     /// <inheritdoc />
     public override string EscapeString(string text)
         => EscapeString(text, "\"", static x => $@"\u{(int)x:x4}");
+
+    /// <inheritdoc />
+    protected override bool IsIdentifierStart(Rune character)
+        => character.IsBmp && base.IsIdentifierStart(character);
+
+    /// <inheritdoc />
+    protected override bool IsIdentifierPart(Rune character)
+        => character.IsBmp && base.IsIdentifierPart(character);
 
     /// <inheritdoc />
     protected override string ConvertMemberName(string jsonName)

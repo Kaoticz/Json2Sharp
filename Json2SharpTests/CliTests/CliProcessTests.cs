@@ -72,14 +72,76 @@ public sealed class CliProcessTests : IDisposable
         Assert.Contains("record Thing(", await File.ReadAllTextAsync(outputFile + ".cs", TestContext.Current.CancellationToken));
     }
 
-    [Fact]
-    internal async Task EmptyObjectTestAsync()
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("[{}]")]
+    [InlineData("[{},{}]")]
+    internal async Task EmptyRootTestAsync(string json)
     {
-        var (exitCode, stdout, stderr) = await RunAsync(string.Empty, "-j", "{}");
+        const string expectedMessage = "Input has no properties, so there is nothing to infer a type from.";
 
-        Assert.Equal(0, exitCode);
-        Assert.Empty(stdout.Trim());
-        Assert.Empty(stderr);
+        var existingFile = Path.Combine(_directory, "Existing.cs");
+        await File.WriteAllTextAsync(existingFile, "original", TestContext.Current.CancellationToken);
+
+        AssertError(1, expectedMessage, await RunAsync(string.Empty, "-j", json));
+        AssertError(1, expectedMessage, await RunAsync(string.Empty, "-j", json, "-o", existingFile));
+        AssertError(1, expectedMessage, await RunAsync(string.Empty, "-j", json, "-o", Path.Combine(_directory, "folder", "New")));
+
+        Assert.Equal("original", await File.ReadAllTextAsync(existingFile, TestContext.Current.CancellationToken));
+        Assert.Equal([existingFile], Directory.EnumerateFileSystemEntries(_directory));
+    }
+
+    [Theory]
+    [InlineData("foo bar", "cs", "C#")]
+    [InlineData("class", "java", "Java")]
+    [InlineData("1st", "kt", "Kotlin")]
+    [InlineData("my-file", "py", "Python")]
+    [InlineData("String", "rs", "Rust")]
+    internal async Task InvalidNameTestAsync(string name, string config, string languageName)
+    {
+        // The input is not valid, but the name must be checked first.
+        AssertError(
+            3,
+            $"Error: \"{name}\" is not a valid type name in {languageName}. It must be an identifier that is neither a keyword nor used by the generated code.",
+            await RunAsync(null, "-j", "{bad", "-c", config, "-n", name)
+        );
+    }
+
+    [Fact]
+    internal async Task InvalidNameIsReportedWithOtherProblemsTestAsync()
+    {
+        var (exitCode, stdout, stderr) = await RunAsync(null, "-j", "{}", "-n", "foo bar", "-o", Path.Combine(_directory, "Thing.py"), "-c", "java ind:x");
+        var conflict = await RunAsync(null, "-j", "{}", "-n", "foo bar", "-c", "java py");
+
+        Assert.Equal((3, string.Empty), (exitCode, stdout));
+        Assert.Collection(
+            stderr.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries),
+            x => Assert.Contains("\".py\"", x),
+            x => Assert.Contains("\"foo bar\"", x),
+            x => Assert.Contains("\"ind:x\"", x)
+        );
+
+        // There is no way to know which names are valid if the language is not known.
+        Assert.Equal((3, string.Empty), (conflict.ExitCode, conflict.Stdout));
+        Assert.DoesNotContain("foo bar", conflict.Stderr);
+    }
+
+    [Fact]
+    internal async Task NameSourceTestAsync()
+    {
+        var inputFile = Path.Combine(_directory, "my-input.json");
+        var outputFile = Path.Combine(_directory, "my-output.cs");
+        await File.WriteAllTextAsync(inputFile, """{"a":1}""", TestContext.Current.CancellationToken);
+
+        Assert.Contains("record Root(", (await RunAsync("""{"a":1}""")).Stdout);
+        Assert.Contains("record MyInput(", (await RunAsync(null, "-i", inputFile)).Stdout);
+        Assert.Contains("record my_type(", (await RunAsync(null, "-i", inputFile, "-n", "my_type")).Stdout);
+
+        Assert.Equal(0, (await RunAsync(null, "-i", inputFile, "-o", outputFile)).ExitCode);
+        Assert.Contains("record MyOutput(", await File.ReadAllTextAsync(outputFile, TestContext.Current.CancellationToken));
+
+        Assert.Equal(0, (await RunAsync(null, "-i", inputFile, "-o", outputFile, "-n", "my_type")).ExitCode);
+        Assert.Contains("record my_type(", await File.ReadAllTextAsync(outputFile, TestContext.Current.CancellationToken));
     }
 
     [Theory]

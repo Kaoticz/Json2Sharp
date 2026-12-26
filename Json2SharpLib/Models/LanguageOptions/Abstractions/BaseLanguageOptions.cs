@@ -20,6 +20,7 @@ public abstract record BaseLanguageOptions
     /// members. Use it to apply custom naming logic to the type name of nested objects. <br />
     /// Default is a function that returns the parsed property name in the language's default naming convention.
     /// </summary>
+    /// <remarks>It is never called for the root type, whose name is used exactly as it was provided.</remarks>
     /// <returns>The parsed property name.</returns>
     public abstract Func<string, string> TypeNameHandler { get; init; }
 

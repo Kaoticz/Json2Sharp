@@ -90,11 +90,13 @@ public sealed class RootArrayTests
     [MemberData(nameof(Targets))]
     internal void EmptyObjectsTest(string target)
     {
-        Assert.Equal(string.Empty, Parse("{}", target));
-        Assert.Equal(string.Empty, Parse("[{}]", target));
-        Assert.Equal(string.Empty, Parse("[{},{}]", target));
+        foreach (var input in new[] { "{}", "[{}]", "[{},{}]" })
+        {
+            var exception = Assert.Throws<InvalidOperationException>(() => Parse(input, target));
+            Assert.Equal("Input has no properties, so there is nothing to infer a type from.", exception.Message);
+        }
+
         Assert.Equal(Parse("""[{"a":1},{}]""", target), Parse("""[{},{"a":1}]""", target));
-        Assert.NotEqual(string.Empty, Parse("""[{},{"a":1}]""", target));
     }
 
     [Theory]

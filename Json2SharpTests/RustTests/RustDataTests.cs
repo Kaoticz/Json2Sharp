@@ -89,16 +89,11 @@ public sealed class RustDataTests
         => Assert.StartsWith(expectedImports + "\n\n#[derive(", RustTestUtils.Parse(input));
 
     [Theory]
-    [InlineData("{}")]
-    [InlineData("[{}]")]
-    [InlineData("[{}, {}]")]
-    internal void EmptyRootTest(string input)
-        => Assert.Equal(string.Empty, RustTestUtils.Parse(input));
-
-    [Theory]
     [InlineData("1")]
     [InlineData("[]")]
     [InlineData("[1, 2]")]
+    [InlineData("{}")]
+    [InlineData("[{}, {}]")]
     internal void InvalidRootTest(string input)
     {
         var expectedException = Assert.Throws<InvalidOperationException>(() => Json2Sharp.Parse(input, Language.Kotlin));

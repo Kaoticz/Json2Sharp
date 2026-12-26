@@ -27,6 +27,10 @@ internal abstract class AliasedLanguageRules(Language language, Func<string, str
     private readonly Language _language = language;
 
     /// <inheritdoc />
+    public override string LanguageName
+        => (_language is Language.CSharp) ? "C#" : _language.ToString();
+
+    /// <inheritdoc />
     public override string BoolType
         => J2SUtils.GetAliasName(typeof(bool), _language);
 

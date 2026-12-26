@@ -48,8 +48,26 @@ public sealed class ParseOverloadTests
         Assert.IsType<JsonException>(GetException("""{"a":"""), false);
         Assert.IsType<InvalidOperationException>(GetException("[1]"));
 
+        foreach (var input in new[] { "{}", "[{}]", "[{},{}]" })
+            Assert.Contains("nothing to infer", Assert.IsType<InvalidOperationException>(GetException(input)).Message);
+
         Exception? GetException(string input)
             => Assert.Throws<TargetInvocationException>(() => Invoke(overload, static x => new(x), input)).InnerException;
+    }
+
+    [Theory]
+    [MemberData(nameof(Overloads))]
+    internal void InvalidNameTest(string signature)
+    {
+        var overload = _overloads[signature];
+
+        if (overload.GetParameters().Any(x => x.Name is "objectName") && !signature.Contains(nameof(ICodeEmitter), StringComparison.Ordinal))
+        {
+            var exception = Assert.Throws<TargetInvocationException>(() => Invoke(overload, static x => new(x), objectName: "foo bar")).InnerException;
+            Assert.StartsWith("\"foo bar\" is not a valid type name in ", Assert.IsType<ArgumentException>(exception).Message);
+        }
+        else
+            Assert.NotEmpty(Invoke(overload, static x => new(x), objectName: "foo bar"));
     }
 
     /// <summary>
@@ -73,7 +91,7 @@ public sealed class ParseOverloadTests
     /// <summary>
     /// Calls an overload, with normalized line endings.
     /// </summary>
-    private static string Invoke(MethodInfo overload, Func<byte[], ReadOnlySequence<byte>> sequenceFactory, string input = _input)
+    private static string Invoke(MethodInfo overload, Func<byte[], ReadOnlySequence<byte>> sequenceFactory, string input = _input, string objectName = "Thing")
     {
         var bytes = Encoding.UTF8.GetBytes(input);
         var arguments = overload.GetParameters().Select(GetArgument).ToArray();
@@ -84,7 +102,7 @@ public sealed class ParseOverloadTests
         {
             return parameter.ParameterType switch
             {
-                var x when x == typeof(string) => (parameter.Name is "objectName") ? "Thing" : input,
+                var x when x == typeof(string) => (parameter.Name is "objectName") ? objectName : input,
                 var x when x == typeof(Stream) => new MemoryStream(bytes),
                 var x when x == typeof(ReadOnlyMemory<char>) => input.AsMemory(),
                 var x when x == typeof(ReadOnlyMemory<byte>) => new ReadOnlyMemory<byte>(bytes),

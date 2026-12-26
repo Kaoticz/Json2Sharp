@@ -11,7 +11,8 @@ namespace Json2SharpTests;
 /// <param name="Input">The JSON data.</param>
 /// <param name="ObjectName">The name of the root object.</param>
 /// <param name="TypeNameHandler">Converts a JSON key into the name of a generated type.</param>
-internal sealed record TestCase(string Name, string Input, string ObjectName, Func<string, string> TypeNameHandler)
+/// <param name="IsFileName">Whether <paramref name="ObjectName"/> is the name of a file, which has to be converted to the name of a type.</param>
+internal sealed record TestCase(string Name, string Input, string ObjectName, Func<string, string> TypeNameHandler, bool IsFileName = false)
 {
     /// <summary>
     /// The name of the file that contains the JSON data of a test case.

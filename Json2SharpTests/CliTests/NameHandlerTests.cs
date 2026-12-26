@@ -1,0 +1,84 @@
+using Json2SharpApp.Handlers;
+using Json2SharpLib;
+using Json2SharpLib.Enums;
+
+namespace Json2SharpTests.CliTests;
+
+public sealed class NameHandlerTests
+{
+    public static TheoryData<Language> Languages
+        => new(Enum.GetValues<Language>());
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    internal void FileNameTest(Language language)
+    {
+        Assert.Equal("IsEven", GetInputName("IsEven.json"));
+        Assert.Equal("MyFile", GetInputName("my-file.json"));
+        Assert.Equal("MyFile", GetInputName("my file"));
+        Assert.Equal("Class", GetInputName("class.json"));
+        Assert.Equal("_2024", GetInputName("2024.json"));
+        Assert.Equal("_1stFile", GetInputName("1st-file.json"));
+
+        // Several dots and characters outside of ASCII
+        Assert.Equal("MyDataV2", GetInputName("my.data.v2.json"));
+        Assert.Equal("Café日本", GetInputName("café-日本.json"));
+        Assert.Equal("Café", GetInputName("cafe\u0301.json"));
+        Assert.Equal("AB", GetInputName("a🚀b.json"));
+        Assert.Equal("AB", GetInputName("a\ud83db.json"));
+
+        // No usable characters
+        Assert.Equal("Type", GetInputName("---.json"));
+        Assert.Equal("Type", GetInputName(".json"));
+        Assert.Equal("Type", GetInputName("_"));
+
+        string GetInputName(string fileName)
+            => GetName(language, null, null, fileName);
+    }
+
+    [Theory]
+    [InlineData(Language.CSharp, "string.json", "RootString")]
+    [InlineData(Language.CSharp, "date-time.json", "RootDateTime")]
+    [InlineData(Language.Java, "list.json", "RootList")]
+    [InlineData(Language.Kotlin, "any.json", "RootAny")]
+    [InlineData(Language.Python, "none.json", "RootNone")]
+    [InlineData(Language.Python, "any.json", "RootAny")]
+    [InlineData(Language.Rust, "self.json", "RootSelf")]
+    // Only reserved in some of the languages
+    [InlineData(Language.Rust, "list.json", "List")]
+    [InlineData(Language.CSharp, "none.json", "None")]
+    internal void ReservedFileNameTest(Language language, string fileName, string expectedName)
+        => Assert.Equal(expectedName, GetName(language, null, null, fileName));
+
+    [Theory]
+    [InlineData(Language.CSharp, "folder/my-file.cs", "MyFile")]
+    [InlineData(Language.CSharp, "my-file.CS", "MyFile")]
+    [InlineData(Language.Python, "my-file.py", "MyFile")]
+    [InlineData(Language.Python, "my-file", "MyFile")]
+    // These paths don't have the extension of the language, so it is added to them
+    [InlineData(Language.CSharp, "My.Model", "MyModel")]
+    [InlineData(Language.CSharp, "My.Model.cs", "MyModel")]
+    internal void OutputPathTest(Language language, string outputPath, string expectedName)
+        => Assert.Equal(expectedName, GetName(language, null, outputPath, "input.json"));
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    internal void SourceOrderTest(Language language)
+    {
+        Assert.Equal("my_type", GetName(language, "my_type", "output", "input.json"));
+        Assert.Equal("Output", GetName(language, null, "output", "input.json"));
+        Assert.Equal("Input", GetName(language, null, null, "input.json"));
+        Assert.Equal("Root", GetName(language, null, null, null));
+    }
+
+    private static string GetName(Language language, string? name, string? outputPath, string? inputPath)
+    {
+        return NameHandler.GetRootName(
+            name,
+            outputPath,
+            (inputPath is null) ? null : new(inputPath),
+            language,
+            Json2Sharp.GetLanguageRules(new() { TargetLanguage = language })
+        );
+    }
+}

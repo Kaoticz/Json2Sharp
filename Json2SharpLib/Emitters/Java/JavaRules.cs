@@ -2,6 +2,8 @@ using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using System.Collections.Frozen;
+using System.Globalization;
+using System.Text;
 
 namespace Json2SharpLib.Emitters.Java;
 
@@ -26,7 +28,7 @@ internal sealed class JavaRules(Func<string, string> typeNameHandler, bool hasNu
         "String", "Integer", "Long", "Float", "Double", "Boolean", "Object",
         "BigInteger", "UUID", "Duration", "OffsetDateTime", "List", "ArrayList",
         "JsonProperty", "SerializedName", "Json", "Nullable", "NotNull", "NonNull", "Nonnull", "lombok",
-        "var", "yield", "record", "sealed", "permits"
+        "var", "yield", "record", "sealed", "permits", "_"
     }.ToFrozenSet();
 
     /// <summary>
@@ -54,6 +56,10 @@ internal sealed class JavaRules(Func<string, string> typeNameHandler, bool hasNu
     /// <inheritdoc />
     public override string EscapeString(string text)
         => EscapeString(text, "\"", static x => $@"\u{(int)x:x4}");
+
+    /// <inheritdoc />
+    protected override bool IsIdentifierStart(Rune character)
+        => base.IsIdentifierStart(character) || Rune.GetUnicodeCategory(character) is UnicodeCategory.CurrencySymbol or UnicodeCategory.ConnectorPunctuation;
 
     /// <inheritdoc />
     protected override string ConvertMemberName(string jsonName)

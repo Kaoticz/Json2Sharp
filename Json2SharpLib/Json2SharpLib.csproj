@@ -4,6 +4,10 @@
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The CLI names the root type after files, with the same rules the library uses for nested types. -->
+    <InternalsVisibleTo Include="json2sharp" />
+  </ItemGroup>
+  <ItemGroup>
     <None Include="README.md" Pack="True" PackagePath="\" />
   </ItemGroup>
   <ItemGroup>

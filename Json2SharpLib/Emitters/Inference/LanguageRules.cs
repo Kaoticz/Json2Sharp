@@ -16,6 +16,11 @@ internal abstract class LanguageRules(Func<string, string> typeNameHandler)
     protected Func<string, string> TypeNameHandler { get; } = typeNameHandler;
 
     /// <summary>
+    /// The name of the language, as it should be shown to the user.
+    /// </summary>
+    public abstract string LanguageName { get; }
+
+    /// <summary>
     /// The name of the boolean type.
     /// </summary>
     public abstract string BoolType { get; }
@@ -123,6 +128,58 @@ internal abstract class LanguageRules(Func<string, string> typeNameHandler)
     /// <returns>The normalized name.</returns>
     public virtual string NormalizeTypeName(string typeName)
         => typeName;
+
+    /// <summary>
+    /// Checks if a generated type can have the specified name without any changes.
+    /// </summary>
+    /// <param name="typeName">The name of the type.</param>
+    /// <returns><see langword="true"/> if the name is an identifier and is not reserved, <see langword="false"/> otherwise.</returns>
+    public bool IsValidTypeName(string typeName)
+    {
+        return IsIdentifier(typeName)
+            && NormalizeTypeName(typeName) is var normalizedName
+            && IsIdentifier(normalizedName)
+            && !IsReservedTypeName(normalizedName);
+    }
+
+    /// <summary>
+    /// Gets the message that explains why a type name is not valid.
+    /// </summary>
+    /// <param name="typeName">The name of the type.</param>
+    /// <returns>The error message.</returns>
+    public string GetInvalidTypeNameMessage(string typeName)
+        => $"\"{typeName}\" is not a valid type name in {LanguageName}. It must be an identifier that is neither a keyword nor used by the generated code.";
+
+    /// <summary>
+    /// Checks if the specified text has the format of an identifier. Keywords are also identifiers.
+    /// </summary>
+    /// <param name="text">The text to be checked.</param>
+    /// <returns><see langword="true"/> if the text is an identifier, <see langword="false"/> otherwise.</returns>
+    public virtual bool IsIdentifier(string text)
+        => text is { Length: > 0 } && text.EnumerateRunes().Select((x, index) => (index is 0) ? IsIdentifierStart(x) : IsIdentifierPart(x)).All(x => x);
+
+    /// <summary>
+    /// Checks if a character can be the first one of an identifier.
+    /// </summary>
+    /// <param name="character">The character to be checked.</param>
+    /// <returns><see langword="true"/> if an identifier can start with the character, <see langword="false"/> otherwise.</returns>
+    protected virtual bool IsIdentifierStart(Rune character)
+        => character.Value is '_' || Rune.IsLetter(character) || Rune.GetUnicodeCategory(character) is UnicodeCategory.LetterNumber;
+
+    /// <summary>
+    /// Checks if a character can be in an identifier, after the first one.
+    /// </summary>
+    /// <param name="character">The character to be checked.</param>
+    /// <returns><see langword="true"/> if an identifier can contain the character, <see langword="false"/> otherwise.</returns>
+    protected virtual bool IsIdentifierPart(Rune character)
+    {
+        return IsIdentifierStart(character)
+            || Rune.GetUnicodeCategory(character)
+                is UnicodeCategory.DecimalDigitNumber
+                or UnicodeCategory.NonSpacingMark
+                or UnicodeCategory.SpacingCombiningMark
+                or UnicodeCategory.ConnectorPunctuation;
+    }
 
     /// <summary>
     /// Gets the name of a member, without taking other members into account.

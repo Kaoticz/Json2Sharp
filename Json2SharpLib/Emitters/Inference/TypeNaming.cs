@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace Json2SharpLib.Emitters.Inference;
 
 /// <summary>
@@ -11,6 +13,11 @@ internal static class TypeNaming
     private const string _blankTypeName = "Type";
 
     /// <summary>
+    /// The name of the root type when there is no better one.
+    /// </summary>
+    public const string DefaultRootName = "Root";
+
+    /// <summary>
     /// Assigns the final name of all types reachable from <paramref name="root"/>. Identical types share the same name.
     /// </summary>
     /// <param name="root">The root type. Its name is not changed.</param>
@@ -19,7 +26,7 @@ internal static class TypeNaming
     public static IReadOnlyList<InferredObject> AssignTypeNames(InferredObject root, LanguageRules rules)
     {
         var types = new List<InferredObject>() { root };
-        var usedNames = new HashSet<string>(StringComparer.Ordinal) { root.Name };
+        var usedNames = new HashSet<string>(StringComparer.Ordinal) { rules.NormalizeTypeName(root.Name) };
         var namesBySignature = new Dictionary<string, string>(StringComparer.Ordinal);
 
         AssignNestedNames(root);
@@ -44,6 +51,24 @@ internal static class TypeNaming
                 AssignNestedNames(nested);
             }
         }
+    }
+
+    /// <summary>
+    /// Converts text to a valid name for the root type, with the default naming convention of nested types.
+    /// </summary>
+    /// <param name="text">The text, which can have any character.</param>
+    /// <param name="rules">The rules of the target language.</param>
+    /// <returns>The name of the type.</returns>
+    public static string ToRootName(string text, LanguageRules rules)
+    {
+        // Some systems store accents as separate characters, which are not kept by the conversion.
+        // Surrogates are not kept either, but they can't be normalized if they are not in pairs.
+        var normalizedText = string.Concat(text.Select(x => (char.IsSurrogate(x)) ? ' ' : x)).Normalize();
+        var name = ToTypeName(normalizedText.ToPascalCase(), rules);
+
+        return (rules.IsReservedTypeName(name))
+            ? DefaultRootName + name
+            : name;
     }
 
     /// <summary>
@@ -99,6 +124,19 @@ internal static class TypeNaming
         => string.IsNullOrWhiteSpace(name) || name.All(x => x is '_');
 
     /// <summary>
+    /// Fixes a requested type name that is blank or starts with a digit.
+    /// </summary>
+    /// <param name="requestedName">The requested name.</param>
+    /// <param name="rules">The rules of the target language.</param>
+    /// <returns>The type name, which can be reserved.</returns>
+    private static string ToTypeName(string requestedName, LanguageRules rules)
+    {
+        return (IsBlank(requestedName)) ? _blankTypeName
+            : (char.IsDigit(requestedName[0])) ? '_' + requestedName
+            : rules.NormalizeTypeName(requestedName);
+    }
+
+    /// <summary>
     /// Gets a type name that is available.
     /// </summary>
     /// <param name="requestedName">The requested name.</param>
@@ -108,9 +146,7 @@ internal static class TypeNaming
     /// <returns>The type name.</returns>
     private static string GetUniqueTypeName(string requestedName, string parentName, Func<string, bool> isAvailable, LanguageRules rules)
     {
-        var name = (IsBlank(requestedName)) ? _blankTypeName
-            : (char.IsDigit(requestedName[0])) ? '_' + requestedName
-            : rules.NormalizeTypeName(requestedName);
+        var name = ToTypeName(requestedName, rules);
 
         if (isAvailable(name))
             return name;

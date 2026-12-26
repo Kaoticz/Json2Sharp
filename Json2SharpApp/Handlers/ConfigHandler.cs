@@ -1,5 +1,7 @@
 using Json2SharpApp.Common;
 using Json2SharpApp.Extensions;
+using Json2SharpLib;
+using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models;
 using Json2SharpLib.Models.LanguageOptions;
@@ -43,6 +45,22 @@ internal sealed class ConfigHandler
             };
 
         return result is not null;
+    }
+
+    /// <summary>
+    /// Gets the rules that define which names are valid in the specified language, even if some of the options are not valid.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <param name="language">The selected language.</param>
+    /// <returns>The rules of the language.</returns>
+    public static LanguageRules GetLanguageRules(IReadOnlyList<string> tokens, Language language)
+    {
+        // Only the reserved names of Kotlin depend on the options.
+        return Json2Sharp.GetLanguageRules(new()
+        {
+            TargetLanguage = language,
+            KotlinOptions = new() { SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens) }
+        });
     }
 
     /// <summary>

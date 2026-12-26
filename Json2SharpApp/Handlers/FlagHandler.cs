@@ -1,4 +1,5 @@
 using Json2SharpApp.Extensions;
+using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 
 namespace Json2SharpApp.Handlers;
@@ -17,8 +18,9 @@ internal static class FlagHandler
     /// <param name="jsonString">The value of the JSON flag or <see langword="null"/> if it was not provided.</param>
     /// <param name="configOptions">The value of the configuration flag or <see langword="null"/> if it was not provided.</param>
     /// <param name="language">The selected language or <see langword="null"/> if it could not be determined.</param>
+    /// <param name="rules">The rules of the selected language or <see langword="null"/> if it could not be determined.</param>
     /// <returns>The error messages or an empty collection if all flags are valid.</returns>
-    public static IReadOnlyList<string> GetErrors(FileInfo? inputFile, string? outputPath, string? rootObjectName, string? jsonString, string? configOptions, Language? language)
+    public static IReadOnlyList<string> GetErrors(FileInfo? inputFile, string? outputPath, string? rootObjectName, string? jsonString, string? configOptions, Language? language, LanguageRules? rules)
     {
         // "FileInfo.ToString()" returns the path as it was typed by the user.
         var errors = new (string Flag, string? Value)[]
@@ -41,6 +43,9 @@ internal static class FlagHandler
             && LanguageExt.TryGetLanguage(extension, out var extensionLanguage)
             && extensionLanguage != language)
             errors.Add($"Error: the extension \"{extension}\" of the output path \"{outputPath}\" does not match the selected language, {language.Value.GetDisplayName()}.");
+
+        if (rules is not null && !string.IsNullOrWhiteSpace(rootObjectName) && !rules.IsValidTypeName(rootObjectName))
+            errors.Add($"Error: {rules.GetInvalidTypeNameMessage(rootObjectName)}");
 
         return errors;
     }

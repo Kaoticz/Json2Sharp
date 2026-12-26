@@ -1,4 +1,5 @@
 using Json2SharpLib;
+using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Models;
 
 namespace Json2SharpTests.CompilerTests.Infrastructure;
@@ -45,7 +46,9 @@ internal sealed record GeneratedCode(string Id, string Description, string Code)
             }
             """
         ),
-        TestCase.FromJson("Escaped names", """{"a\"b":1,"c\\d":2,"e$f":3,"${g}":4,"h\ni\r\t":5,"j\u0001k\u2028":6,"l'm":7,"n\\u0041":8}""")
+        TestCase.FromJson("Escaped names", """{"a\"b":1,"c\\d":2,"e$f":3,"${g}":4,"h\ni\r\t":5,"j\u0001k\u2028":6,"l'm":7,"n\\u0041":8}"""),
+        .. new[] { "my-file", "class", "2024", "string", "list", "my.data.v2", "café-日本", "---" }
+            .Select(x => TestCase.FromJson($"File named {x}", """{"a":{"x":1}}""") with { ObjectName = x, IsFileName = true })
     ];
 
     /// <summary>
@@ -65,11 +68,26 @@ internal sealed record GeneratedCode(string Id, string Description, string Code)
                     _ => variants,
                     (testCase, variant) => (
                         Description: $"input: {testCase.Name}; options: {variant.Description}",
-                        Code: Json2Sharp.Parse(testCase.ObjectName, testCase.Input, optionsFactory(variant.Options, testCase.TypeNameHandler)).ReplaceLineEndings("\n")
+                        Code: GenerateCode(testCase, optionsFactory(variant.Options, testCase.TypeNameHandler))
                     )
                 )
                 .DistinctBy(x => x.Code)
                 .Select((x, index) => new GeneratedCode($"{IdPrefix}{index}", x.Description, x.Code))
         ];
+    }
+
+    /// <summary>
+    /// Converts an input to code, with normalized line endings.
+    /// </summary>
+    /// <param name="testCase">The input.</param>
+    /// <param name="options">The parsing options.</param>
+    /// <returns>The generated code.</returns>
+    private static string GenerateCode(TestCase testCase, Json2SharpOptions options)
+    {
+        var rootName = (testCase.IsFileName)
+            ? TypeNaming.ToRootName(testCase.ObjectName, Json2Sharp.GetLanguageRules(options))
+            : testCase.ObjectName;
+
+        return Json2Sharp.Parse(rootName, testCase.Input, options).ReplaceLineEndings("\n");
     }
 }

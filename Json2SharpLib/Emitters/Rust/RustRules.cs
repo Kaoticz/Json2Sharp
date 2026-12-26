@@ -49,8 +49,13 @@ internal sealed partial class RustRules(Func<string, string> typeNameHandler) : 
         "Self", "String", "Vec", "Option", "Serialize", "Deserialize",
         "DateTime", "FixedOffset", "NaiveDateTime", "NaiveDate", "Uuid",
         "bool", "i32", "u32", "i64", "u64", "i128", "u128", "f32", "f64",
-        "serde", "serde_json", "chrono", "uuid"
+        "serde", "serde_json", "chrono", "uuid",
+        "_"
     }.ToFrozenSet();
+
+    /// <inheritdoc />
+    public override string LanguageName
+        => "Rust";
 
     /// <inheritdoc />
     public override string BoolType

@@ -1,5 +1,6 @@
 using Json2SharpLib.Emitters.Abstractions;
 using Json2SharpLib.Emitters.CSharp;
+using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Emitters.Python;
 using Json2SharpLib.Emitters.Java;
 using Json2SharpLib.Emitters.Kotlin;
@@ -20,6 +21,7 @@ namespace Json2SharpLib;
 public static class Json2Sharp
 {
     private const string _parsingErrorMessage = "Input must contain a JSON object or a single-type JSON array.";
+    private const string _emptyErrorMessage = "Input has no properties, so there is nothing to infer a type from.";
     private static readonly JsonDocumentOptions _jsonOptions = new()
     {
         AllowTrailingCommas = true,
@@ -33,7 +35,7 @@ public static class Json2Sharp
     /// </summary>
     /// <param name="rawJson">The raw JSON data.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string rawJson)
         => Parse("Root", rawJson, new Json2SharpOptions());
@@ -44,7 +46,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string rawJson, Language language)
         => Parse("Root", rawJson, new Json2SharpOptions() { TargetLanguage = language });
@@ -55,7 +57,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string rawJson, Json2SharpOptions options)
         => Parse("Root", rawJson, GetLanguageEmitter(options));
@@ -66,7 +68,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string rawJson, ICodeEmitter emitter)
         => Parse("Root", rawJson, emitter);
@@ -77,7 +79,8 @@ public static class Json2Sharp
     /// <param name="objectName">The name of the record.</param>
     /// <param name="rawJson">The raw JSON data.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, string rawJson)
         => Parse(objectName, rawJson, new Json2SharpOptions());
@@ -89,7 +92,8 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, string rawJson, Language language)
         => Parse(objectName, rawJson, new Json2SharpOptions() { TargetLanguage = language });
@@ -101,7 +105,8 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, string rawJson, Json2SharpOptions options)
         => Parse(objectName, rawJson, GetLanguageEmitter(options));
@@ -113,7 +118,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, string rawJson, ICodeEmitter emitter)
     {
@@ -130,7 +135,7 @@ public static class Json2Sharp
     /// </summary>
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(Stream utf8Json)
         => Parse("Root", utf8Json, new Json2SharpOptions());
@@ -141,7 +146,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(Stream utf8Json, Language language)
         => Parse("Root", utf8Json, new Json2SharpOptions() { TargetLanguage = language });
@@ -152,7 +157,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(Stream utf8Json, Json2SharpOptions options)
         => Parse("Root", utf8Json, GetLanguageEmitter(options));
@@ -163,7 +168,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(Stream utf8Json, ICodeEmitter emitter)
         => Parse("Root", utf8Json, emitter);
@@ -174,7 +179,8 @@ public static class Json2Sharp
     /// <param name="objectName">The name of the record.</param>
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, Stream utf8Json)
         => Parse(objectName, utf8Json, new Json2SharpOptions());
@@ -186,7 +192,8 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, Stream utf8Json, Language language)
         => Parse(objectName, utf8Json, new Json2SharpOptions() { TargetLanguage = language });
@@ -198,7 +205,8 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, Stream utf8Json, Json2SharpOptions options)
         => Parse(objectName, utf8Json, GetLanguageEmitter(options));
@@ -210,7 +218,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, Stream utf8Json, ICodeEmitter emitter)
     {
@@ -227,7 +235,7 @@ public static class Json2Sharp
     /// </summary>
     /// <param name="rawJson">The raw JSON data.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<char> rawJson)
         => Parse("Root", rawJson, new Json2SharpOptions());
@@ -238,7 +246,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<char> rawJson, Language language)
         => Parse("Root", rawJson, new Json2SharpOptions() { TargetLanguage = language });
@@ -249,7 +257,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<char> rawJson, Json2SharpOptions options)
         => Parse("Root", rawJson, GetLanguageEmitter(options));
@@ -260,7 +268,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<char> rawJson, ICodeEmitter emitter)
         => Parse("Root", rawJson, emitter);
@@ -271,7 +279,8 @@ public static class Json2Sharp
     /// <param name="objectName">The name of the record.</param>
     /// <param name="rawJson">The raw JSON data.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<char> rawJson)
         => Parse(objectName, rawJson, new Json2SharpOptions());
@@ -283,7 +292,8 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<char> rawJson, Language language)
         => Parse(objectName, rawJson, new Json2SharpOptions() { TargetLanguage = language });
@@ -295,7 +305,8 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<char> rawJson, Json2SharpOptions options)
         => Parse(objectName, rawJson, GetLanguageEmitter(options));
@@ -307,7 +318,7 @@ public static class Json2Sharp
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="rawJson"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<char> rawJson, ICodeEmitter emitter)
     {
@@ -324,7 +335,7 @@ public static class Json2Sharp
     /// </summary>
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<byte> utf8Json)
         => Parse("Root", utf8Json, new Json2SharpOptions());
@@ -335,7 +346,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<byte> utf8Json, Language language)
         => Parse("Root", utf8Json, new Json2SharpOptions() { TargetLanguage = language });
@@ -346,7 +357,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<byte> utf8Json, Json2SharpOptions options)
         => Parse("Root", utf8Json, GetLanguageEmitter(options));
@@ -357,7 +368,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlyMemory<byte> utf8Json, ICodeEmitter emitter)
         => Parse("Root", utf8Json, emitter);
@@ -368,7 +379,8 @@ public static class Json2Sharp
     /// <param name="objectName">The name of the record.</param>
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<byte> utf8Json)
         => Parse(objectName, utf8Json, new Json2SharpOptions());
@@ -380,7 +392,8 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<byte> utf8Json, Language language)
         => Parse(objectName, utf8Json, new Json2SharpOptions() { TargetLanguage = language });
@@ -392,7 +405,8 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<byte> utf8Json, Json2SharpOptions options)
         => Parse(objectName, utf8Json, GetLanguageEmitter(options));
@@ -404,7 +418,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlyMemory<byte> utf8Json, ICodeEmitter emitter)
     {
@@ -421,7 +435,7 @@ public static class Json2Sharp
     /// </summary>
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlySequence<byte> utf8Json)
         => Parse("Root", utf8Json, new Json2SharpOptions());
@@ -432,7 +446,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlySequence<byte> utf8Json, Language language)
         => Parse("Root", utf8Json, new Json2SharpOptions() { TargetLanguage = language });
@@ -443,7 +457,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlySequence<byte> utf8Json, Json2SharpOptions options)
         => Parse("Root", utf8Json, GetLanguageEmitter(options));
@@ -454,7 +468,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(ReadOnlySequence<byte> utf8Json, ICodeEmitter emitter)
         => Parse("Root", utf8Json, emitter);
@@ -465,7 +479,8 @@ public static class Json2Sharp
     /// <param name="objectName">The name of the record.</param>
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <returns>A C# record declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlySequence<byte> utf8Json)
         => Parse(objectName, utf8Json, new Json2SharpOptions());
@@ -477,7 +492,8 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="language">The target language.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlySequence<byte> utf8Json, Language language)
         => Parse(objectName, utf8Json, new Json2SharpOptions() { TargetLanguage = language });
@@ -489,7 +505,8 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlySequence<byte> utf8Json, Json2SharpOptions options)
         => Parse(objectName, utf8Json, GetLanguageEmitter(options));
@@ -501,7 +518,7 @@ public static class Json2Sharp
     /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
     /// <param name="emitter">An object that converts JSON data into a language type definition.</param>
     /// <returns>A type declaration.</returns>
-    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when the input doesn't contain a valid Json type or has no properties.</exception>
     /// <exception cref="JsonException">Occurs when <paramref name="utf8Json"/> does not represent a valid single JSON value.</exception>
     public static string Parse(string objectName, ReadOnlySequence<byte> utf8Json, ICodeEmitter emitter)
     {
@@ -569,6 +586,9 @@ public static class Json2Sharp
         if (!IsJsonValid(jsonDocument, out var jsonElement))
             throw new InvalidOperationException(_parsingErrorMessage);
 
+        if (IsEmpty(jsonDocument.RootElement))
+            throw new InvalidOperationException(_emptyErrorMessage);
+
         return (emitter is IMultiSampleCodeEmitter multiSampleEmitter && jsonDocument.RootElement.ValueKind is JsonValueKind.Array)
             ? multiSampleEmitter.Parse(objectName, jsonDocument.RootElement.EnumerateArray())
             : emitter.Parse(objectName, jsonElement);
@@ -602,12 +622,33 @@ public static class Json2Sharp
     }
 
     /// <summary>
+    /// Checks if a valid root has no properties.
+    /// </summary>
+    /// <param name="root">The JSON object or the array of JSON objects.</param>
+    /// <returns><see langword="true"/> if none of the objects has a property, <see langword="false"/> otherwise.</returns>
+    private static bool IsEmpty(JsonElement root)
+    {
+        return (root.ValueKind is JsonValueKind.Array)
+            ? root.EnumerateArray().All(x => x.GetPropertyCount() is 0)
+            : root.GetPropertyCount() is 0;
+    }
+
+    /// <summary>
+    /// Gets the rules used to generate code with the specified <paramref name="options"/>.
+    /// </summary>
+    /// <param name="options">The parsing options.</param>
+    /// <returns>The rules of the target language.</returns>
+    /// <exception cref="UnreachableException">Occurs when the target language is not implemented.</exception>
+    internal static LanguageRules GetLanguageRules(Json2SharpOptions options)
+        => GetLanguageEmitter(options).Rules;
+
+    /// <summary>
     /// Gets the appropriate emitter for the given parsing <paramref name="options"/>.
     /// </summary>
     /// <param name="options">The parsing options.</param>
     /// <returns>The emitter specified by the <paramref name="options"/>.</returns>
     /// <exception cref="UnreachableException">Occurs when a language lacks an emitter implementation.</exception>
-    private static ICodeEmitter GetLanguageEmitter(Json2SharpOptions options)
+    private static MultiSampleCodeEmitter GetLanguageEmitter(Json2SharpOptions options)
     {
         return options.TargetLanguage switch
         {

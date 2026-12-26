@@ -12,25 +12,28 @@ internal abstract class MultiSampleCodeEmitter(LanguageRules rules) : IMultiSamp
     /// <summary>
     /// The rules of the target language.
     /// </summary>
-    protected LanguageRules Rules { get; } = rules;
+    public LanguageRules Rules { get; } = rules;
 
     /// <inheritdoc />
     public string Parse(string objectName, JsonElement jsonElement)
         => Parse(objectName, [jsonElement]);
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentException">Occurs when <paramref name="objectName"/> is not a valid type name in the target language.</exception>
+    /// <exception cref="InvalidOperationException">Occurs when none of the <paramref name="samples"/> has a key.</exception>
     public string Parse(string objectName, IEnumerable<JsonElement> samples)
     {
+        if (!Rules.IsValidTypeName(objectName))
+            throw new ArgumentException(Rules.GetInvalidTypeNameMessage(objectName), nameof(objectName));
+
         var shape = new JsonShape(Rules);
 
         foreach (var sample in samples)
             shape.Add(sample);
 
-        var root = shape.ToObject(objectName);
+        var root = shape.ToObject(objectName) ?? throw new InvalidOperationException("The samples have no keys.");
 
-        return (root is null)
-            ? string.Empty
-            : Emit(TypeNaming.AssignTypeNames(root, Rules));
+        return Emit(TypeNaming.AssignTypeNames(root, Rules));
     }
 
     /// <summary>

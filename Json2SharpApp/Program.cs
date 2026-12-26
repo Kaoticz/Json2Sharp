@@ -62,7 +62,8 @@ internal sealed class Program
         var rawOptions = configOptions?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];
 
         var isLanguageKnown = SharedStatics.Languages.TryGetValue(rawOptions, out var language);
-        var flagErrors = FlagHandler.GetErrors(inputFile, outputPath, rootObjectName, jsonString, configOptions, (isLanguageKnown) ? language : null);
+        var rules = (isLanguageKnown) ? ConfigHandler.GetLanguageRules(rawOptions, language) : null;
+        var flagErrors = FlagHandler.GetErrors(inputFile, outputPath, rootObjectName, jsonString, configOptions, (isLanguageKnown) ? language : null, rules);
 
         // All problems must be reported together, before any input is read.
         if (!ConfigHandler.Handle(rawOptions, out var options, out var optionErrors) || flagErrors.Count is not 0)
@@ -71,9 +72,9 @@ internal sealed class Program
             Environment.Exit((int)ExitCode.OptionError);
         }
 
-        rootObjectName ??= Path.GetFileNameWithoutExtension(outputPath ?? inputFile?.Name) ?? "Root";
-
-        var inputSuccessful = InputHandler.Handle(inputFile, rootObjectName, jsonString, options, out var typeDefinition);
+        // The language is always known if there are no errors.
+        var rootName = NameHandler.GetRootName(rootObjectName, outputPath, inputFile, language, rules!);
+        var inputSuccessful = InputHandler.Handle(inputFile, rootName, jsonString, options, out var typeDefinition);
 
         if (inputSuccessful is null)
         {

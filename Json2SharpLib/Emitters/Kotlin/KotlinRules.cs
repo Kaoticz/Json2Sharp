@@ -2,6 +2,7 @@ using Json2SharpLib.Common;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using System.Collections.Frozen;
+using System.Text;
 using System.Text.Json;
 
 namespace Json2SharpLib.Emitters.Kotlin;
@@ -87,6 +88,18 @@ internal sealed class KotlinRules(Func<string, string> typeNameHandler, KotlinxT
     /// <inheritdoc />
     public override string EscapeString(string text)
         => EscapeString(text, "\"$", static x => $@"\u{(int)x:x4}");
+
+    /// <inheritdoc />
+    public override bool IsIdentifier(string text)
+        => base.IsIdentifier(text) && text.Any(static x => x is not '_');    // Names that only have underscores are reserved
+
+    /// <inheritdoc />
+    protected override bool IsIdentifierStart(Rune character)
+        => character.Value is '_' || (character.IsBmp && Rune.IsLetter(character));
+
+    /// <inheritdoc />
+    protected override bool IsIdentifierPart(Rune character)
+        => IsIdentifierStart(character) || (character.IsBmp && Rune.IsDigit(character));
 
     /// <inheritdoc />
     protected override string ConvertMemberName(string jsonName)
