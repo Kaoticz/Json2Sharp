@@ -92,6 +92,13 @@ jobs:
         with:
           node-version: "26"
 
+      # The tests only use the standard library, so there are no modules to cache.
+      - name: "Setup Go"
+        uses: "actions/setup-go@v7"
+        with:
+          go-version: "1.27"
+          cache: false
+
       - name: "Setup Kotlin"
         run: |
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/kotlin.zip" "https://github.com/JetBrains/kotlin/releases/download/v$KOTLIN_VERSION/kotlin-compiler-$KOTLIN_VERSION.zip"

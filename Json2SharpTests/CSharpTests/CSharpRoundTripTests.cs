@@ -66,7 +66,7 @@ public sealed class CSharpRoundTripTests
             Assert.All(["123456.789", "1234567.89", "-122.4194155", "0.1234567890123456789", "9007199254740993"], x => Assert.Contains(x, output));
 
         using var actual = JsonDocument.Parse(output);
-        var differences = GetDifferences(expected.RootElement, actual.RootElement, GetKeys(expected.RootElement).ToHashSet(), "$").ToArray();
+        var differences = JsonComparison.GetDifferences(expected.RootElement, actual.RootElement, GetKeys(expected.RootElement).ToHashSet(), "$").ToArray();
 
         Assert.True(differences.Length is 0, $"{string.Join('\n', differences)}\n\n{output}\n\n{code}");
     }
@@ -90,7 +90,17 @@ public sealed class CSharpRoundTripTests
         using var expected = JsonDocument.Parse(expectedJson);
         using var actual = JsonDocument.Parse(actualJson);
 
-        Assert.Equal(areEqual, !GetDifferences(expected.RootElement, actual.RootElement, GetKeys(expected.RootElement).ToHashSet(), "$").Any());
+        Assert.Equal(areEqual, !JsonComparison.GetDifferences(expected.RootElement, actual.RootElement, GetKeys(expected.RootElement).ToHashSet(), "$").Any());
+    }
+
+    [Fact]
+    internal void DateTextComparisonTest()
+    {
+        using var expected = JsonDocument.Parse("\"2024-05-19T01:23:10Z\"");
+        using var actual = JsonDocument.Parse("\"2024-05-19T03:23:10+02:00\"");
+
+        Assert.Empty(JsonComparison.GetDifferences(expected.RootElement, actual.RootElement, new HashSet<string>(), "$"));
+        Assert.Single(JsonComparison.GetDifferences(expected.RootElement, actual.RootElement, new HashSet<string>(), "$", false));
     }
 
     /// <summary>
@@ -116,67 +126,6 @@ public sealed class CSharpRoundTripTests
             JsonValueKind.Array => element.EnumerateArray().SelectMany(GetKeys),
             _ => []
         };
-    }
-
-    /// <summary>
-    /// Compares JSON data by its meaning. The order of the keys and the format of the values are ignored.
-    /// </summary>
-    /// <param name="expected">The original data.</param>
-    /// <param name="actual">The data written by the generated types.</param>
-    /// <param name="keys">All keys in the original data. They can be written as <see langword="null"/> by objects that don't have them.</param>
-    /// <param name="path">The location of the data.</param>
-    /// <returns>The differences.</returns>
-    private static IEnumerable<string> GetDifferences(JsonElement expected, JsonElement actual, IReadOnlySet<string> keys, string path)
-    {
-        if (expected.ValueKind is JsonValueKind.Object && actual.ValueKind is JsonValueKind.Object)
-        {
-            foreach (var property in expected.EnumerateObject())
-            {
-                if (!actual.TryGetProperty(property.Name, out var value))
-                    yield return $"{path}: the key \"{property.Name}\" is missing.";
-                else
-                {
-                    foreach (var difference in GetDifferences(property.Value, value, keys, $"{path}.{property.Name}"))
-                        yield return difference;
-                }
-            }
-
-            foreach (var property in actual.EnumerateObject().Where(x => !expected.TryGetProperty(x.Name, out _)))
-            {
-                if (property.Value.ValueKind is not JsonValueKind.Null || !keys.Contains(property.Name))
-                    yield return $"{path}: the key \"{property.Name}\" was added.";
-            }
-        }
-        else if (expected.ValueKind is JsonValueKind.Array && actual.ValueKind is JsonValueKind.Array && expected.GetArrayLength() == actual.GetArrayLength())
-        {
-            foreach (var difference in expected.EnumerateArray().Zip(actual.EnumerateArray()).SelectMany((x, y) => GetDifferences(x.First, x.Second, keys, $"{path}[{y}]")))
-                yield return difference;
-        }
-        else if (!IsSameValue(expected, actual))
-            yield return $"{path}: expected {expected.GetRawText()}, but got {actual.GetRawText()}.";
-    }
-
-    /// <summary>
-    /// Checks if two plain values are the same. Numbers are compared by value and dates by instant.
-    /// </summary>
-    private static bool IsSameValue(JsonElement expected, JsonElement actual)
-    {
-        if (expected.ValueKind != actual.ValueKind)
-            return false;
-
-        return expected.ValueKind switch
-        {
-            JsonValueKind.Number when TryGetInteger(expected, out var x) && TryGetInteger(actual, out var y) => x == y,
-            JsonValueKind.Number when expected.TryGetDecimal(out var x) && actual.TryGetDecimal(out var y) => x == y,
-            JsonValueKind.Number => expected.GetDouble().Equals(actual.GetDouble()),
-            JsonValueKind.String when expected.TryGetDateTimeOffset(out var x) && actual.TryGetDateTimeOffset(out var y) => x == y,
-            JsonValueKind.String => expected.GetString() == actual.GetString(),
-            JsonValueKind.True or JsonValueKind.False or JsonValueKind.Null => true,
-            _ => false
-        };
-
-        static bool TryGetInteger(JsonElement element, out BigInteger value)
-            => BigInteger.TryParse(element.GetRawText(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
     }
 
     /// <summary>

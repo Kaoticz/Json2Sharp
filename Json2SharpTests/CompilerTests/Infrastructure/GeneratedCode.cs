@@ -87,6 +87,57 @@ internal sealed record GeneratedCode(string Id, string Description, string Code,
             """{"cls":{"a":1},"json_dict":{"b":1},"data":[{"c":1}],"item":[[{"d":1}]],"item2":{"e":1},"key":{"1":{"f":1}},"value":{"1":{"2":{"g":1}}}}"""
         ) with { TypeNameHandler = static x => x.JsonName },
         TestCase.FromJson("Escaped names", """{"a\"b":1,"c\\d":2,"e$f":3,"${g}":4,"h\ni\r\t":5,"j\u0001k\u2028":6,"l'm":7,"n\\u0041":8}"""),
+        TestCase.FromJson(
+            "Keys with special characters",
+            """
+            {
+                "-": 1, "-a": 2, "b,c": { "x": 1 }, "d`e": [ 1, null ], "f'g": "a", "": true, "@h i": 1, "é 🚀": 1, "k\u007f\ufeff": 2, "l:m;n": 3, "o ": 4,
+                "zero": { "-": 0 }, "empty": { "-": "" }, "null": { "-": null }, "list": { "-": [] },
+                "xs": [ { "-": 0 }, { "-": null }, { "-": 1 }, {} ], "ys": [ { "b,c": 1, "x": 1 }, { "x": 2 } ]
+            }
+            """
+        ),
+        TestCase.FromJson(
+            "Missing and null keys of every type",
+            """
+            {
+                "missing": [
+                    {
+                        "flag": false, "id": 0, "big": 18446744073709551615, "ratio": 0.5, "text": "", "at": "2024-05-19T01:23:10.120+02:00", "guid": "6C33AC26-953B-46BF-8A5D-A34E1B99E5DF",
+                        "list": [], "map": { "1": 1 }, "child": { "x": 1 }, "mixed": 1, "empty": {}
+                    },
+                    { "list": [ 1 ], "map": {}, "mixed": "a" },
+                    {}
+                ],
+                "null": [
+                    {
+                        "flag": false, "id": 0, "big": 18446744073709551615, "ratio": 1, "text": "", "at": "2024-05-19T01:23:10+00:00", "guid": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df",
+                        "list": [ 1 ], "map": { "1": 1 }, "child": { "x": 1 }, "mixed": 1, "empty": {}
+                    },
+                    {
+                        "flag": null, "id": null, "big": null, "ratio": 2.5, "text": null, "at": null, "guid": null,
+                        "list": null, "map": null, "child": null, "mixed": "a", "empty": null
+                    },
+                    {
+                        "flag": null, "id": null, "big": null, "ratio": null, "text": null, "at": null, "guid": null,
+                        "list": null, "map": null, "child": null, "mixed": null, "empty": null
+                    }
+                ],
+                "both": [ { "flag": true, "id": 1, "list": [ 1 ], "map": { "1": 1 }, "child": { "x": 1 } }, { "flag": null, "id": null, "list": null, "map": null, "child": null }, {} ],
+                "elements": [ 18446744073709551615, null ], "lists": [ [ 1 ], null, [ null ] ], "maps": { "1": { "2": [ 1.5, null ] }, "3": null, "4": { "5": null } },
+                "local": "2024-05-19T01:23:10", "unknown": [ 1.0, { "a": [ null, 1e2 ] }, "2024-05-19T01:23:10.500Z" ]
+            }
+            """
+        ),
+        TestCase.FromJson(
+            "Clashing initialisms",
+            """
+            {
+                "user_id": 1, "userId": 2, "userID": 3, "url": { "x": 1 }, "URL": { "y": 2 }, "a": { "id": { "x": 1 } }, "b": { "ID": { "y": 1 } },
+                "uuid": { "z": 1 }, "time": { "w": 1 }, "json": { "v": 1 }, "html_url": 1, "htmlURL": 2, "init": { "main": { "u": 1 } }, "日本": { "t": 1 }
+            }
+            """
+        ),
         .. new[] { "my-file", "class", "2024", "string", "list", "my.data.v2", "café-日本", "---" }
             .Select(x => TestCase.FromJson($"File named {x}", """{"a":{"x":1}}""") with { ObjectName = x, IsFileName = true })
     ];

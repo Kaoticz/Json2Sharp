@@ -35,6 +35,7 @@ All test cases are generated with all supported options, combined with each othe
 
 | Language | Tool | Minimum version |
 |---|---|---|
+| Go | `go` | 1.27 |
 | Java | `javac` | 16 |
 | Kotlin | `kotlinc` | 2.4 |
 | Python | `python3` or `python` | 3.11 |
@@ -42,6 +43,8 @@ All test cases are generated with all supported options, combined with each othe
 | TypeScript | `node` and `npm` | 20.10 and 7 |
 
 If a tool is missing or too old, the tests of its language are skipped and the reason is shown with `--verbosity normal`. The TypeScript compiler is installed by the tests, so it is not needed in `PATH`. The Zod schemas are also used to parse the JSON data they were generated from.
+
+The Go tests only use the standard library and never access the network. They also check that gofmt doesn't change the code, and that the JSON data is preserved when it is read into the structs and written back, with both `encoding/json` and `encoding/json/v2`.
 
 The libraries used by the generated code are downloaded the first time the tests run and are stored in `Json2SharpTests`, inside the local application data folder of the user.
 
