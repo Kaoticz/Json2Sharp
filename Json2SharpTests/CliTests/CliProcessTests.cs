@@ -313,6 +313,15 @@ public sealed class CliProcessTests : IDisposable
     }
 
     [Fact]
+    internal async Task UnreadPipeTestAsync()
+    {
+        // The data does not fit in the buffer of the pipe, so it is still being written when the CLI exits.
+        var input = $"{{\"a\":\"{new string('a', 1024 * 1024)}\"}}";
+
+        AssertError(3, "Error: the value of \"--output\" cannot be blank.", await RunAsync(input, "--output", ""));
+    }
+
+    [Fact]
     internal async Task BlankInputPathTestAsync()
     {
         var empty = await RunAsync(null, "-i", "");
@@ -707,8 +716,15 @@ public sealed class CliProcessTests : IDisposable
         {
             if (stdin is not null)
             {
-                await process.StandardInput.WriteAsync(stdin);
-                process.StandardInput.Close();
+                try
+                {
+                    await process.StandardInput.WriteAsync(stdin);
+                    process.StandardInput.Close();
+                }
+                catch (IOException)
+                {
+                    // The CLI can exit without reading the data, such as when the options are not valid.
+                }
             }
 
             var stdout = process.StandardOutput.ReadToEndAsync(timeoutSource.Token);
