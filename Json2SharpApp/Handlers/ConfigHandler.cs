@@ -126,8 +126,7 @@ internal sealed class ConfigHandler
 
         if (hasInvalidToken)
         {
-            errors.Add($"Valid options for {language.GetDisplayName()}:");
-            errors.AddRange(groups.Select(x => $"  {x.Name}: {x.Description}"));
+            errors.AddRange(HelpHandler.GetLanguageOptions(language));
         }
 
         return errors;
@@ -360,7 +359,7 @@ internal sealed class ConfigHandler
     /// </summary>
     /// <param name="token">The token to search for.</param>
     /// <returns>The languages that accept the token, sorted by name.</returns>
-    private static IReadOnlyList<Language> GetLanguagesThatAccept(string token)
+    public static IReadOnlyList<Language> GetLanguagesThatAccept(string token)
     {
         return
         [

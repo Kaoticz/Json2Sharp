@@ -13,6 +13,9 @@ internal sealed class ChoiceGroup<T> : ConfigGroup<T> where T : struct
     /// <inheritdoc />
     public override string Description { get; }
 
+    /// <inheritdoc />
+    public override IReadOnlyList<string> Tokens { get; }
+
     /// <summary>
     /// Creates a group where each token maps to a fixed value.
     /// </summary>
@@ -24,6 +27,7 @@ internal sealed class ChoiceGroup<T> : ConfigGroup<T> where T : struct
             .SelectMany(x => x.Tokens, (choice, token) => KeyValuePair.Create(token, choice.Value))
             .ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
+        Tokens = [.. choices.SelectMany(x => x.Tokens)];
         Description = string.Join("; ", choices.Select((x, index) => string.Join(", ", x.Tokens) + ((index is 0) ? " (default)" : string.Empty)));
     }
 

@@ -11,6 +11,9 @@ internal sealed class DictionaryNamesGroup() : ConfigGroup("Dictionary names")
     public override string Description { get; } = $"{_prefix} followed by the comma-separated names of the properties that are always dictionaries, case-sensitive";
 
     /// <inheritdoc />
+    public override IReadOnlyList<string> Tokens { get; } = [_prefix];
+
+    /// <inheritdoc />
     public override bool IsCaseSensitive
         => true;
 

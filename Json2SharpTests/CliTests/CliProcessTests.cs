@@ -600,6 +600,44 @@ public sealed class CliProcessTests : IDisposable
         );
     }
 
+    [Theory]
+    [InlineData("Conversion options:", "--help")]
+    [InlineData("Conversion options:", "-h", "-c", "bogus")]
+    [InlineData("Conversion options:", "-?", "--config", "java kt")]
+    [InlineData("Conversion options:", "--help", "-c", "")]
+    [InlineData("Conversion options:", "--help", "-c")]
+    [InlineData("Conversion options:", "--help", "-c", "go", "-c", "rs")]
+    [InlineData("Valid options for Kotlin:", "--help", "--config", "kotlin")]
+    [InlineData("Valid options for Kotlin:", "--config", "kt nodate", "--help")]
+    [InlineData("Valid options for Go:", "-c", "golang", "-?")]
+    [InlineData("Valid options for Go:", "-h", "-c", "go")]
+    [InlineData("Valid options for C#:", "-c", "class", "-h")]
+    // The other flags are ignored, even if they are not valid
+    [InlineData("Valid options for Rust:", "-j", "{bad", "-i", "Missing.json", "--max-depth", "x", "-c", "rs", "--help")]
+    [InlineData("Valid options for Rust:", "-c", "rs", "--help", "--unknown")]
+    internal async Task HelpTestAsync(string expectedTitle, params string[] arguments)
+    {
+        // The input is left open, so the CLI would hang if it tried to read it.
+        var (exitCode, stdout, stderr) = await RunAsync(null, arguments);
+        var lines = stdout.Split(Environment.NewLine);
+
+        Assert.Equal((0, string.Empty), (exitCode, stderr));
+        Assert.Contains("Usage:", lines);
+        Assert.Contains(lines, x => x.Contains("--max-depth <depth>", StringComparison.Ordinal));
+        Assert.Equal(expectedTitle, Assert.Single(lines, x => x is "Conversion options:" || x.StartsWith("Valid options for ", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    internal async Task NoInputHelpTestAsync()
+    {
+        var (exitCode, stdout, stderr) = await RunAsync(string.Empty, "-c", "kotlin");
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("no valid input was provided", stderr);
+        Assert.Contains("Conversion options:", stdout);
+        Assert.DoesNotContain("Valid options for", stdout);
+    }
+
     /// <summary>
     /// Checks if the CLI only printed the specified error message.
     /// </summary>

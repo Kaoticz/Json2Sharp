@@ -17,6 +17,9 @@ internal sealed class DerivesGroup(FrozenDictionary<string, RustDerives> traits,
         + $"(default: {_prefix}{JoinNames(traits.Where(x => defaultValue.HasFlag(x.Value)), ",")})";
 
     /// <inheritdoc />
+    public override IReadOnlyList<string> Tokens { get; } = [_prefix];
+
+    /// <inheritdoc />
     public override bool Contains(string token)
         => token.StartsWith(_prefix, StringComparison.OrdinalIgnoreCase);
 

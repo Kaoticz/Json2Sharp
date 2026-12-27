@@ -16,6 +16,9 @@ internal sealed class IndentationAmountGroup(int defaultAmount, string defaultNo
     public override string Description { get; } = $"{_prefix} followed by a number from 0 to {_maxAmount} (default: {_prefix}{defaultAmount}{defaultNote})";
 
     /// <inheritdoc />
+    public override IReadOnlyList<string> Tokens { get; } = [_prefix];
+
+    /// <inheritdoc />
     public override bool Contains(string token)
         => token.StartsWith(_prefix, StringComparison.OrdinalIgnoreCase);
 

@@ -17,6 +17,11 @@ internal abstract class ConfigGroup(string name)
     public abstract string Description { get; }
 
     /// <summary>
+    /// The tokens of this group. If a token has contents, only its prefix is included.
+    /// </summary>
+    public abstract IReadOnlyList<string> Tokens { get; }
+
+    /// <summary>
     /// Whether tokens of this group that only differ in their casing have different meanings.
     /// </summary>
     public virtual bool IsCaseSensitive

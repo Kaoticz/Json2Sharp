@@ -3,6 +3,7 @@ using Json2SharpApp.Enums;
 using Json2SharpApp.Handlers;
 using Json2SharpLib.Models;
 using System.CommandLine;
+using System.CommandLine.Help;
 using System.CommandLine.Parsing;
 
 namespace Json2SharpApp;
@@ -23,7 +24,7 @@ internal sealed class Program
         var outputOption = new Option<string?>("--output", "-o") { Description = "The relative path to the resulting file in the file system." };
         var nameOption = new Option<string?>("--name", "-n") { Description = "The name of the root object." };
         var jsonOption = new Option<string?>("--json", "-j") { Description = "The JSON object to convert." };
-        var configOption = new Option<string?>("--config", "-c") { Description = "The conversion options." };
+        var configOption = new Option<string?>("--config", "-c") { Description = "The conversion options, separated by spaces." };
         var maxDepthOption = new Option<string?>("--max-depth") { Description = $"The maximum depth of the JSON data, from 1 to {Json2SharpOptions.HighestMaxDepth}. Each object and array adds one level. [default: {Json2SharpOptions.DefaultMaxDepth}]", HelpName = "depth" };
         var singleOption = new Option<bool>("--single") { Description = "Reject input with more than one root value. By default, several root objects, such as in JSON Lines, are converted to one type.", Arity = ArgumentArity.Zero };
         var rootCommand = new RootCommand("Convert a JSON object to a language type definition.")
@@ -36,6 +37,9 @@ internal sealed class Program
             maxDepthOption,
             singleOption
         };
+
+        var helpOption = rootCommand.Options.OfType<HelpOption>().Single();
+        helpOption.Action = new ConfigHelpAction((HelpAction)helpOption.Action!, configOption);
 
         rootCommand.SetAction(async (parseResult, cancellationToken) =>
         {

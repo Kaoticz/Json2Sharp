@@ -19,6 +19,9 @@ internal sealed class NameGroup(string name, string kind, Func<string, bool> val
         + $"(default: {((defaultValue is null) ? $"no {kind}" : $"{kind}:{defaultValue}")})";
 
     /// <inheritdoc />
+    public override IReadOnlyList<string> Tokens { get; } = [$"{kind}:"];
+
+    /// <inheritdoc />
     public override bool IsCaseSensitive
         => true;
 
