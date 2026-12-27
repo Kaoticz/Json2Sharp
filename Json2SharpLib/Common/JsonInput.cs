@@ -23,6 +23,7 @@ internal static class JsonInput
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>The JSON document.</returns>
+    /// <exception cref="ArgumentException">Occurs when the data is not valid UTF-16.</exception>
     /// <exception cref="InvalidOperationException">Occurs when there are several root values and at least one of them is not an object.</exception>
     /// <exception cref="JsonException">Occurs when the data is not valid JSON or has several root values that should not be merged.</exception>
     public static JsonDocument Read(string rawJson, Json2SharpOptions options)
@@ -37,6 +38,7 @@ internal static class JsonInput
     /// <param name="rawJson">The raw JSON data.</param>
     /// <param name="options">The parsing options.</param>
     /// <returns>The JSON document.</returns>
+    /// <exception cref="ArgumentException">Occurs when the data is not valid UTF-16.</exception>
     /// <exception cref="InvalidOperationException">Occurs when there are several root values and at least one of them is not an object.</exception>
     /// <exception cref="JsonException">Occurs when the data is not valid JSON or has several root values that should not be merged.</exception>
     public static JsonDocument Read(ReadOnlyMemory<char> rawJson, Json2SharpOptions options)

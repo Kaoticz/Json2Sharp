@@ -25,6 +25,6 @@
     <None Include="Assets\json2sharp-cli-icon.png" Pack="True" PackagePath="\" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="System.CommandLine" Version="2.0.3" />
+    <PackageReference Include="System.CommandLine" Version="3.0.1" />
   </ItemGroup>
 </Project>
