@@ -792,22 +792,29 @@ public static class Json2Sharp
     {
         return options.TargetLanguage switch
         {
-            Language.CSharp when options.CSharpOptions is { TargetType: CSharpObjectType.Record, SetterType: CSharpSetterType.Init }
-                => new CSharpRecordEmitter(options.CSharpOptions),
-            Language.CSharp => new CSharpClassEmitter(options.CSharpOptions),
-            Language.Python when options.PythonOptions is { TargetType: PythonObjectType.Pydantic }
-                => new PythonPydanticEmitter(options.PythonOptions),
-            Language.Python when options.PythonOptions is { TargetType: PythonObjectType.DataClass, AddTypeHints: true }
-                => new PythonDataClassEmitter(options.PythonOptions),
-            Language.Python => new PythonClassEmitter(options.PythonOptions),
-            Language.Java when options.JavaOptions is { UseRecord: true }
-                => new JavaRecordEmitter(options.JavaOptions),
-            Language.Java => new JavaClassEmitter(options.JavaOptions),
+            Language.CSharp => options.CSharpOptions switch
+            {
+                { TargetType: CSharpObjectType.Record, SetterType: CSharpSetterType.Init } => new CSharpRecordEmitter(options.CSharpOptions),
+                _ => new CSharpClassEmitter(options.CSharpOptions)
+            },
+            Language.Python => options.PythonOptions switch
+            {
+                { TargetType: PythonObjectType.Pydantic } => new PythonPydanticEmitter(options.PythonOptions),
+                { TargetType: PythonObjectType.DataClass, AddTypeHints: true } => new PythonDataClassEmitter(options.PythonOptions),
+                _ => new PythonClassEmitter(options.PythonOptions)
+            },
+            Language.Java => options.JavaOptions.UseRecord switch
+            {
+                true => new JavaRecordEmitter(options.JavaOptions),
+                false => new JavaClassEmitter(options.JavaOptions)
+            },
             Language.Kotlin => new KotlinDataClassEmitter(options.KotlinOptions),
             Language.Rust => new RustStructEmitter(options.RustOptions),
-            Language.TypeScript when options.TypeScriptOptions is { TargetType: TypeScriptObjectType.Zod }
-                => new TypeScriptZodEmitter(options.TypeScriptOptions),
-            Language.TypeScript => new TypeScriptTypeEmitter(options.TypeScriptOptions),
+            Language.TypeScript => options.TypeScriptOptions.TargetType switch
+            {
+                TypeScriptObjectType.Zod => new TypeScriptZodEmitter(options.TypeScriptOptions),
+                _ => new TypeScriptTypeEmitter(options.TypeScriptOptions)
+            },
             Language.Go => new GoStructEmitter(options.GoOptions),
             Language.Dart => options.DartOptions.SerializationLibrary switch
             {
@@ -818,12 +825,13 @@ public static class Json2Sharp
                 DartSerializationLibrary.None => new DartPlainEmitter(options.DartOptions),
                 _ => throw new UnreachableException($"Dart serialization library of type \"{options.DartOptions.SerializationLibrary}\" was not implemented.")
             },
-            Language.JavaScript when options.JavaScriptOptions is { TargetType: JavaScriptObjectType.Zod }
-                => new JavaScriptZodEmitter(options.JavaScriptOptions),
-            // The "@readonly" tag has no effect on "@property".
-            Language.JavaScript when options.JavaScriptOptions is { JsDocLayout: JsDocLayout.Property, IsReadOnly: true }
-                => throw new ArgumentException(_readOnlyTagsErrorMessage, nameof(options)),
-            Language.JavaScript => new JavaScriptJsDocEmitter(options.JavaScriptOptions),
+            Language.JavaScript => options.JavaScriptOptions switch
+            {
+                { TargetType: JavaScriptObjectType.Zod } => new JavaScriptZodEmitter(options.JavaScriptOptions),
+                // The "@readonly" tag has no effect on "@property".
+                { JsDocLayout: JsDocLayout.Property, IsReadOnly: true } => throw new ArgumentException(_readOnlyTagsErrorMessage, nameof(options)),
+                _ => new JavaScriptJsDocEmitter(options.JavaScriptOptions)
+            },
             _ => throw new UnreachableException($"Emitter for language {options.TargetLanguage} was not implemented."),
         };
     }
