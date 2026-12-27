@@ -1,4 +1,5 @@
 using Json2SharpApp.Models;
+using Json2SharpLib.Emitters.CSharp;
 using Json2SharpLib.Enums;
 
 namespace Json2SharpApp.Common;
@@ -65,7 +66,21 @@ internal static class CSharpStatics
     );
 
     /// <summary>
+    /// Defines CLI options for whether the usings covered by implicit usings are written.
+    /// </summary>
+    public static ChoiceGroup<bool> ImplicitUsings { get; } = new(
+        "Implicit usings",
+        (false, ["nousings"]),
+        (true, ["usings"])
+    );
+
+    /// <summary>
+    /// Defines the CLI option for the namespace.
+    /// </summary>
+    public static NameGroup Namespace { get; } = new("Namespace", "namespace", CSharpNaming.IsNamespace, CSharpNaming.GetInvalidNamespaceMessage);
+
+    /// <summary>
     /// Defines all option groups that are specific to C#.
     /// </summary>
-    public static IReadOnlyList<ConfigGroup> Groups { get; } = [ObjectTypes, AccessibilityLevels, SerializationAttributes, RequiredProperties, SetterTypes, SealedTypes];
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [ObjectTypes, AccessibilityLevels, SerializationAttributes, RequiredProperties, SetterTypes, SealedTypes, ImplicitUsings, Namespace];
 }

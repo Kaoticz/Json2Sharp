@@ -25,9 +25,9 @@ internal sealed class ConfigHandler
     /// <returns><see langword="true"/> if the options were parsed successfully, <see langword="false"/> otherwise.</returns>
     public static bool Handle(IReadOnlyList<string> options, [NotNullWhen(true)] out Json2SharpOptions? result, out IReadOnlyList<string> errors)
     {
-        // Repeated options are allowed. Only the names of dictionaries and packages are case-sensitive.
+        // Repeated options are allowed. Most of them are not case-sensitive.
         var tokens = options
-            .DistinctBy(x => (SharedStatics.DictionaryNames.Contains(x) || GoStatics.PackageName.Contains(x)) ? x : x.ToUpperInvariant(), StringComparer.Ordinal)
+            .DistinctBy(x => (IsCaseSensitive(x)) ? x : x.ToUpperInvariant(), StringComparer.Ordinal)
             .ToArray();
 
         errors = (SharedStatics.Languages.TryGetValue(tokens, out var language))
@@ -145,7 +145,8 @@ internal sealed class ConfigHandler
             .. tokens.Where(x => GetLanguagesThatAccept(x).Count is 0).Select(CreateUnknownTokenError),
             .. SharedStatics.IndentationAmount.Find(tokens).SelectMany(SharedStatics.IndentationAmount.GetTokenErrors),
             .. SharedStatics.DictionaryNames.Find(tokens).SelectMany(SharedStatics.DictionaryNames.GetTokenErrors),
-            .. GoStatics.PackageName.Find(tokens).SelectMany(GoStatics.PackageName.GetTokenErrors)
+            .. GoStatics.PackageName.Find(tokens).SelectMany(GoStatics.PackageName.GetTokenErrors),
+            .. CSharpStatics.Namespace.Find(tokens).SelectMany(CSharpStatics.Namespace.GetTokenErrors)
         ];
     }
 
@@ -324,6 +325,14 @@ internal sealed class ConfigHandler
     }
 
     /// <summary>
+    /// Checks if the casing of the specified token matters.
+    /// </summary>
+    /// <param name="token">The token to check.</param>
+    /// <returns><see langword="true"/> if the token is case-sensitive, <see langword="false"/> otherwise.</returns>
+    private static bool IsCaseSensitive(string token)
+        => SharedStatics.LanguageGroups.Values.Any(x => x.Any(y => y.IsCaseSensitive && y.Contains(token)));
+
+    /// <summary>
     /// Gets the languages that accept the specified token.
     /// </summary>
     /// <param name="token">The token to search for.</param>
@@ -379,6 +388,8 @@ internal sealed class ConfigHandler
             SetterType = CSharpStatics.SetterTypes.GetValue(tokens),
             IsSealed = CSharpStatics.SealedTypes.GetValue(tokens),
             IsPropertyRequired = CSharpStatics.RequiredProperties.GetValue(tokens),
+            AddImplicitUsings = CSharpStatics.ImplicitUsings.GetValue(tokens),
+            Namespace = CSharpStatics.Namespace.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
             DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
@@ -521,7 +532,7 @@ internal sealed class ConfigHandler
         {
             StructTag = GoStatics.StructTags.GetValue(tokens),
             Visibility = GoStatics.Visibilities.GetValue(tokens),
-            PackageName = GoStatics.PackageName.GetValue(tokens),
+            PackageName = GoStatics.PackageName.GetValue(tokens)!,
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
             DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),

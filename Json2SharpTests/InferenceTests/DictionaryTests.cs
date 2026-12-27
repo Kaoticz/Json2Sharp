@@ -185,7 +185,7 @@ public sealed class DictionaryTests
     {
         const string input = """{"v":{"1":1}}""";
 
-        Assert.Contains("using System.Collections.Generic;", Parse(Language.CSharp, input, new()));
+        Assert.Contains("using System.Collections.Generic;", Json2Sharp.Parse(input, new Json2SharpOptions() { CSharpOptions = new() { AddImplicitUsings = true } }));
         Assert.Contains("import java.util.Map;", Parse(Language.Java, input, new()));
         Assert.DoesNotContain("java.util.List", Parse(Language.Java, input, new()));
         Assert.Contains("use std::collections::HashMap;", Parse(Language.Rust, input, new()));

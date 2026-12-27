@@ -399,6 +399,34 @@ public sealed class ConfigHandlerTests
     }
 
     [Theory]
+    [InlineData("cs", false, null)]
+    [InlineData("nousings", false, null)]
+    [InlineData("UsIngs", true, null)]
+    [InlineData("namespace:App", false, "App")]
+    [InlineData("cs class usings NAMESPACE:my.App_2.Models", true, "my.App_2.Models")]
+    [InlineData("namespace:App.Models Namespace:App.Models", false, "App.Models")]
+    public void CSharpUsingsAndNamespaceParsing(string args, bool expectedUsings, string? expectedNamespace)
+    {
+        var options = ParseValid(args).CSharpOptions;
+        Assert.Equal((expectedUsings, expectedNamespace), (options.AddImplicitUsings, options.Namespace));
+    }
+
+    [Theory]
+    [InlineData("namespace:", "Error: \"namespace:\" has no name. It must have the name of a namespace, such as \"namespace:models\".")]
+    [InlineData("namespace:App..Models", "Error: \"App..Models\" is not a valid namespace in C#.")]
+    [InlineData("namespace:App.class", "Error: \"App.class\" is not a valid namespace in C#.")]
+    [InlineData("namespace:App.Guid namespace:App", "Error: \"App.Guid\" is not a valid namespace in C#. \"Guid\" would hide a name used by the generated code.")]
+    public void CSharpInvalidNamespace(string args, string expectedError)
+        => Assert.StartsWith(expectedError, Assert.Single(ParseInvalid(args)));
+
+    [Fact]
+    public void CSharpNamespaceWithSeveralLanguages()
+    {
+        Assert.Contains(ParseInvalid("cs go namespace:a-b"), x => x.StartsWith("Error: \"a-b\" is not a valid namespace", StringComparison.Ordinal));
+        Assert.Single(ParseInvalid("cs go namespace:a.b usings"));
+    }
+
+    [Theory]
     [InlineData("go", 1, IndentationCharacterType.Tab)]
     [InlineData("go tab", 1, IndentationCharacterType.Tab)]
     [InlineData("go ind:2", 2, IndentationCharacterType.Tab)]
@@ -661,6 +689,9 @@ public sealed class ConfigHandlerTests
     [InlineData("py noduration", "noduration", "Python", "C#, Java, Kotlin")]
     [InlineData("rs noduration", "noduration", "Rust", "C#, Java, Kotlin")]
     [InlineData("rs duration", "duration", "Rust", "C#, Java, Kotlin")]
+    [InlineData("java usings", "usings", "Java", "C#")]
+    [InlineData("go nousings", "nousings", "Go", "C#")]
+    [InlineData("kt namespace:App", "namespace:App", "Kotlin", "C#")]
     [InlineData("cs noann", "noann", "C#", "Dart, Go, Java, Kotlin, Rust")]
     [InlineData("rs unexported", "unexported", "Rust", "Go")]
     [InlineData("go pub", "pub", "Go", "Rust")]
@@ -757,6 +788,9 @@ public sealed class ConfigHandlerTests
     [InlineData("go exported unexported", "exported", "unexported")]
     [InlineData("go package:a package:b", "package:a", "package:b")]
     [InlineData("go package:models package:Models", "package:models", "package:Models")]
+    [InlineData("usings nousings", "usings", "nousings")]
+    [InlineData("namespace:a namespace:b", "namespace:a", "namespace:b")]
+    [InlineData("namespace:App namespace:app", "namespace:App", "namespace:app")]
     [InlineData("date nodate", "date", "nodate")]
     [InlineData("dart final mutable", "final", "mutable")]
     [InlineData("dart convert noann", "convert", "noann")]

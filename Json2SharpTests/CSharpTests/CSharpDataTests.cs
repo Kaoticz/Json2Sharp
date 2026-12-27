@@ -1,4 +1,5 @@
 using Json2SharpLib.Enums;
+using Json2SharpLib.Models.LanguageOptions;
 
 namespace Json2SharpTests.CSharpTests;
 
@@ -120,6 +121,87 @@ public sealed class CSharpDataTests
             $"using System.Text.Json.Serialization;\n{expectedUsing}\npublic sealed record Root(\n    [property: JsonPropertyName(\"v\")] {expectedType} V\n);",
             CSharpTestUtils.Parse($$"""{"v":{{value}}}""")
         );
+    }
+
+    [Theory]
+    // Types in "System"
+    [InlineData("\"2024-05-19T01:23:10Z\"", "using System;\n")]
+    [InlineData("\"01:30:00\"", "using System;\n")]
+    [InlineData("\"6c33ac26-953b-46bf-8a5d-a34e1b99e5df\"", "using System;\n")]
+    [InlineData("[[{\"a\":[null,\"01:30:00\"]}]]", "using System;\n")]
+    // Dictionaries
+    [InlineData("{\"1\":2}", "using System.Collections.Generic;\n")]
+    [InlineData("[{\"1\":[\"01:30:00\"]}]", "using System;\nusing System.Collections.Generic;\n")]
+    // Usings that don't depend on the option
+    [InlineData("18446744073709551616", "", "using System.Numerics;\n")]
+    [InlineData("{\"1\":18446744073709551616}", "using System.Collections.Generic;\n", "using System.Numerics;\n")]
+    // Nothing needed
+    [InlineData("[1,\"a\"]", "")]
+    [InlineData("{\"Guid\":1,\"TimeSpan\":{\"a\":1}}", "")]
+    internal void ImplicitUsingsTest(string value, string expectedImplicitUsings, string expectedUsings = "")
+    {
+        var input = $$"""{"v":{{value}}}""";
+
+        foreach (var type in Enum.GetValues<CSharpObjectType>())
+        {
+            foreach (var (attribute, attributeUsing) in new[]
+            {
+                (CSharpSerializationAttribute.SystemTextJson, "using System.Text.Json.Serialization;\n"),
+                (CSharpSerializationAttribute.NewtonsoftJson, "using Newtonsoft.Json;\n"),
+                (CSharpSerializationAttribute.NoAttribute, "")
+            })
+            {
+                var options = new Json2SharpCSharpOptions() { TargetType = type, SerializationAttribute = attribute };
+
+                Assert.Equal(attributeUsing + expectedUsings, GetUsings(options, string.Empty));
+                Assert.Equal(attributeUsing + expectedUsings, GetUsings(options with { Namespace = "App.Models" }, "namespace App.Models;\n\n"));
+                Assert.Equal(expectedImplicitUsings + attributeUsing + expectedUsings, GetUsings(options with { AddImplicitUsings = true }, string.Empty));
+                Assert.Equal(expectedImplicitUsings + attributeUsing + expectedUsings, GetUsings(options with { AddImplicitUsings = true, Namespace = "Models" }, "namespace Models;\n\n"));
+            }
+        }
+
+        string GetUsings(Json2SharpCSharpOptions options, string expectedNamespace)
+        {
+            var output = CSharpTestUtils.Parse(input, options);
+            var usings = string.Concat(output.Split('\n').TakeWhile(x => x.StartsWith("using ", StringComparison.Ordinal)).Select(x => x + '\n'));
+
+            // The parts are separated by a single blank line, and there are no blank lines at the start.
+            Assert.StartsWith($"{usings}{((usings.Length is 0) ? string.Empty : "\n")}{expectedNamespace}public ", output);
+            return usings;
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(".")]
+    [InlineData(".App")]
+    [InlineData("App.")]
+    [InlineData("App..Models")]
+    [InlineData("App Models")]
+    [InlineData("App-Models")]
+    [InlineData("App.1st")]
+    [InlineData("@class")]
+    [InlineData("App.class")]
+    [InlineData("App;")]
+    [InlineData("App\n")]
+    [InlineData("App.\ud83d\ude80")]
+    // Names used by the generated code
+    [InlineData("Guid")]
+    [InlineData("App.Guid")]
+    [InlineData("DateTime.App")]
+    [InlineData("App.DateTimeOffset.Models")]
+    [InlineData("App.TimeSpan")]
+    [InlineData("App.BigInteger")]
+    [InlineData("App.Dictionary")]
+    [InlineData("App.JsonPropertyAttribute")]
+    [InlineData("App.JsonPropertyNameAttribute")]
+    internal void InvalidNamespaceTest(string name)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new Json2SharpCSharpOptions() { Namespace = name });
+
+        Assert.Equal(nameof(Json2SharpCSharpOptions.Namespace), exception.ParamName);
+        Assert.StartsWith($"\"{name}\" is not a valid namespace in C#.", exception.Message);
     }
 
     [Theory]

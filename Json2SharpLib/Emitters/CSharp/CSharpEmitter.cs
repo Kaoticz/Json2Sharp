@@ -20,10 +20,20 @@ internal abstract class CSharpEmitter(Json2SharpCSharpOptions options, bool hasM
 {
     private const string _stjUsing = "using System.Text.Json.Serialization;";
     private const string _newtonsoftUsing = "using Newtonsoft.Json;";
+    private const string _systemUsing = "using System;";
     private const string _genericCollectionsUsing = "using System.Collections.Generic;";
     private const string _systemNumericsUsing = "using System.Numerics;";
 
+    /// <summary>
+    /// The names of the generated scalars that are in the "System" namespace. The others are keywords, except for big integers.
+    /// </summary>
+    private static readonly FrozenSet<string> _systemTypes = new[] { typeof(DateTime), typeof(DateTimeOffset), typeof(TimeSpan), typeof(Guid) }
+        .Select(x => J2SUtils.GetAliasName(x, Language.CSharp))
+        .ToFrozenSet(StringComparer.Ordinal);
+
     private readonly CSharpSerializationAttribute _serializationAttribute = options.SerializationAttribute;
+    private readonly bool _addImplicitUsings = options.AddImplicitUsings;
+    private readonly string? _namespace = options.Namespace;
 
     /// <summary>
     /// The text that comes before member declarations.
@@ -39,6 +49,9 @@ internal abstract class CSharpEmitter(Json2SharpCSharpOptions options, bool hasM
         var stringBuilder = new StringBuilder();
 
         AppendUsings(stringBuilder, types);
+
+        if (_namespace is not null)
+            stringBuilder.AppendLine($"namespace {_namespace};").AppendLine();
 
         for (var index = 0; index < types.Count; index++)
         {
@@ -65,15 +78,21 @@ internal abstract class CSharpEmitter(Json2SharpCSharpOptions options, bool hasM
     /// <param name="types">The types that will be emitted.</param>
     private void AppendUsings(StringBuilder stringBuilder, IReadOnlyList<InferredObject> types)
     {
+        var memberTypes = types.SelectMany(x => x.Members).Select(x => x.Type).ToArray();
+
+        if (_addImplicitUsings)
+        {
+            if (memberTypes.Any(x => x.Innermost.Scalar is { } scalar && _systemTypes.Contains(scalar)))
+                stringBuilder.AppendLine(_systemUsing);
+
+            if (memberTypes.SelectMany(x => x.Levels).Any(x => x.IsDictionary))
+                stringBuilder.AppendLine(_genericCollectionsUsing);
+        }
+
         if (_serializationAttribute is CSharpSerializationAttribute.SystemTextJson)
             stringBuilder.AppendLine(_stjUsing);
         else if (_serializationAttribute is CSharpSerializationAttribute.NewtonsoftJson)
             stringBuilder.AppendLine(_newtonsoftUsing);
-
-        var memberTypes = types.SelectMany(x => x.Members).Select(x => x.Type).ToArray();
-
-        if (memberTypes.SelectMany(x => x.Levels).Any(x => x.IsDictionary))
-            stringBuilder.AppendLine(_genericCollectionsUsing);
 
         var bigIntegerName = J2SUtils.GetAliasName(typeof(BigInteger), Language.CSharp);
 

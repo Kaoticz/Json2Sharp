@@ -1,5 +1,7 @@
 using Json2SharpApp.Models;
+using Json2SharpLib.Emitters.Go;
 using Json2SharpLib.Enums;
+using Json2SharpLib.Models.LanguageOptions;
 
 namespace Json2SharpApp.Common;
 
@@ -29,7 +31,7 @@ internal static class GoStatics
     /// <summary>
     /// Defines the CLI option for the name of the package.
     /// </summary>
-    public static PackageNameGroup PackageName { get; } = new();
+    public static NameGroup PackageName { get; } = new("Package name", "package", GoNaming.IsPackageName, GoNaming.GetInvalidPackageNameMessage, Json2SharpGoOptions.DefaultPackageName);
 
     /// <summary>
     /// Defines CLI options for the indentation character. Go uses tabs by default.

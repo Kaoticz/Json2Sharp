@@ -17,6 +17,12 @@ internal abstract class ConfigGroup(string name)
     public abstract string Description { get; }
 
     /// <summary>
+    /// Whether tokens of this group that only differ in their casing have different meanings.
+    /// </summary>
+    public virtual bool IsCaseSensitive
+        => false;
+
+    /// <summary>
     /// Checks if the specified token belongs to this group, even if its contents are malformed.
     /// </summary>
     /// <param name="token">The token to check.</param>
