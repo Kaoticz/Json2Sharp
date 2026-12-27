@@ -24,6 +24,22 @@ string code = Json2Sharp.Parse("Person", """{ "id": 1, "name": "John" }""");
  */
 ```
 
+If you have several JSON documents, pass all of them to get one type that fits every one of them.
+
+```cs
+string[] samples = ["""{ "id": 1, "name": "John" }""", """{ "id": 2, "name": null, "age": 30 }"""];
+string code = Json2Sharp.Parse("Person", samples);
+/*
+ * using System.Text.Json.Serialization;
+ *
+ * public sealed record Person(
+ *     [property: JsonPropertyName("id")] int Id,
+ *     [property: JsonPropertyName("name")] string? Name,
+ *     [property: JsonPropertyName("age")] int? Age
+ * );
+ */
+```
+
 You can also customize the conversion by initializing a `Json2SharpOptions` object and populating its members to suit your needs.
 
 ```cs

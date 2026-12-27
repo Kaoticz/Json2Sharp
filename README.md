@@ -130,6 +130,23 @@ public sealed record Person(
 );
 ```
 
+You can also provide several files as samples of the same type. Repeat the `--input`/`-i` option, or separate the paths by spaces, such as `-i "john.json mary.json"`. Properties that are missing from some of the files become optional.
+
+```bash
+$ cat john.json
+{"id":1,"name":"John"}
+$ cat mary.json
+{"id":2,"name":null,"age":30}
+$ json2sharp -i john.json -i mary.json -n Person
+using System.Text.Json.Serialization;
+
+public sealed record Person(
+    [property: JsonPropertyName("id")] int Id,
+    [property: JsonPropertyName("name")] string? Name,
+    [property: JsonPropertyName("age")] int? Age
+);
+```
+
 Use the `--config`/`-c` option to choose the language and customize the result, such as its namespace or package.
 
 ```bash
@@ -168,6 +185,22 @@ string code = Json2Sharp.Parse("Person", """{ "id": 1, "name": "John" }""");
  * public sealed record Person(
  *     [property: JsonPropertyName("id")] int Id,
  *     [property: JsonPropertyName("name")] string Name
+ * );
+ */
+```
+
+If you have several JSON documents, pass all of them to get one type that fits every one of them.
+
+```cs
+string[] samples = ["""{ "id": 1, "name": "John" }""", """{ "id": 2, "name": null, "age": 30 }"""];
+string code = Json2Sharp.Parse("Person", samples);
+/*
+ * using System.Text.Json.Serialization;
+ *
+ * public sealed record Person(
+ *     [property: JsonPropertyName("id")] int Id,
+ *     [property: JsonPropertyName("name")] string? Name,
+ *     [property: JsonPropertyName("age")] int? Age
  * );
  */
 ```
