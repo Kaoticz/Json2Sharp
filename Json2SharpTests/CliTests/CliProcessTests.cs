@@ -286,19 +286,45 @@ public sealed class CliProcessTests : IDisposable
         AssertError(3, $"Error: the value of \"{flag}\" cannot be blank.", await RunAsync("""{"piped":1}""", [.. input, flag, value]));
     }
 
+    [Theory]
+    // Missing values
+    [InlineData("'--input'", "-j", """{"a":1}""", "--input")]
+    [InlineData("'--output'", "-j", """{"a":1}""", "--output")]
+    [InlineData("'--name'", "-j", """{"a":1}""", "--name")]
+    [InlineData("'--json'", "--json")]
+    [InlineData("'-c'", "-j", """{"a":1}""", "-c")]
+    [InlineData("'--max-depth'", "-j", """{"a":1}""", "--max-depth")]
+    // Repeated values
+    [InlineData("'-i'", "-i", "a.json", "-i", "b.json")]
+    [InlineData("'--json'", "--json", "{}", "--json", "{}")]
+    [InlineData("'--config'", "-j", """{"a":1}""", "--config", "cs", "--config", "class")]
+    [InlineData("'--max-depth'", "-j", """{"a":1}""", "--max-depth", "5", "--max-depth", "6")]
+    // Unknown
+    [InlineData("'--unknown'", "-j", """{"a":1}""", "--unknown")]
+    [InlineData("'extra'", "-j", """{"a":1}""", "extra")]
+    internal async Task MalformedFlagsTestAsync(string expectedText, params string[] arguments)
+    {
+        // The input is left open, so the CLI would hang if it tried to read it.
+        var (exitCode, stdout, stderr) = await RunAsync(null, arguments);
+
+        Assert.Equal(3, exitCode);
+        Assert.Contains(expectedText, stderr);
+        Assert.DoesNotContain("record Root", stdout);
+    }
+
     [Fact]
     internal async Task BlankInputPathTestAsync()
     {
         var empty = await RunAsync(null, "-i", "");
         var whitespace = await RunAsync(null, "-i", " ");
 
-        Assert.Equal(1, empty.ExitCode);
+        Assert.Equal(3, empty.ExitCode);
         Assert.StartsWith("Cannot parse argument '' for option '--input'", empty.Stderr);
 
         // Windows does not accept blank paths, so they are rejected while the arguments are parsed.
         if (OperatingSystem.IsWindows())
         {
-            Assert.Equal(1, whitespace.ExitCode);
+            Assert.Equal(3, whitespace.ExitCode);
             Assert.StartsWith("Cannot parse argument ' ' for option '--input'", whitespace.Stderr);
         }
         else

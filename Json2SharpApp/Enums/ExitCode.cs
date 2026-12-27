@@ -21,7 +21,7 @@ internal enum ExitCode
     NoWritePermission,
 
     /// <summary>
-    /// The application was given invalid conversion options, or flags that are blank or contradict each other.
+    /// The application was given invalid conversion options, or flags that are unknown, blank, repeated, without a value, or that contradict each other.
     /// </summary>
     OptionError
 }

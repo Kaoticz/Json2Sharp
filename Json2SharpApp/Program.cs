@@ -4,6 +4,7 @@ using Json2SharpApp.Handlers;
 using Json2SharpLib.Models;
 using System.CommandLine;
 using System.CommandLine.Help;
+using System.CommandLine.Invocation;
 using System.CommandLine.Parsing;
 
 namespace Json2SharpApp;
@@ -53,7 +54,11 @@ internal sealed class Program
             await RootHandlerAsync(rootCommand, inputFile, outputPath, name, json, config, maxDepth, isSingle);
         });
 
-        return await rootCommand.Parse(args).InvokeAsync();
+        var parseResult = rootCommand.Parse(args);
+        var exitCode = await parseResult.InvokeAsync();
+
+        // The library reports unknown flags and missing, repeated or malformed values by itself, with an exit code that has another meaning here.
+        return (parseResult.Action is ParseErrorAction) ? (int)ExitCode.OptionError : exitCode;
     }
 
     /// <summary>
