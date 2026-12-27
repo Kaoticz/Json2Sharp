@@ -1,4 +1,5 @@
 using Json2SharpApp.Extensions;
+using Json2SharpApp.Models;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models;
@@ -15,21 +16,22 @@ internal static class FlagHandler
     /// <summary>
     /// Gets all problems in the values of the flags.
     /// </summary>
-    /// <param name="inputFile">The value of the input flag or <see langword="null"/> if it was not provided.</param>
+    /// <param name="inputPaths">The paths in the values of the input flag or an empty collection if it was not provided.</param>
     /// <param name="outputPath">The value of the output flag or <see langword="null"/> if it was not provided.</param>
     /// <param name="rootObjectName">The value of the name flag or <see langword="null"/> if it was not provided.</param>
     /// <param name="jsonString">The value of the JSON flag or <see langword="null"/> if it was not provided.</param>
     /// <param name="configOptions">The value of the configuration flag or <see langword="null"/> if it was not provided.</param>
     /// <param name="maxDepth">The value of the maximum depth flag or <see langword="null"/> if it was not provided.</param>
+    /// <param name="isSingle">Whether the flag that rejects several root values was provided.</param>
     /// <param name="language">The selected language or <see langword="null"/> if it could not be determined.</param>
     /// <param name="rules">The rules of the selected language or <see langword="null"/> if it could not be determined.</param>
     /// <returns>The error messages or an empty collection if all flags are valid.</returns>
-    public static IReadOnlyList<string> GetErrors(FileInfo? inputFile, string? outputPath, string? rootObjectName, string? jsonString, string? configOptions, string? maxDepth, Language? language, LanguageRules? rules)
+    public static IReadOnlyList<string> GetErrors(IReadOnlyList<InputPath> inputPaths, string? outputPath, string? rootObjectName, string? jsonString, string? configOptions, string? maxDepth, bool isSingle, Language? language, LanguageRules? rules)
     {
-        // "FileInfo.ToString()" returns the path as it was typed by the user.
+        // "FileInfo.ToString()" returns the path as it was typed by the user. A single blank path is enough to report the flag.
         var errors = new (string Flag, string? Value)[]
             {
-                ("--input", inputFile?.ToString()),
+                ("--input", inputPaths.Select(x => x.File.ToString()).FirstOrDefault(string.IsNullOrWhiteSpace)),
                 ("--output", outputPath),
                 ("--name", rootObjectName),
                 ("--json", jsonString),
@@ -40,8 +42,11 @@ internal static class FlagHandler
             .Select(x => $"Error: the value of \"{x.Flag}\" cannot be blank.")
             .ToList();
 
-        if (jsonString is not null && inputFile is not null)
+        if (jsonString is not null && inputPaths.Count is not 0)
             errors.Add("Error: \"--json\" and \"--input\" cannot be used together.");
+
+        if (isSingle && inputPaths.Count > 1)
+            errors.Add("Error: \"--single\" cannot be used with more than one input file.");
 
         if (!string.IsNullOrWhiteSpace(maxDepth) && !TryParseMaxDepth(maxDepth, out _))
             errors.Add($"Error: invalid maximum depth \"{maxDepth}\". It must be a whole number from 1 to {Json2SharpOptions.HighestMaxDepth}.");

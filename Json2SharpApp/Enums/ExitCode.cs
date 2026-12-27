@@ -22,6 +22,7 @@ internal enum ExitCode
 
     /// <summary>
     /// The application was given invalid conversion options, or flags that are unknown, blank, repeated, without a value, or that contradict each other.
+    /// Only the input flag can be repeated.
     /// </summary>
     OptionError
 }

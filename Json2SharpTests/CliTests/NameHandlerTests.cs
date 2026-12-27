@@ -89,7 +89,7 @@ public sealed class NameHandlerTests
     internal void UnexportedFileNameTest(string? fileName, string expectedName)
     {
         var rules = ConfigHandler.GetLanguageRules(["go", "unexported"], Language.Go);
-        var name = NameHandler.GetRootName(null, null, (fileName is null) ? null : new(fileName), Language.Go, rules);
+        var name = NameHandler.GetRootName(null, null, (fileName is null) ? [] : [new(fileName)], Language.Go, rules);
 
         Assert.Equal(expectedName, name);
         Assert.True(rules.IsValidTypeName(name));
@@ -117,15 +117,26 @@ public sealed class NameHandlerTests
         Assert.Equal("my_type", GetName(language, "my_type", "output", "input.json"));
         Assert.Equal("Output", GetName(language, null, "output", "input.json"));
         Assert.Equal("Input", GetName(language, null, null, "input.json"));
-        Assert.Equal("Root", GetName(language, null, null, null));
+        Assert.Equal("Root", GetName(language, null, null));
     }
 
-    private static string GetName(Language language, string? name, string? outputPath, string? inputPath)
+    [Theory]
+    [MemberData(nameof(Languages))]
+    internal void SeveralFilesTest(Language language)
+    {
+        Assert.Equal("my_type", GetName(language, "my_type", "output", "first.json", "second.json"));
+        Assert.Equal("my_type", GetName(language, "my_type", null, "first.json", "second.json"));
+        Assert.Equal("Output", GetName(language, null, "output", "first.json", "second.json"));
+        Assert.Equal("Root", GetName(language, null, null, "first.json", "second.json"));
+        Assert.Equal("Root", GetName(language, null, null, "input.json", "input.json"));
+    }
+
+    private static string GetName(Language language, string? name, string? outputPath, params string[] inputPaths)
     {
         return NameHandler.GetRootName(
             name,
             outputPath,
-            (inputPath is null) ? null : new(inputPath),
+            [.. inputPaths.Select(x => new FileInfo(x))],
             language,
             Json2Sharp.GetLanguageRules(new() { TargetLanguage = language })
         );

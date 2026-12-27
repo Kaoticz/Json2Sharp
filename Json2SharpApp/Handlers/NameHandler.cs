@@ -14,17 +14,17 @@ internal static class NameHandler
     /// </summary>
     /// <param name="name">The value of the name flag or <see langword="null"/> if it was not provided. It must be valid.</param>
     /// <param name="outputPath">The value of the output flag or <see langword="null"/> if it was not provided.</param>
-    /// <param name="inputFile">The value of the input flag or <see langword="null"/> if it was not provided.</param>
+    /// <param name="inputFiles">The values of the input flag or an empty collection if it was not provided. Only the name of a single file is used.</param>
     /// <param name="language">The target language.</param>
     /// <param name="rules">The rules of the target language.</param>
     /// <returns>The name of the root type.</returns>
-    public static string GetRootName(string? name, string? outputPath, FileInfo? inputFile, Language language, LanguageRules rules)
+    public static string GetRootName(string? name, string? outputPath, IReadOnlyList<FileInfo> inputFiles, Language language, LanguageRules rules)
     {
         if (name is not null)
             return name;
 
         var fileName = (outputPath is null)
-            ? Path.GetFileNameWithoutExtension(inputFile?.Name)
+            ? Path.GetFileNameWithoutExtension((inputFiles.Count is 1) ? inputFiles[0].Name : null)
             : RemoveLanguageExtension(Path.GetFileName(outputPath), language);
 
         return (fileName is null)

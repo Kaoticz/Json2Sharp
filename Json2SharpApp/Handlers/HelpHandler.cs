@@ -51,6 +51,7 @@ internal static class HelpHandler
             string.Empty,
             "Examples:",
             "  json2sharp --input person.json --config \"java class merge\"",
+            "  json2sharp --input first.json --input second.json --name Person",
             "  json2sharp --input person.json --output Person.kt --config \"kotlin package:com.example.models ind:2\"",
             string.Empty,
             "To see all options of a language, use \"--help\" with it:",

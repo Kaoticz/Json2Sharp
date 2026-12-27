@@ -294,14 +294,21 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("'--json'", "--json")]
     [InlineData("'-c'", "-j", """{"a":1}""", "-c")]
     [InlineData("'--max-depth'", "-j", """{"a":1}""", "--max-depth")]
+    [InlineData("Required argument missing for option: '-i'.", "-i", "a.json", "-i")]
+    [InlineData("Required argument missing for option: '-i'.", "-i", "a.json", "-i", "b.json", "--input")]
+    // The value is missing, so the next flag is used as the value
+    [InlineData("'a.json'", "-i", "-i", "a.json")]
+    [InlineData("'Thing'", "--input", "a.json", "--input", "--name", "Thing")]
     // Repeated values
-    [InlineData("'-i'", "-i", "a.json", "-i", "b.json")]
     [InlineData("'--json'", "--json", "{}", "--json", "{}")]
     [InlineData("'--config'", "-j", """{"a":1}""", "--config", "cs", "--config", "class")]
     [InlineData("'--max-depth'", "-j", """{"a":1}""", "--max-depth", "5", "--max-depth", "6")]
     // Unknown
     [InlineData("'--unknown'", "-j", """{"a":1}""", "--unknown")]
     [InlineData("'extra'", "-j", """{"a":1}""", "extra")]
+    [InlineData("'b.json'", "-i", "a.json", "b.json")]
+    [InlineData("'b.json'", "-i", "a.json", "-i", "a.json", "b.json")]
+    [InlineData("'--unknown'", "-i", "a.json", "--unknown")]
     internal async Task MalformedFlagsTestAsync(string expectedText, params string[] arguments)
     {
         // The input is left open, so the CLI would hang if it tried to read it.
@@ -673,6 +680,193 @@ public sealed class CliProcessTests : IDisposable
         Assert.DoesNotContain("Valid options for", stdout);
     }
 
+    [Fact]
+    internal async Task SeveralFilesTestAsync()
+    {
+        await CreateInputFileAsync("""{"a":1}""", "a.json");
+        await CreateInputFileAsync("""[{"a":null,"b":"x"},{"a":2,"b":"y"}]""", "b.json");
+        await CreateInputFileAsync("{\"a\":1.5,\"c\":1}\n{\"a\":1}", "c.json");
+        await CreateInputFileAsync("{}", "empty.json");
+
+        var expected = await RunAsync(null, "-j", """[{"a":1},{"a":null,"b":"x"},{"a":2,"b":"y"},{"a":1.5,"c":1},{"a":1}]""");
+
+        Assert.Equal((0, string.Empty), (expected.ExitCode, expected.Stderr));
+        Assert.Contains("record Root(", expected.Stdout);
+        Assert.Contains("double? A", expected.Stdout);
+
+        Assert.Equal(expected, await RunWithFilesAsync("-i", "a.json", "-i", "b.json", "--input", "c.json"));
+        Assert.Equal(expected, await RunWithFilesAsync("-i", "a.json b.json c.json"));
+        Assert.Equal(expected, await RunWithFilesAsync("-i", " a.json\r\n\tb.json  c.json\n"));
+        Assert.Equal(expected, await RunWithFilesAsync("-i", "a.json b.json", "-i", "c.json"));
+        Assert.Equal(expected, await RunWithFilesAsync("-i", "empty.json a.json b.json", "-i", "c.json", "-i", "empty.json"));
+
+        // Piped data is ignored.
+        Assert.Equal(expected, await RunInFolderAsync(_directory, """{"piped":1}""", ["-i", "a.json b.json c.json"]));
+
+        // The order of the files defines the order of the properties.
+        var reversed = await RunWithFilesAsync("-i", "c.json b.json a.json");
+        Assert.Equal(await RunAsync(null, "-j", """[{"a":1.5,"c":1},{"a":1},{"a":null,"b":"x"},{"a":2,"b":"y"},{"a":1}]"""), reversed);
+        Assert.NotEqual(expected, reversed);
+    }
+
+    [Fact]
+    internal async Task SeveralFilesNameTestAsync()
+    {
+        await CreateInputFileAsync("""{"a":1}""", "a.json");
+        await CreateInputFileAsync("""{"a":2}""", "b.json");
+
+        Assert.Contains("record Root(", (await RunWithFilesAsync("-i", "a.json b.json")).Stdout);
+        Assert.Contains("record Root(", (await RunWithFilesAsync("-i", "a.json", "-i", "a.json")).Stdout);
+        Assert.Contains("record Thing(", (await RunWithFilesAsync("-i", "a.json b.json", "-n", "Thing")).Stdout);
+        Assert.Contains("record A(", (await RunWithFilesAsync("-i", "a.json")).Stdout);
+
+        Assert.Equal((0, string.Empty, string.Empty), await RunWithFilesAsync("-i", "a.json b.json", "-o", "my-output"));
+        Assert.Contains("record MyOutput(", await File.ReadAllTextAsync(Path.Combine(_directory, "my-output.cs"), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    internal async Task PathWithSpacesTestAsync()
+    {
+        await CreateInputFileAsync("""{"a":1}""", "my file.json");
+        await CreateInputFileAsync("""{"b":1}""", "other.json");
+
+        // These files would be used if the paths were split.
+        await CreateInputFileAsync("""{"wrong":1}""", "my");
+        await CreateInputFileAsync("""{"wrong":1}""", "file.json");
+
+        var single = await RunWithFilesAsync("-i", "my file.json");
+        var several = await RunWithFilesAsync("-i", "my file.json", "-i", "other.json");
+
+        Assert.Equal((0, string.Empty), (single.ExitCode, single.Stderr));
+        Assert.Contains("record MyFile(", single.Stdout);
+        Assert.Contains("int A", single.Stdout);
+        Assert.Equal(await RunAsync(null, "-j", """[{"a":1},{"b":1}]"""), several);
+    }
+
+    [Fact]
+    internal async Task FolderWithSpacesTestAsync()
+    {
+        Directory.CreateDirectory(Path.Combine(_directory, "my folder"));
+
+        AssertError(1, "Error: the input path \"my folder\" is a folder.", await RunWithFilesAsync("-i", "my folder"));
+    }
+
+    [Fact]
+    internal async Task SeveralFileProblemsTestAsync()
+    {
+        await CreateInputFileAsync("""{"a":1}""", "valid.json");
+        await CreateInputFileAsync("{bad", "malformed.json");
+        await CreateInputFileAsync(" \n", "blank.json");
+        await CreateInputFileAsync("[1]", "number.json");
+        await CreateInputFileAsync($"{{\"a\":{new string('[', 64)}{new string(']', 64)}}}", "deep.json");
+        await CreateInputFileAsync("original", "Existing.cs");
+        Directory.CreateDirectory(Path.Combine(_directory, "folder"));
+
+        var malformedReason = (await RunAsync(null, "-j", "{bad")).Stderr.TrimEnd();
+        var numberReason = (await RunAsync(null, "-j", "[1]")).Stderr.TrimEnd();
+        var files = Directory.EnumerateFileSystemEntries(_directory).Order(StringComparer.Ordinal).ToArray();
+
+        string[] arguments = ["-i", "malformed.json", "-i", "valid.json", "-i", "missing.json", "-i", "folder", "-i", "blank.json", "-i", "number.json", "-i", "deep.json"];
+
+        foreach (var output in new[] { "Existing.cs", "new/New.cs" })
+        {
+            var (exitCode, stdout, stderr) = await RunWithFilesAsync([.. arguments, "-o", output]);
+
+            Assert.Equal((1, string.Empty), (exitCode, stdout));
+            Assert.Collection(
+                stderr.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries),
+                x => Assert.Equal($"Error: the input file \"malformed.json\" is not valid. {malformedReason}", x),
+                x => Assert.Equal("Error: the input file \"missing.json\" does not exist.", x),
+                x => Assert.Equal("Error: the input path \"folder\" is a folder.", x),
+                x => Assert.Equal("Error: the input file \"blank.json\" is not valid. It is blank.", x),
+                x => Assert.Equal($"Error: the input file \"number.json\" is not valid. {numberReason}", x),
+                x =>
+                {
+                    Assert.StartsWith("Error: the input file \"deep.json\" is not valid. ", x);
+                    Assert.EndsWith("Use \"--max-depth\" to change the limit, up to 512.", x);
+                }
+            );
+
+            Assert.Equal("original", await File.ReadAllTextAsync(Path.Combine(_directory, "Existing.cs"), TestContext.Current.CancellationToken));
+            Assert.Equal(files, Directory.EnumerateFileSystemEntries(_directory).Order(StringComparer.Ordinal));
+        }
+
+        Assert.Equal(0, (await RunWithFilesAsync("-i", "valid.json deep.json", "--max-depth", "65")).ExitCode);
+    }
+
+    [Fact]
+    internal async Task FilesWithoutPropertiesTestAsync()
+    {
+        const string expectedMessage = "Input has no properties, so there is nothing to infer a type from.";
+
+        await CreateInputFileAsync("{}", "a.json");
+        await CreateInputFileAsync("[{}]", "b.json");
+
+        AssertError(1, expectedMessage, await RunWithFilesAsync("-i", "a.json b.json"));
+        AssertError(1, "Error: the input file \"missing.json\" does not exist.", await RunWithFilesAsync("-i", "a.json", "-i", "missing.json"));
+    }
+
+    [Theory]
+    // The hint is shown once, after all problems
+    [InlineData(true, new[] { "my", "input.json" }, "-i", "my input.json input2.json")]
+    [InlineData(true, new[] { "no", "file.json" }, "-i", "no file.json")]
+    [InlineData(true, new[] { "x", "y", "z" }, "-i", "x y", "-i", "a.json z")]
+    [InlineData(true, new[] { "x", "y" }, "-i", "x a.json", "-i", "y")]
+    // The missing files were not in a list
+    [InlineData(false, new[] { "missing.json" }, "-i", "a.json", "-i", "missing.json")]
+    [InlineData(false, new[] { "missing.json" }, "-i", "a.json input2.json", "-i", "missing.json")]
+    [InlineData(false, new[] { "*.json" }, "-i", "*.json")]
+    internal async Task MissingFilesTestAsync(bool hasHint, string[] missingFiles, params string[] arguments)
+    {
+        await CreateInputFileAsync("""{"a":1}""", "a.json");
+        await CreateInputFileAsync("""{"a":1}""", "input2.json");
+        await CreateInputFileAsync("""{"a":1}""", "my input.json");
+
+        var (exitCode, stdout, stderr) = await RunWithFilesAsync(arguments);
+        var lines = stderr.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        string[] hint = (hasHint) ? ["Paths with spaces must be in their own \"--input\", such as: -i \"my file.json\" -i other.json"] : [];
+
+        Assert.Equal((1, string.Empty), (exitCode, stdout));
+
+        // Windows does not accept asterisks in paths, so the reason is not the same.
+        if (missingFiles is ["*.json"])
+            Assert.Contains("\"*.json\"", Assert.Single(lines));
+        else
+            Assert.Equal([.. missingFiles.Select(x => $"Error: the input file \"{x}\" does not exist."), .. hint], lines);
+    }
+
+    [Fact]
+    internal async Task InvalidFileInListTestAsync()
+    {
+        await CreateInputFileAsync("""{"a":1}""", "a.json");
+        await CreateInputFileAsync("", "blank.json");
+
+        AssertError(1, "Error: the input file \"blank.json\" is not valid. It is blank.", await RunWithFilesAsync("-i", "a.json blank.json"));
+    }
+
+    [Fact]
+    internal async Task SeveralFilesFlagProblemsTestAsync()
+    {
+        const string singleMessage = "Error: \"--single\" cannot be used with more than one input file.";
+
+        await CreateInputFileAsync("""{"a":1}""", "a.json");
+
+        AssertError(3, singleMessage, await RunWithFilesAsync("-i", "a.json missing.json", "--single"));
+        AssertError(3, singleMessage + Environment.NewLine + "Error: invalid maximum depth \"x\". It must be a whole number from 1 to 512.", await RunWithFilesAsync("-i", "a.json", "-i", "a.json", "--single", "--max-depth", "x"));
+        AssertError(3, "Error: \"--json\" and \"--input\" cannot be used together.", await RunWithFilesAsync("-i", "a.json a.json", "-j", "{}"));
+        Assert.Equal(0, (await RunWithFilesAsync("-i", "a.json", "--single")).ExitCode);
+
+        // Blank values have the same message as when they are the only one.
+        foreach (var value in new[] { string.Empty, " " })
+        {
+            var expected = await RunAsync(null, "-i", value);
+
+            Assert.Equal(3, expected.ExitCode);
+            Assert.Equal(expected, await RunWithFilesAsync("-i", "a.json", "-i", value));
+            Assert.Equal(expected, await RunWithFilesAsync("-i", value, "-i", "a.json"));
+        }
+    }
+
     /// <summary>
     /// Checks if the CLI only printed the specified error message.
     /// </summary>
@@ -682,9 +876,9 @@ public sealed class CliProcessTests : IDisposable
     /// <summary>
     /// Creates a file with the specified content.
     /// </summary>
-    private async Task<string> CreateInputFileAsync(string content)
+    private async Task<string> CreateInputFileAsync(string content, string fileName = "input.json")
     {
-        var path = Path.Combine(_directory, "input.json");
+        var path = Path.Combine(_directory, fileName);
         await File.WriteAllTextAsync(path, content, TestContext.Current.CancellationToken);
 
         return path;
@@ -695,7 +889,23 @@ public sealed class CliProcessTests : IDisposable
     /// </summary>
     /// <param name="stdin">The data to be piped or <see langword="null"/> to leave stdin open without writing to it.</param>
     /// <param name="arguments">The arguments of the CLI.</param>
-    private static async Task<(int ExitCode, string Stdout, string Stderr)> RunAsync(string? stdin, params string[] arguments)
+    private static Task<(int ExitCode, string Stdout, string Stderr)> RunAsync(string? stdin, params string[] arguments)
+        => RunInFolderAsync(string.Empty, stdin, arguments);
+
+    /// <summary>
+    /// Runs the CLI in the folder of the test, so that its files can be provided without their folder, whose path could have spaces.
+    /// </summary>
+    /// <param name="arguments">The arguments of the CLI.</param>
+    private Task<(int ExitCode, string Stdout, string Stderr)> RunWithFilesAsync(params string[] arguments)
+        => RunInFolderAsync(_directory, null, arguments);
+
+    /// <summary>
+    /// Runs the CLI in the specified folder and waits for it to exit.
+    /// </summary>
+    /// <param name="folder">The working folder or an empty string to use the current one.</param>
+    /// <param name="stdin">The data to be piped or <see langword="null"/> to leave stdin open without writing to it.</param>
+    /// <param name="arguments">The arguments of the CLI.</param>
+    private static async Task<(int ExitCode, string Stdout, string Stderr)> RunInFolderAsync(string folder, string? stdin, string[] arguments)
     {
         using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         using var process = new Process()
@@ -703,6 +913,7 @@ public sealed class CliProcessTests : IDisposable
             // The tests may not have been started by the "dotnet" executable, but it sets this variable for its child processes.
             StartInfo = new(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet", [Path.Combine(AppContext.BaseDirectory, "json2sharp.dll"), .. arguments])
             {
+                WorkingDirectory = folder,
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
