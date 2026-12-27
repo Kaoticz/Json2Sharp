@@ -22,9 +22,22 @@ public sealed class ParseOverloadTests
     public static TheoryData<string> Overloads
         => new(_overloads.Keys);
 
+    public static TheoryData<string> DocumentOverloads
+        => new(_overloads.Where(x => HasDocuments(x.Value)).Select(x => x.Key));
+
     [Fact]
     internal void OverloadAmountTest()
-        => Assert.Equal(40, _overloads.Count);
+        => Assert.Equal(80, _overloads.Count);
+
+    [Fact]
+    internal void DocumentOverloadsMatchTest()
+    {
+        // There is one overload with several documents for each one with a single document.
+        var single = _overloads.Values.Where(x => !HasDocuments(x)).Select(x => string.Join(", ", x.GetParameters().Select(y => GetTypeName(y.ParameterType))));
+        var several = _overloads.Values.Where(HasDocuments).Select(x => string.Join(", ", x.GetParameters().Select(y => GetTypeName((IsCollection(y)) ? y.ParameterType.GenericTypeArguments[0] : y.ParameterType))));
+
+        Assert.Equal(single.Order(StringComparer.Ordinal), several.Order(StringComparer.Ordinal));
+    }
 
     [Theory]
     [MemberData(nameof(Overloads))]
@@ -75,7 +88,7 @@ public sealed class ParseOverloadTests
             if (isAccepted)
                 Assert.NotEmpty(Invoke(overload, static x => new(x), input, options: options));
             else
-                Assert.IsType<JsonException>(Assert.Throws<TargetInvocationException>(() => Invoke(overload, static x => new(x), input, options: options)).InnerException, false);
+                Assert.IsType<JsonException>(GetReason(Assert.Throws<TargetInvocationException>(() => Invoke(overload, static x => new(x), input, options: options))), false);
         }
     }
 
@@ -92,7 +105,7 @@ public sealed class ParseOverloadTests
             Assert.Contains("nothing to infer", Assert.IsType<InvalidOperationException>(GetException(input)).Message);
 
         Exception? GetException(string input)
-            => Assert.Throws<TargetInvocationException>(() => Invoke(overload, static x => new(x), input)).InnerException;
+            => GetReason(Assert.Throws<TargetInvocationException>(() => Invoke(overload, static x => new(x), input)));
     }
 
     [Theory]
@@ -110,6 +123,74 @@ public sealed class ParseOverloadTests
             Assert.NotEmpty(Invoke(overload, static x => new(x), objectName: "foo bar"));
     }
 
+    [Theory]
+    [MemberData(nameof(DocumentOverloads))]
+    internal void SeveralDocumentsTest(string signature)
+    {
+        string[] inputs = ["""{ "a": 1, "é": null }""", "{}", """[{ "a": 3000000000 }]""", """{ "b": 1 }{ "b": 2 }"""];
+
+        var overload = _overloads[signature];
+        var expectedOutput = Invoke(overload, static x => new(x), """[{ "a": 1, "é": null },{ "a": 3000000000 },{ "b": 1 },{ "b": 2 }]""");
+
+        Assert.Equal(expectedOutput, Invoke(overload, static x => new(x), inputs));
+        Assert.Equal(expectedOutput, Invoke(overload, CreateSegments, inputs));
+    }
+
+    [Theory]
+    [MemberData(nameof(DocumentOverloads))]
+    internal void InvalidDocumentsTest(string signature)
+    {
+        string[] inputs = ["""{"a":""", """{"a":1}""", "[1]", "{}", " "];
+
+        var exception = Assert.Throws<TargetInvocationException>(() => Invoke(_overloads[signature], static x => new(x), inputs)).InnerException;
+
+        Assert.Collection(
+            Assert.IsType<AggregateException>(exception).InnerExceptions,
+            static x => AssertException<JsonException>(0, x),
+            static x => AssertException<InvalidOperationException>(2, x),
+            static x => AssertException<JsonException>(4, x)
+        );
+
+        static void AssertException<T>(int expectedIndex, Exception exception) where T : Exception
+        {
+            Assert.IsType<T>(exception);
+            Assert.IsType<T>(exception.InnerException, false);
+            Assert.Equal(expectedIndex, exception.Data["DocumentIndex"]);
+            Assert.Equal($"The document at index {expectedIndex} is not valid. {exception.InnerException.Message}", exception.Message);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(DocumentOverloads))]
+    internal void InvalidCollectionTest(string signature)
+    {
+        var overload = _overloads[signature];
+        var parameter = overload.GetParameters().Single(IsCollection);
+        var elementType = parameter.ParameterType.GenericTypeArguments[0];
+
+        Assert.Equal(parameter.Name, Assert.IsType<ArgumentNullException>(GetException(null)).ParamName);
+        Assert.Equal(parameter.Name, Assert.IsType<ArgumentException>(GetException(Array.CreateInstance(elementType, 0))).ParamName);
+
+        if (!elementType.IsValueType)
+            Assert.Equal(parameter.Name, Assert.IsType<ArgumentException>(GetException(Array.CreateInstance(elementType, 1))).ParamName);
+
+        Exception? GetException(Array? documents)
+        {
+            var arguments = overload.GetParameters()
+                .Select(object? (x) => x switch
+                {
+                    _ when IsCollection(x) => documents,
+                    { Name: "objectName" } => "Thing",
+                    { Name: "language" } => Language.Java,
+                    { Name: "options" } => new Json2SharpOptions(),
+                    _ => new KeyEmitter()
+                })
+                .ToArray();
+
+            return Assert.Throws<TargetInvocationException>(() => overload.Invoke(null, arguments)).InnerException;
+        }
+    }
+
     [Fact]
     internal void InvalidOptionsTest()
     {
@@ -123,7 +204,7 @@ public sealed class ParseOverloadTests
             .Where(x => x.GetParameters().Any(y => y.ParameterType == typeof(Json2SharpOptions)))
             .ToArray();
 
-        Assert.Equal(10, overloads.Length);
+        Assert.Equal(20, overloads.Length);
         Assert.All(overloads, x =>
         {
             var exception = Assert.Throws<TargetInvocationException>(() => Invoke(x, static y => new(y), options: options)).InnerException;
@@ -159,8 +240,22 @@ public sealed class ParseOverloadTests
         string objectName = "Thing",
         Json2SharpOptions? options = null
     )
+        => Invoke(overload, sequenceFactory, [input], objectName, options);
+
+    /// <summary>
+    /// Calls an overload, with normalized line endings. Overloads that receive a single document only use the first input.
+    /// </summary>
+    private static string Invoke(
+        MethodInfo overload,
+        Func<byte[], ReadOnlySequence<byte>> sequenceFactory,
+        string[] inputs,
+        string objectName = "Thing",
+        Json2SharpOptions? options = null
+    )
     {
-        var bytes = Encoding.UTF8.GetBytes(input);
+        var input = inputs[0];
+        var allBytes = inputs.Select(Encoding.UTF8.GetBytes).ToArray();
+        var bytes = allBytes[0];
         var arguments = overload.GetParameters().Select(GetArgument).ToArray();
 
         return ((string)overload.Invoke(null, arguments)!).ReplaceLineEndings("\n");
@@ -174,6 +269,11 @@ public sealed class ParseOverloadTests
                 var x when x == typeof(ReadOnlyMemory<char>) => input.AsMemory(),
                 var x when x == typeof(ReadOnlyMemory<byte>) => new ReadOnlyMemory<byte>(bytes),
                 var x when x == typeof(ReadOnlySequence<byte>) => sequenceFactory(bytes),
+                var x when x == typeof(IEnumerable<string>) => inputs,
+                var x when x == typeof(IEnumerable<Stream>) => allBytes.Select(y => new MemoryStream(y)),
+                var x when x == typeof(IEnumerable<ReadOnlyMemory<char>>) => inputs.Select(y => y.AsMemory()),
+                var x when x == typeof(IEnumerable<ReadOnlyMemory<byte>>) => allBytes.Select(y => new ReadOnlyMemory<byte>(y)),
+                var x when x == typeof(IEnumerable<ReadOnlySequence<byte>>) => allBytes.Select(sequenceFactory),
                 var x when x == typeof(Language) => Language.Java,
                 var x when x == typeof(Json2SharpOptions) => options ?? new Json2SharpOptions()
                 {
@@ -197,8 +297,20 @@ public sealed class ParseOverloadTests
         return new(first, 0, last, 1);
     }
 
+    /// <summary>
+    /// Gets the reason why a single document is not valid. The overloads that receive a collection wrap it.
+    /// </summary>
+    private static Exception? GetReason(TargetInvocationException exception)
+        => (exception.InnerException is AggregateException aggregate) ? Assert.Single(aggregate.InnerExceptions) : exception.InnerException;
+
+    private static bool HasDocuments(MethodInfo overload)
+        => overload.GetParameters().Any(IsCollection);
+
+    private static bool IsCollection(ParameterInfo parameter)
+        => parameter.ParameterType.IsGenericType && parameter.ParameterType.GetGenericTypeDefinition() == typeof(IEnumerable<>);
+
     private static string GetTypeName(Type type)
-        => type.IsGenericType ? $"{type.Name.Split('`')[0]}<{type.GenericTypeArguments[0].Name}>" : type.Name;
+        => type.IsGenericType ? $"{type.Name.Split('`')[0]}<{GetTypeName(type.GenericTypeArguments[0])}>" : type.Name;
 
     private sealed class KeyEmitter : ICodeEmitter
     {

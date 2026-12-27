@@ -100,6 +100,14 @@ internal static class JsonInput
     /// <exception cref="InvalidOperationException">Occurs when there are several root values and at least one of them is not an object.</exception>
     /// <exception cref="JsonException">Occurs when the data is not valid JSON or has several root values that should not be merged.</exception>
     public static JsonDocument Read(Stream utf8Json, Json2SharpOptions options)
+        => Read(ReadToEnd(utf8Json), options);
+
+    /// <summary>
+    /// Reads all data until the end of the stream, without parsing it. A byte order mark at the start is removed.
+    /// </summary>
+    /// <param name="utf8Json">The raw JSON data in UTF-8.</param>
+    /// <returns>The raw JSON data in UTF-8.</returns>
+    public static ReadOnlyMemory<byte> ReadToEnd(Stream utf8Json)
     {
         ArgumentNullException.ThrowIfNull(utf8Json);
 
@@ -109,7 +117,7 @@ internal static class JsonInput
 
         var data = buffer.GetBuffer().AsMemory(0, (int)buffer.Length);
 
-        return Read((ReadOnlyMemory<byte>)((data.Span.StartsWith(Encoding.UTF8.Preamble)) ? data[Encoding.UTF8.Preamble.Length..] : data), options);
+        return (data.Span.StartsWith(Encoding.UTF8.Preamble)) ? data[Encoding.UTF8.Preamble.Length..] : data;
     }
 
     /// <summary>

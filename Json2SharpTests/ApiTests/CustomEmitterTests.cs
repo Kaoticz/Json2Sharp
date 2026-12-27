@@ -54,6 +54,25 @@ public sealed class CustomEmitterTests
     }
 
     [Theory]
+    [InlineData("""Thing single {"a":1}""", """Thing single {"a":1}""", """{"a":1}""")]
+    [InlineData("""Thing single {"a":1}""", """Thing 1 samples {"a":1}""", """[{"a":1}]""")]
+    [InlineData("""Thing single {"a":1}""", """Thing 2 samples {"a":1} {"b":2}""", """{"a":1}""", """{"b":2}""")]
+    [InlineData("Thing single {}", """Thing 4 samples {} {"a":1} {"b":2} {}""", """[{},{"a":1}]""", """{"b":2}{}""")]
+    // Documents without properties are skipped
+    [InlineData("""Thing single {"a":1}""", """Thing 1 samples {"a":1}""", "{}", """{"a":1}""")]
+    [InlineData("""Thing single {"a":1}""", """Thing 1 samples {"a":1}""", """{"a":1}""", "[{},{}]")]
+    [InlineData("""Thing single {"a":1}""", """Thing 2 samples {"a":1} {"b":2}""", "[{}]", """{"a":1}""", "{}{}", """{"b":2}""")]
+    internal void ReceivedDocumentsTest(string expectedSingleOutput, string expectedMultiOutput, params string[] inputs)
+    {
+        Assert.Equal(expectedSingleOutput, Json2Sharp.Parse("Thing", inputs, CreateEmitter("SingleEmitter")));
+        Assert.Equal(expectedMultiOutput, Json2Sharp.Parse("Thing", inputs, CreateEmitter("MultiEmitter")));
+
+        // The result is the same if the emitter is in the options.
+        Assert.Equal(expectedSingleOutput, Json2Sharp.Parse("Thing", inputs, new Json2SharpOptions() { CSharpOptions = new() { CustomEmitter = CreateEmitter("SingleEmitter") } }));
+        Assert.Equal(expectedMultiOutput, Json2Sharp.Parse("Thing", inputs, new Json2SharpOptions() { CSharpOptions = new() { CustomEmitter = CreateEmitter("MultiEmitter") } }));
+    }
+
+    [Theory]
     [InlineData(Language.CSharp)]
     [InlineData(Language.Python)]
     [InlineData(Language.Java)]

@@ -28,6 +28,7 @@ public sealed record Json2SharpOptions
 
     /// <summary>
     /// The maximum depth of the JSON data. Each object and array adds one level, including the root. Data that exceeds it is not valid. <br />
+    /// If there are several JSON documents, it applies to each of them individually. <br />
     /// Default is 64.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">Occurs when the value is not between 1 and 512.</exception>
@@ -46,7 +47,8 @@ public sealed record Json2SharpOptions
     /// </summary>
     /// <remarks>
     /// The objects can be separated by line breaks, by any other whitespace, or by nothing. Root values that are not objects cannot be merged. <br />
-    /// The maximum depth applies to each object individually.
+    /// The maximum depth applies to each object individually. <br />
+    /// Several JSON documents can only be converted to one type if this is enabled.
     /// </remarks>
     public bool MergeRootObjects { get; init; } = true;
 
