@@ -296,7 +296,15 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("'--max-depth'", "-j", """{"a":1}""", "--max-depth")]
     [InlineData("Required argument missing for option: '-i'.", "-i", "a.json", "-i")]
     [InlineData("Required argument missing for option: '-i'.", "-i", "a.json", "-i", "b.json", "--input")]
-    // The value is missing, so the next flag is used as the value
+    [InlineData("Required argument missing for option: '-i'.", "-i", "--help")]
+    [InlineData("Required argument missing for option: '-i'.", "-i", "a.json", "-i", "--name")]
+    [InlineData("Required argument missing for option: '--input'.", "--input", "--name", "Thing")]
+    [InlineData("Required argument missing for option: '--output'.", "-j", """{"a":1}""", "--output", "--single")]
+    [InlineData("Required argument missing for option: '-n'.", "-j", """{"a":1}""", "-n", "-c")]
+    [InlineData("Required argument missing for option: '-j'.", "-j", "-?")]
+    [InlineData("Required argument missing for option: '--config'.", "-j", """{"a":1}""", "--config", "-h")]
+    [InlineData("Required argument missing for option: '--max-depth'.", "-j", """{"a":1}""", "--max-depth", "--version")]
+    // The library uses the next flag as the value, so what comes after it is also reported
     [InlineData("'a.json'", "-i", "-i", "a.json")]
     [InlineData("'Thing'", "--input", "a.json", "--input", "--name", "Thing")]
     // Repeated values
@@ -741,6 +749,17 @@ public sealed class CliProcessTests : IDisposable
         Assert.Contains("record MyFile(", single.Stdout);
         Assert.Contains("int A", single.Stdout);
         Assert.Equal(await RunAsync(null, "-j", """[{"a":1},{"b":1}]"""), several);
+    }
+
+    [Fact]
+    internal async Task FlagLikePathTestAsync()
+    {
+        await CreateInputFileAsync("""{"a":1}""", "-i");
+
+        var (exitCode, stdout, stderr) = await RunWithFilesAsync("-i", "./-i");
+
+        Assert.Equal((0, string.Empty), (exitCode, stderr));
+        Assert.Contains("int A", stdout);
     }
 
     [Fact]

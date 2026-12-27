@@ -45,7 +45,14 @@ internal sealed class Program
             singleOption
         };
 
-        inputOption.Validators.Add(ValidateInputAmount);
+        // Flags are never valid values. A file with such a name can still be provided with its folder, such as "./-i".
+        var flags = rootCommand.Options
+            .SelectMany(x => x.Aliases.Append(x.Name))
+            .Where(x => x.StartsWith('-'))
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var option in rootCommand.Options.Where(x => x.Arity.MinimumNumberOfValues is not 0))
+            option.Validators.Add(x => ValidateMissingValues(x, flags));
 
         var helpOption = rootCommand.Options.OfType<HelpOption>().Single();
         helpOption.Action = new ConfigHelpAction((HelpAction)helpOption.Action!, configOption);
@@ -132,13 +139,17 @@ internal sealed class Program
     }
 
     /// <summary>
-    /// Reports input flags without a value.
+    /// Reports flags without a value.
     /// </summary>
     /// <param name="result">The result of parsing the flag.</param>
-    /// <remarks>The library only does it if none of the repeated flags has a value.</remarks>
-    private static void ValidateInputAmount(OptionResult result)
+    /// <param name="flags">All flags of the CLI.</param>
+    /// <remarks>
+    /// The library uses the next argument as the value, even if it is another flag. If there are no more arguments, it only reports the problem
+    /// if none of the repeated flags has a value.
+    /// </remarks>
+    private static void ValidateMissingValues(OptionResult result, IReadOnlySet<string> flags)
     {
-        if (result.Tokens.Count is not 0 && result.IdentifierTokenCount > result.Tokens.Count)
+        if (result.Tokens.Count is not 0 && (result.IdentifierTokenCount > result.Tokens.Count || result.Tokens.Any(x => flags.Contains(x.Value))))
             result.AddError($"Required argument missing for option: '{result.IdentifierToken?.Value}'.");
     }
 
