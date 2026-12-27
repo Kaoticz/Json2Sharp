@@ -1,4 +1,5 @@
 using Json2SharpLib.Enums;
+using Json2SharpLib.Models.LanguageOptions;
 
 namespace Json2SharpTests.KotlinTests;
 
@@ -47,6 +48,47 @@ public sealed class KotlinDataTests
             $"{expectedImport}data class Root(\n    val v: {expectedType}\n)",
             KotlinTestUtils.Parse($$"""{"v":{{value}}}""", new() { SerializationAnnotation = KotlinSerializationAnnotation.NoAnnotation })
         );
+    }
+
+    [Theory]
+    [InlineData("models")]
+    [InlineData("Models")]
+    [InlineData("com.example.my_app")]
+    [InlineData("com.example.data.caf\u00e9._2")]
+    internal void PackageNameTest(string name)
+    {
+        var options = new Json2SharpKotlinOptions() { SerializationAnnotation = KotlinSerializationAnnotation.NoAnnotation };
+
+        foreach (var input in new[] { """{"v":1}""", """{"v":["2024-05-19"]}""" })
+            Assert.Equal($"package {name}\n\n{KotlinTestUtils.Parse(input, options)}", KotlinTestUtils.Parse(input, options with { PackageName = name }));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(".")]
+    [InlineData(".app")]
+    [InlineData("app.")]
+    [InlineData("app..models")]
+    [InlineData("app models")]
+    [InlineData("app-models")]
+    [InlineData("app.1st")]
+    [InlineData("app;")]
+    [InlineData("app\n")]
+    [InlineData("_")]
+    [InlineData("app._")]
+    [InlineData("class")]
+    [InlineData("app.fun")]
+    [InlineData("null.app")]
+    [InlineData("app.`data`")]
+    [InlineData("app.$a")]
+    [InlineData("app.__")]
+    internal void InvalidPackageNameTest(string name)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new Json2SharpKotlinOptions() { PackageName = name });
+
+        Assert.Equal(nameof(Json2SharpKotlinOptions.PackageName), exception.ParamName);
+        Assert.StartsWith($"\"{name}\" is not a valid package name in Kotlin. ", exception.Message);
     }
 
     [Theory]

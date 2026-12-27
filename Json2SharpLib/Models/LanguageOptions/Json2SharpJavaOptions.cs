@@ -1,3 +1,4 @@
+using Json2SharpLib.Emitters.Java;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models.LanguageOptions.Abstractions;
 
@@ -12,6 +13,8 @@ namespace Json2SharpLib.Models.LanguageOptions;
 /// </remarks>
 public sealed record Json2SharpJavaOptions : BaseLanguageOptions
 {
+    private readonly string? _packageName;
+
     /// <summary>
     /// The serialization annotation to be used. <br />
     /// Default is <see cref="JavaSerializationAnnotation.Jackson"/>.
@@ -39,4 +42,17 @@ public sealed record Json2SharpJavaOptions : BaseLanguageOptions
     /// and so is clock-like text, such as "01:30:00".
     /// </remarks>
     public bool DetectDurations { get; init; } = true;
+
+    /// <summary>
+    /// The name of the package the generated types belong to or <see langword="null"/> if there should be no package declaration. <br />
+    /// Default is <see langword="null"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">Occurs when the name is not made of identifiers separated by periods or when one of them is a keyword.</exception>
+    public string? PackageName
+    {
+        get => _packageName;
+        init => _packageName = (value is null || JavaNaming.IsPackageName(value))
+            ? value
+            : throw new ArgumentException(JavaNaming.GetInvalidPackageNameMessage(value), nameof(PackageName));
+    }
 }

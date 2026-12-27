@@ -13,6 +13,7 @@ internal sealed class KotlinDataClassEmitter : MultiSampleCodeEmitter
 {
     private readonly KotlinRules _rules;
     private readonly KotlinSerializationAnnotation _serializationAnnotation;
+    private readonly string? _packageName;
     private readonly string _indentationPadding;
 
     /// <summary>
@@ -33,6 +34,7 @@ internal sealed class KotlinDataClassEmitter : MultiSampleCodeEmitter
     {
         _rules = rules;
         _serializationAnnotation = options.SerializationAnnotation;
+        _packageName = options.PackageName;
         _indentationPadding = new string(
             options.IndentationPaddingCharacter is IndentationCharacterType.Space ? ' ' : '\t',
             options.IndentationCharacterAmount
@@ -44,6 +46,9 @@ internal sealed class KotlinDataClassEmitter : MultiSampleCodeEmitter
     {
         var stringBuilder = new StringBuilder();
         var imports = GetImports(types).ToHashSet();
+
+        if (_packageName is not null)
+            stringBuilder.AppendLine($"package {_packageName}").AppendLine();
 
         foreach (var import in imports.OrderBy(x => x))
             stringBuilder.AppendLine($"import {import}");

@@ -17,6 +17,11 @@ public sealed partial class KotlinCompilerTests : ExternalCompilerTests
         new("com.squareup.moshi", "moshi", "1.15.2", "767f7592c6c61eb693549a26d333c121f5383826bd287b899867aa326dae55e4")
     ];
 
+    /// <summary>
+    /// The names of packages to test. The second one has keywords that are only reserved in some places.
+    /// </summary>
+    private static readonly string[] _packageNames = ["models", "com.example.data.file.value.open.field.get.by._2.caf\u00e9"];
+
     [Fact]
     internal Task CompilationTest()
     {
@@ -26,6 +31,10 @@ public sealed partial class KotlinCompilerTests : ExternalCompilerTests
             .Concat(
                 Enum.GetValues<KotlinxTypeHandling>()
                     .Select(x => ($"serialization Kotlinx, type handling {x}", new Json2SharpKotlinOptions() { KotlinxTypeHandling = x }))
+            )
+            .Concat(
+                Enum.GetValues<KotlinSerializationAnnotation>()
+                    .SelectMany(_ => _packageNames, (x, y) => ($"serialization {x}, package {y}", new Json2SharpKotlinOptions() { SerializationAnnotation = x, PackageName = y }))
             )
             .Append(("merge", new() { MergeIdenticalTypes = true }))
             .Append(("no dictionaries", new() { DetectDictionaries = false }))
@@ -47,7 +56,7 @@ public sealed partial class KotlinCompilerTests : ExternalCompilerTests
         var compiler = await Tool.FindAsync(["kotlinc"], "-version", @"kotlinc-jvm (\d+\.\d+)", new(2, 4), cancellationToken);
         var plugin = await FindSerializationPluginAsync(compiler, folder, cancellationToken);
         var libraries = await LibraryCache.Shared.GetLibrariesAsync(_libraries, cancellationToken);
-        var files = outputs.Select(x => WriteFile($"package {x.Id}\n\n{x.Code}", folder, "source", $"{x.Id}.kt"));
+        var files = outputs.Select(x => WriteFile(Isolate(x), folder, "source", $"{x.Id}.kt"));
 
         // The amount of files can exceed the maximum length of a command, so they are listed in a file.
         var arguments = WriteFile(string.Join('\n', files.Select(x => $"\"{x.Replace('\\', '/')}\"")), folder, "files.txt");
@@ -55,6 +64,7 @@ public sealed partial class KotlinCompilerTests : ExternalCompilerTests
         var (exitCode, log) = await ToolProcess.RunAsync(
             compiler.Path,
             [
+                "-J-Xmx1g", // The default heap is not enough for this amount of files
                 "-nowarn",
                 $"-Xplugin={plugin}",
                 "-d", Path.Combine(folder, "classes"),
@@ -67,6 +77,18 @@ public sealed partial class KotlinCompilerTests : ExternalCompilerTests
         );
 
         return new(exitCode is 0, log);
+    }
+
+    /// <summary>
+    /// Puts the types in a package that no other code has. If they already are in a package, it becomes part of the new one.
+    /// </summary>
+    /// <param name="output">The code that contains the types.</param>
+    /// <returns>The isolated code.</returns>
+    private static string Isolate(GeneratedCode output)
+    {
+        return (output.Code.StartsWith("package ", StringComparison.Ordinal))
+            ? $"package {output.Id}.{output.Code["package ".Length..]}"
+            : $"package {output.Id}\n\n{output.Code}";
     }
 
     /// <summary>

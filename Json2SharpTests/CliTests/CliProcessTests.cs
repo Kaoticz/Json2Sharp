@@ -397,6 +397,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("rust derive:Copy", "Error: unknown Rust trait \"Copy\".")]
     [InlineData("go package:my-models", "Error: \"my-models\" is not a valid package name in Go.")]
     [InlineData("namespace:App.class", "Error: \"App.class\" is not a valid namespace in C#.")]
+    [InlineData("java package:a.b.", "Error: \"a.b.\" is not a valid package name in Java.")]
+    [InlineData("kt package:in", "Error: \"in\" is not a valid package name in Kotlin.")]
     [InlineData("rs miniserde nodate", "Error: \"nodate\" has no effect with \"miniserde\"")]
     [InlineData("struct sealed", "Error: \"sealed\" has no effect with \"struct\"")]
     [InlineData("ts nodate", "Error: \"nodate\" has no effect on interfaces and type aliases")]

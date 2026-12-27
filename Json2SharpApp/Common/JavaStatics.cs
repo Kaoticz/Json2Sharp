@@ -1,4 +1,5 @@
 using Json2SharpApp.Models;
+using Json2SharpLib.Emitters.Java;
 using Json2SharpLib.Enums;
 
 namespace Json2SharpApp.Common;
@@ -42,7 +43,12 @@ internal static class JavaStatics
     );
 
     /// <summary>
+    /// Defines the CLI option for the name of the package.
+    /// </summary>
+    public static NameGroup PackageName { get; } = new("Package name", "package", JavaNaming.IsPackageName, JavaNaming.GetInvalidPackageNameMessage);
+
+    /// <summary>
     /// Defines all option groups that are specific to Java.
     /// </summary>
-    public static IReadOnlyList<ConfigGroup> Groups { get; } = [RecordTypes, SerializationAnnotations, NullabilityAnnotations];
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [RecordTypes, SerializationAnnotations, NullabilityAnnotations, PackageName];
 }

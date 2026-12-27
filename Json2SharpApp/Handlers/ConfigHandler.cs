@@ -1,5 +1,6 @@
 using Json2SharpApp.Common;
 using Json2SharpApp.Extensions;
+using Json2SharpApp.Models;
 using Json2SharpLib;
 using Json2SharpLib.Emitters.Inference;
 using Json2SharpLib.Enums;
@@ -145,9 +146,31 @@ internal sealed class ConfigHandler
             .. tokens.Where(x => GetLanguagesThatAccept(x).Count is 0).Select(CreateUnknownTokenError),
             .. SharedStatics.IndentationAmount.Find(tokens).SelectMany(SharedStatics.IndentationAmount.GetTokenErrors),
             .. SharedStatics.DictionaryNames.Find(tokens).SelectMany(SharedStatics.DictionaryNames.GetTokenErrors),
-            .. GoStatics.PackageName.Find(tokens).SelectMany(GoStatics.PackageName.GetTokenErrors),
-            .. CSharpStatics.Namespace.Find(tokens).SelectMany(CSharpStatics.Namespace.GetTokenErrors)
+            .. GetNameErrors(tokens)
         ];
+    }
+
+    /// <summary>
+    /// Gets the problems in the names of namespaces and packages when more than one language is selected.
+    /// </summary>
+    /// <param name="tokens">The command-line configuration options.</param>
+    /// <returns>The error messages of the names that are not valid in any language, preferably from one of the selected languages.</returns>
+    private static IEnumerable<string> GetNameErrors(IReadOnlyList<string> tokens)
+    {
+        var languages = SharedStatics.Languages.Find(tokens)
+            .Select(x => SharedStatics.Languages.GetValue([x]))
+            .ToHashSet();
+
+        var groups = SharedStatics.LanguageGroups
+            .OrderBy(x => !languages.Contains(x.Key))
+            .ThenBy(x => x.Key.GetDisplayName(), StringComparer.Ordinal)
+            .SelectMany(x => x.Value.OfType<NameGroup>())
+            .ToArray();
+
+        return tokens
+            .Select(x => groups.Where(y => y.Contains(x)).Select(y => y.GetTokenErrors(x)).ToArray())
+            .Where(x => x.Length is not 0 && x.All(y => y.Count is not 0))
+            .SelectMany(x => x[0]);
     }
 
     /// <summary>
@@ -435,6 +458,7 @@ internal sealed class ConfigHandler
             UseRecord = JavaStatics.RecordTypes.GetValue(tokens),
             SerializationAnnotation = JavaStatics.SerializationAnnotations.GetValue(tokens),
             NullabilityAnnotation = JavaStatics.NullabilityAnnotations.GetValue(tokens),
+            PackageName = JavaStatics.PackageName.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
             DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),
@@ -457,6 +481,7 @@ internal sealed class ConfigHandler
         {
             SerializationAnnotation = KotlinStatics.SerializationAnnotations.GetValue(tokens),
             KotlinxTypeHandling = KotlinStatics.KotlinxTypeHandlings.GetValue(tokens),
+            PackageName = KotlinStatics.PackageName.GetValue(tokens),
             MergeIdenticalTypes = SharedStatics.TypeMerging.GetValue(tokens),
             DetectDictionaries = SharedStatics.DictionaryDetection.GetValue(tokens),
             DictionaryNames = SharedStatics.DictionaryNames.GetValue(tokens),

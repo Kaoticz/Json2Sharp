@@ -395,7 +395,7 @@ public sealed class ConfigHandlerTests
     public void GoPackageNameWithoutLanguage()
     {
         Assert.Contains(ParseInvalid("cs go package:a-b"), x => x.StartsWith("Error: \"a-b\" is not a valid package name", StringComparison.Ordinal));
-        Assert.Contains("Error: the option \"package:a\" is not valid for C#. It is only valid for: Go.", ParseInvalid("package:a"));
+        Assert.Contains("Error: the option \"package:a\" is not valid for C#. It is only valid for: Go, Java, Kotlin.", ParseInvalid("package:a"));
     }
 
     [Theory]
@@ -425,6 +425,56 @@ public sealed class ConfigHandlerTests
         Assert.Contains(ParseInvalid("cs go namespace:a-b"), x => x.StartsWith("Error: \"a-b\" is not a valid namespace", StringComparison.Ordinal));
         Assert.Single(ParseInvalid("cs go namespace:a.b usings"));
     }
+
+    [Theory]
+    [InlineData("java", null)]
+    [InlineData("java class package:models", "models")]
+    [InlineData("java PACKAGE:com.example.My_App Package:com.example.My_App", "com.example.My_App")]
+    [InlineData("kt", null)]
+    [InlineData("kt jackson package:com.example.data", "com.example.data")]
+    [InlineData("kt PACKAGE:com.example.My_App Package:com.example.My_App", "com.example.My_App")]
+    public void JvmPackageNameParsing(string args, string? expectedName)
+    {
+        var options = ParseValid(args);
+        Assert.Equal(expectedName, (options.TargetLanguage is Language.Java) ? options.JavaOptions.PackageName : options.KotlinOptions.PackageName);
+    }
+
+    [Theory]
+    [InlineData("java package:", "Error: \"package:\" has no name.")]
+    [InlineData("java package:a..b", "Error: \"a..b\" is not a valid package name in Java.")]
+    [InlineData("java package:a.class package:a", "Error: \"a.class\" is not a valid package name in Java.")]
+    [InlineData("kt package:", "Error: \"package:\" has no name.")]
+    [InlineData("kt package:a-b", "Error: \"a-b\" is not a valid package name in Kotlin.")]
+    [InlineData("kt package:a.fun", "Error: \"a.fun\" is not a valid package name in Kotlin.")]
+    public void JvmInvalidPackageName(string args, string expectedError)
+        => Assert.StartsWith(expectedError, Assert.Single(ParseInvalid(args)));
+
+    [Theory]
+    // Valid in at least one of the languages that accept it
+    [InlineData("go java package:a.b")]
+    [InlineData("java kt package:a.fun")]
+    [InlineData("go kt package:string package:a")]
+    [InlineData("cs py package:a.b namespace:a.b")]
+    // Not valid in any of them
+    [InlineData("go java package:a-b", "Error: \"a-b\" is not a valid package name in Go.")]
+    [InlineData("kt java package:a..b", "Error: \"a..b\" is not a valid package name in Java.")]
+    [InlineData("kt cs package:a-b namespace:c-d", "Error: \"a-b\" is not a valid package name in Kotlin.", "Error: \"c-d\" is not a valid namespace in C#.")]
+    [InlineData("kt java package:", "Error: \"package:\" has no name.")]
+    public void NamesWithSeveralLanguages(string args, params string[] expectedErrors)
+    {
+        var errors = ParseInvalid(args);
+
+        Assert.StartsWith("Error: conflicting options for \"Language\"", errors[0]);
+        Assert.Equal(expectedErrors.Length, errors.Count - 1);
+        Assert.All(expectedErrors.Zip(errors.Skip(1)), x => Assert.StartsWith(x.First, x.Second));
+    }
+
+    [Theory]
+    [InlineData("java", "  Package name: package: followed by the name of the package, case-sensitive (default: no package)")]
+    [InlineData("kt", "  Package name: package: followed by the name of the package, case-sensitive (default: no package)")]
+    [InlineData("cs", "  Namespace: namespace: followed by the name of the namespace, case-sensitive (default: no namespace)")]
+    public void NameDescription(string language, string expectedDescription)
+        => Assert.Contains(expectedDescription, ParseInvalid($"{language} bogus"));
 
     [Theory]
     [InlineData("go", 1, IndentationCharacterType.Tab)]
@@ -787,6 +837,8 @@ public sealed class ConfigHandlerTests
     [InlineData("go json noann", "json", "noann")]
     [InlineData("go exported unexported", "exported", "unexported")]
     [InlineData("go package:a package:b", "package:a", "package:b")]
+    [InlineData("java package:a.b package:a", "package:a.b", "package:a")]
+    [InlineData("kt package:models package:Models", "package:models", "package:Models")]
     [InlineData("go package:models package:Models", "package:models", "package:Models")]
     [InlineData("usings nousings", "usings", "nousings")]
     [InlineData("namespace:a namespace:b", "namespace:a", "namespace:b")]

@@ -16,6 +16,7 @@ internal abstract class JavaEmitter(Json2SharpJavaOptions options, FrozenSet<str
     : MultiSampleCodeEmitter(new JavaRules(options, options.NullabilityAnnotation is not JavaNullabilityAnnotation.NoAnnotation, reservedMemberNames))
 {
     private readonly JavaSerializationAnnotation _serializationAnnotation = options.SerializationAnnotation;
+    private readonly string? _packageName = options.PackageName;
 
     /// <summary>
     /// The nullability annotation to be used.
@@ -35,6 +36,9 @@ internal abstract class JavaEmitter(Json2SharpJavaOptions options, FrozenSet<str
     {
         var stringBuilder = new StringBuilder();
         var imports = GetImports(types).ToHashSet();
+
+        if (_packageName is not null)
+            stringBuilder.AppendLine($"package {_packageName};").AppendLine();
 
         foreach (var import in imports.OrderBy(x => x))
             stringBuilder.AppendLine($"import {import};");

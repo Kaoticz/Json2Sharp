@@ -1,4 +1,5 @@
 using Json2SharpApp.Models;
+using Json2SharpLib.Emitters.Kotlin;
 using Json2SharpLib.Enums;
 
 namespace Json2SharpApp.Common;
@@ -30,7 +31,12 @@ internal static class KotlinStatics
     );
 
     /// <summary>
+    /// Defines the CLI option for the name of the package.
+    /// </summary>
+    public static NameGroup PackageName { get; } = new("Package name", "package", KotlinNaming.IsPackageName, KotlinNaming.GetInvalidPackageNameMessage);
+
+    /// <summary>
     /// Defines all option groups that are specific to Kotlin.
     /// </summary>
-    public static IReadOnlyList<ConfigGroup> Groups { get; } = [SerializationAnnotations, KotlinxTypeHandlings];
+    public static IReadOnlyList<ConfigGroup> Groups { get; } = [SerializationAnnotations, KotlinxTypeHandlings, PackageName];
 }

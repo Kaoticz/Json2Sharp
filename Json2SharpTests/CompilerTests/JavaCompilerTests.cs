@@ -22,6 +22,7 @@ public sealed partial class JavaCompilerTests : ExternalCompilerTests
         new("org.jetbrains", "annotations", "26.0.2", "2037be378980d3ba9333e97955f3b2cde392aa124d04ca73ce2eee6657199297")
     ];
 
+    private static readonly string[] _packageNames = ["models", "com.example.record._2.caf\u00e9"];
     private static readonly JsonDocumentOptions _documentOptions = new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip };
 
     [Fact]
@@ -32,6 +33,12 @@ public sealed partial class JavaCompilerTests : ExternalCompilerTests
             .SelectMany(_ => Enum.GetValues<JavaSerializationAnnotation>(), (x, y) => x with { SerializationAnnotation = y })
             .SelectMany(_ => Enum.GetValues<JavaNullabilityAnnotation>(), (x, y) => x with { NullabilityAnnotation = y })
             .Select(x => ($"{((x.UseRecord) ? "record" : "class")}, serialization {x.SerializationAnnotation}, nullability {x.NullabilityAnnotation}", x))
+            .Concat(
+                Enum.GetValues<JavaSerializationAnnotation>()
+                    .SelectMany(_ => new[] { true, false }, (x, y) => new Json2SharpJavaOptions() { SerializationAnnotation = x, UseRecord = y })
+                    .SelectMany(_ => _packageNames, (x, y) => x with { PackageName = y })
+                    .Select(x => ($"{((x.UseRecord) ? "record" : "class")}, serialization {x.SerializationAnnotation}, package {x.PackageName}", x))
+            )
             .Append(("merge", new() { MergeIdenticalTypes = true }))
             .Append(("no dictionaries", new() { DetectDictionaries = false }))
             .Append(("named dictionaries", new() { DictionaryNames = ["named", "named_unknown", "named_empty"] }))
@@ -126,14 +133,18 @@ public sealed partial class JavaCompilerTests : ExternalCompilerTests
     private static IEnumerable<string> WriteTypes(GeneratedCode output, string folder)
     {
         var types = TypeRegex().Matches(output.Code);
-        var imports = output.Code[..types[0].Index];
+
+        // Each output needs its own package. If it already has one, it becomes part of the new one.
+        var header = (output.Code.StartsWith("package ", StringComparison.Ordinal))
+            ? $"package {output.Id}.{output.Code["package ".Length..types[0].Index]}"
+            : $"package {output.Id};\n\n{output.Code[..types[0].Index]}";
 
         for (var index = 0; index < types.Count; index++)
         {
             var end = (index == types.Count - 1) ? output.Code.Length : types[index + 1].Index;
 
             yield return WriteFile(
-                $"package {output.Id};\n\n{imports}{output.Code[types[index].Index..end]}",
+                $"{header}{output.Code[types[index].Index..end]}",
                 folder, output.Id, $"{types[index].Groups[1].Value}.java"
             );
         }

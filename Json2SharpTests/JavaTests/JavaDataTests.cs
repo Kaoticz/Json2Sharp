@@ -1,4 +1,5 @@
 using Json2SharpLib.Enums;
+using Json2SharpLib.Models.LanguageOptions;
 
 namespace Json2SharpTests.JavaTests;
 
@@ -127,6 +128,47 @@ public sealed class JavaDataTests
         Assert.Contains($"{expectedPadding}public Integer getId() {{", classLines);
         Assert.Contains($"{expectedPadding}{expectedPadding}return id;", classLines);
         Assert.Contains($"{expectedPadding}{expectedPadding}this.id = id;", classLines);
+    }
+
+    [Theory]
+    [InlineData("models")]
+    [InlineData("Models")]
+    [InlineData("com.example.my_app")]
+    [InlineData("com.example.record.caf\u00e9._2")]
+    internal void PackageNameTest(string name)
+    {
+        foreach (var useRecord in new[] { true, false })
+        {
+            var options = new Json2SharpJavaOptions() { UseRecord = useRecord, SerializationAnnotation = JavaSerializationAnnotation.NoAnnotation };
+
+            foreach (var input in new[] { """{"v":1}""", """{"v":["2024-05-19"]}""" })
+                Assert.Equal($"package {name};\n\n{JavaTestUtils.Parse(input, options)}", JavaTestUtils.Parse(input, options with { PackageName = name }));
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(".")]
+    [InlineData(".app")]
+    [InlineData("app.")]
+    [InlineData("app..models")]
+    [InlineData("app models")]
+    [InlineData("app-models")]
+    [InlineData("app.1st")]
+    [InlineData("app;")]
+    [InlineData("app\n")]
+    [InlineData("_")]
+    [InlineData("app._")]
+    [InlineData("class")]
+    [InlineData("app.transient")]
+    [InlineData("null.app")]
+    internal void InvalidPackageNameTest(string name)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new Json2SharpJavaOptions() { PackageName = name });
+
+        Assert.Equal(nameof(Json2SharpJavaOptions.PackageName), exception.ParamName);
+        Assert.StartsWith($"\"{name}\" is not a valid package name in Java. ", exception.Message);
     }
 
     [Theory]
