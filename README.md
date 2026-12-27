@@ -114,7 +114,41 @@ public sealed record IsEven(
 );
 ```
 
-For additional options, please visit the [wiki][GithubWiki].
+Input with several objects, such as JSON Lines, is converted to one type that fits all of them.
+
+```bash
+$ cat people.jsonl
+{"id":1,"name":"John"}
+{"id":2,"name":null,"age":30}
+$ json2sharp -i people.jsonl -n Person
+using System.Text.Json.Serialization;
+
+public sealed record Person(
+    [property: JsonPropertyName("id")] int Id,
+    [property: JsonPropertyName("name")] string? Name,
+    [property: JsonPropertyName("age")] int? Age
+);
+```
+
+Use the `--config`/`-c` option to choose the language and customize the result, such as its namespace or package.
+
+```bash
+$ json2sharp -i IsEven.json -c "java package:com.example.models noann"
+package com.example.models;
+
+public record IsEven(
+    String ad,
+    Boolean iseven
+) {}
+```
+
+To see all options of a language, ask for help with it.
+
+```bash
+json2sharp --help --config java
+```
+
+For additional information, please visit the [wiki][GithubWiki].
 
 ## NuGet
 
@@ -146,6 +180,7 @@ Json2SharpOptions options = new()
     TargetLanguage = Language.CSharp,
     CSharpOptions = new()
     {
+        Namespace = "MyApp.Models",
         IsSealed = false,
         IsPropertyRequired = false,
         TargetType = CSharpObjectType.Class,
@@ -157,6 +192,8 @@ string code = Json2Sharp.Parse(className, rawJson, options);
 /*
  * using Newtonsoft.Json;
  *
+ * namespace MyApp.Models;
+ *
  * public class Person
  * {
  *     [JsonProperty("id")]
@@ -166,6 +203,15 @@ string code = Json2Sharp.Parse(className, rawJson, options);
  *     public string Name { get; init; }
  * }
  */
+```
+
+To generate code your own way, implement `ICodeEmitter` or `IMultiSampleCodeEmitter` and set it as the `CustomEmitter` of the target language. It replaces the built-in emitter, and the other settings of `Json2SharpOptions`, such as `MaxDepth`, still apply.
+
+```cs
+Json2SharpOptions options = new()
+{
+    CSharpOptions = new() { CustomEmitter = new MyEmitter() }
+};
 ```
 
 ## License

@@ -31,7 +31,7 @@ The tests are reported as skipped, because the files are rewritten instead of co
 
 ## Compiler checks
 
-All test cases are generated with all supported options, combined with each other where they interact, and compiled. C# is compiled in memory, so it is always checked. The other languages need these tools in `PATH`:
+All test cases are generated with all supported options, combined with each other where they interact, and compiled. C# is compiled in memory, so it is always checked. It is compiled with the implicit usings of the .NET SDK, or without them if the option that writes all usings is enabled. The other languages need these tools in `PATH`:
 
 | Language | Tool | Minimum version |
 |---|---|---|
@@ -45,6 +45,8 @@ All test cases are generated with all supported options, combined with each othe
 | TypeScript | `node` and `npm` | 20.10 and 7 |
 
 If a tool is missing or too old, the tests of its language are skipped and the reason is shown with `--verbosity normal`. The TypeScript compiler is installed by the tests, so it is not needed in `PATH`. The Zod schemas are also used to parse the JSON data they were generated from.
+
+The Java and Kotlin files are compiled together, each in a package of its own. If the code already has a package, it becomes part of that one. The text detected as a date or a duration is also parsed with the `java.time` type that was chosen for it, by a program that runs with `java`.
 
 The JavaScript code is checked by the TypeScript compiler, in strict mode, with the same packages as the TypeScript tests. The generated files are never changed: other modules import their types, check that they accept the original JSON data, and check which values they reject. The Zod schemas run in Node.js as native ES modules.
 

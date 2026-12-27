@@ -60,7 +60,41 @@ public sealed record IsEven(
 );
 ```
 
-For additional options, please visit the [wiki](https://github.com/Kaoticz/Json2Sharp/wiki).
+Input with several objects, such as JSON Lines, is converted to one type that fits all of them.
+
+```bash
+$ cat people.jsonl
+{"id":1,"name":"John"}
+{"id":2,"name":null,"age":30}
+$ json2sharp -i people.jsonl -n Person
+using System.Text.Json.Serialization;
+
+public sealed record Person(
+    [property: JsonPropertyName("id")] int Id,
+    [property: JsonPropertyName("name")] string? Name,
+    [property: JsonPropertyName("age")] int? Age
+);
+```
+
+Use the `--config`/`-c` option to choose the language and customize the result, such as its namespace or package.
+
+```bash
+$ json2sharp -i IsEven.json -c "java package:com.example.models noann"
+package com.example.models;
+
+public record IsEven(
+    String ad,
+    Boolean iseven
+) {}
+```
+
+To see all options of a language, ask for help with it.
+
+```bash
+json2sharp --help --config java
+```
+
+For additional information, please visit the [wiki](https://github.com/Kaoticz/Json2Sharp/wiki).
 
 [Nuget-Badge]: https://img.shields.io/nuget/v/json2sharp-cli.svg?label=NuGet
 [Nuget-Downloads]: https://img.shields.io/nuget/dt/json2sharp-cli

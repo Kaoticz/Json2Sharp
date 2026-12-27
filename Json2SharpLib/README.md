@@ -32,6 +32,7 @@ Json2SharpOptions options = new()
     TargetLanguage = Language.CSharp,
     CSharpOptions = new()
     {
+        Namespace = "MyApp.Models",
         IsSealed = false,
         IsPropertyRequired = false,
         TargetType = CSharpObjectType.Class,
@@ -43,6 +44,8 @@ string code = Json2Sharp.Parse(className, rawJson, options);
 /*
  * using Newtonsoft.Json;
  *
+ * namespace MyApp.Models;
+ *
  * public class Person
  * {
  *     [JsonProperty("id")]
@@ -52,6 +55,15 @@ string code = Json2Sharp.Parse(className, rawJson, options);
  *     public string Name { get; init; }
  * }
  */
+```
+
+To generate code your own way, implement `ICodeEmitter` or `IMultiSampleCodeEmitter` and set it as the `CustomEmitter` of the target language. It replaces the built-in emitter, and the other settings of `Json2SharpOptions`, such as `MaxDepth`, still apply.
+
+```cs
+Json2SharpOptions options = new()
+{
+    CSharpOptions = new() { CustomEmitter = new MyEmitter() }
+};
 ```
 
 [Nuget-Badge]: https://img.shields.io/nuget/v/Json2Sharp.svg?label=NuGet
