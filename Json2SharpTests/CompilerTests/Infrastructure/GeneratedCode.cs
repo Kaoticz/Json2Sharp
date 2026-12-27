@@ -31,7 +31,7 @@ internal sealed record GeneratedCode(string Id, string Description, string Code,
             {
                 "items": [
                     { "id": 1, "tag": { "x": 1.5 }, "at": "2024-05-19T01:23:10Z", "guid": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df", "big": 18446744073709551616 },
-                    { "id": null, "list": [ [ "00:00:01", null ], null ], "any": [ 1, "a" ] }
+                    { "id": null, "list": [ [ "00:00:01", null ], null ], "day": "2024-05-19", "local": "2024-05-19T01:23:10", "period": "PT1H30M", "any": [ 1, "a" ] }
                 ]
             }
             """
@@ -42,6 +42,7 @@ internal sealed record GeneratedCode(string Id, string Description, string Code,
             {
                 "a": { "item": { "x": 1 } }, "b": { "item": { "y": 2 } }, "root": { "z": 1 },
                 "string": { "x": 1 }, "list": { "x": 2 }, "object": { "x": 1.5 }, "any": { "x": "a" }, "data": { "x": true }, "uuid": { "x": null },
+                "local_date": { "a8": 1 }, "local_date_time": { "a9": 1 }, "duration": { "b1": 1 }, "day": "2024-05-19", "local": "2024-05-19T01:23:10", "period": "PT1H30M",
                 "contextual": { "a1": 1 }, "json_element": { "a2": 1 }, "json_primitive": { "a3": 1 }, "nullable": { "a4": 1 }, "nonnull": { "a5": 1 },
                 "id": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df", "many": [ 18446744073709551616 ], "nothing": null,
                 "fooBar": 1, "foo_bar": 2, "class": 1, "Class": 2, "self": 1, "hashCode": 1, "toString": 1, "equals": 1, "clone": 1,
@@ -78,6 +79,7 @@ internal sealed record GeneratedCode(string Id, string Description, string Code,
                 "datetime": "2024-05-19", "uuid": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df", "cls": "2024-05-19T01:23:10.1234567Z", "json_dict": 1,
                 "dates": [ [ "2024-05-19T01:23" ], [], null, [ null, "2024-05-19T01:23:10+02:00" ] ],
                 "guids": { "1": [ "6c33ac26-953b-46bf-8a5d-a34e1b99e5df", null ], "2": null },
+                "days": { "1": [ [ "2024-05-19", null ], null ] }, "locals": [ { "1": "2024-05-19T01:23" }, null ], "periods": [ { "1": [ "PT1H30M", null ], "2": null } ],
                 "deep": { "1": { "2": [ { "3": { "at": "2024-05-19" } } ] } },
                 "xs": [ { "at": "2024-05-19", "y": { "z": 1 }, "ys": [ { "z": 1 } ] }, { "at": null, "y": null, "ys": [ null ] }, {} ]
             }
@@ -171,6 +173,12 @@ internal sealed record GeneratedCode(string Id, string Description, string Code,
     ];
 
     /// <summary>
+    /// The inputs shared by all languages.
+    /// </summary>
+    public static IEnumerable<TestCase> SharedCases
+        => TestCase.ReadAll().Concat(_extraCases);
+
+    /// <summary>
     /// Converts all inputs to code, with all of the specified options. Code that is repeated is only returned once.
     /// </summary>
     /// <typeparam name="T">The type of the options.</typeparam>
@@ -186,8 +194,7 @@ internal sealed record GeneratedCode(string Id, string Description, string Code,
     {
         return
         [
-            .. TestCase.ReadAll()
-                .Concat(_extraCases)
+            .. SharedCases
                 .Concat(languageCases)
                 .SelectMany(
                     _ => variants,

@@ -133,6 +133,8 @@ internal sealed class KotlinDataClassEmitter : MultiSampleCodeEmitter
         var typeImports = innermostTypes
             .Select(x => x.Scalar switch
             {
+                "LocalDate" => "java.time.LocalDate",
+                "LocalDateTime" => "java.time.LocalDateTime",
                 "OffsetDateTime" => "java.time.OffsetDateTime",
                 "Duration" => "java.time.Duration",
                 "UUID" => "java.util.UUID",

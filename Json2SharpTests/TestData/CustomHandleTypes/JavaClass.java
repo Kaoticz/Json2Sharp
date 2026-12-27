@@ -1,5 +1,4 @@
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +12,7 @@ public class custom_handle_types {
     private OffsetDateTime date;
 
     @JsonProperty("duration")
-    private Duration duration;
+    private String duration;
 
     @JsonProperty("null_thing")
     private Object nullThing;
@@ -40,11 +39,11 @@ public class custom_handle_types {
         this.date = date;
     }
 
-    public Duration getDuration() {
+    public String getDuration() {
         return duration;
     }
 
-    public void setDuration(Duration duration) {
+    public void setDuration(String duration) {
         this.duration = duration;
     }
 

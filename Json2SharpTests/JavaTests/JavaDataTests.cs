@@ -105,7 +105,9 @@ public sealed class JavaDataTests
 
     [Theory]
     [InlineData("\"2024-05-19T01:23:10Z\"", "OffsetDateTime", "java.time.OffsetDateTime")]
-    [InlineData("\"00:00:01\"", "Duration", "java.time.Duration")]
+    [InlineData("\"2024-05-19\"", "LocalDate", "java.time.LocalDate")]
+    [InlineData("\"2024-05-19T01:23:10\"", "LocalDateTime", "java.time.LocalDateTime")]
+    [InlineData("\"PT1S\"", "Duration", "java.time.Duration")]
     [InlineData("\"6c33ac26-953b-46bf-8a5d-a34e1b99e5df\"", "UUID", "java.util.UUID")]
     [InlineData("18446744073709551616", "BigInteger", "java.math.BigInteger")]
     [InlineData("[1]", "List<Integer>", "java.util.List")]

@@ -90,6 +90,8 @@ internal abstract class JavaEmitter(Json2SharpJavaOptions options, FrozenSet<str
 
             var typeImport = member.Type.Innermost.Scalar switch
             {
+                "LocalDate" => "java.time.LocalDate",
+                "LocalDateTime" => "java.time.LocalDateTime",
                 "OffsetDateTime" => "java.time.OffsetDateTime",
                 "Duration" => "java.time.Duration",
                 "UUID" => "java.util.UUID",

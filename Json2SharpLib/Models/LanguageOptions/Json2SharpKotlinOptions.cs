@@ -6,6 +6,10 @@ namespace Json2SharpLib.Models.LanguageOptions;
 /// <summary>
 /// The parsing options for Kotlin types.
 /// </summary>
+/// <remarks>
+/// Detected dates are <c>LocalDate</c> if they have no time, <c>LocalDateTime</c> if they have a time without an offset, and
+/// <c>OffsetDateTime</c> if they have both. Text those types cannot parse by default is plain text.
+/// </remarks>
 public sealed record Json2SharpKotlinOptions : BaseLanguageOptions
 {
     /// <summary>
@@ -26,8 +30,12 @@ public sealed record Json2SharpKotlinOptions : BaseLanguageOptions
     public KotlinxTypeHandling KotlinxTypeHandling { get; init; } = KotlinxTypeHandling.Contextual;
 
     /// <summary>
-    /// Defines whether text that represents a duration, such as "01:30:00", should have a duration type. Otherwise, it is plain text. <br />
+    /// Defines whether text that represents an ISO 8601 duration, such as "PT1H30M", should have a duration type. Otherwise, it is plain text. <br />
     /// Default is <see langword="true"/>.
     /// </summary>
+    /// <remarks>
+    /// Only the durations supported by <c>java.time.Duration</c> are detected. The ones with years, months or weeks are plain text,
+    /// and so is clock-like text, such as "01:30:00".
+    /// </remarks>
     public bool DetectDurations { get; init; } = true;
 }

@@ -1,5 +1,4 @@
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -7,7 +6,7 @@ import java.util.UUID;
 public record custom_handle_types(
     @JsonProperty("id") UUID id,
     @JsonProperty("date") OffsetDateTime date,
-    @JsonProperty("duration") Duration duration,
+    @JsonProperty("duration") String duration,
     @JsonProperty("null_thing") Object nullThing,
     @JsonProperty("empty_thing") Object emptyThing,
     @JsonProperty("thing") List<thing> thing

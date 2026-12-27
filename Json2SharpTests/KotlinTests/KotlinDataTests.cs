@@ -34,7 +34,9 @@ public sealed class KotlinDataTests
 
     [Theory]
     [InlineData("\"2024-05-19T01:23:10Z\"", "OffsetDateTime", "import java.time.OffsetDateTime\n\n")]
-    [InlineData("\"00:00:01\"", "Duration", "import java.time.Duration\n\n")]
+    [InlineData("\"2024-05-19\"", "LocalDate", "import java.time.LocalDate\n\n")]
+    [InlineData("\"2024-05-19T01:23:10\"", "LocalDateTime", "import java.time.LocalDateTime\n\n")]
+    [InlineData("\"PT1S\"", "Duration", "import java.time.Duration\n\n")]
     [InlineData("\"6c33ac26-953b-46bf-8a5d-a34e1b99e5df\"", "UUID", "import java.util.UUID\n\n")]
     [InlineData("18446744073709551616", "BigInteger", "import java.math.BigInteger\n\n")]
     [InlineData("[1]", "List<Int>", "")]

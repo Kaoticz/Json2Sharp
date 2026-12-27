@@ -1,6 +1,5 @@
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigInteger;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,7 +21,7 @@ public class Root {
     private Map<String, UUID> byNumber = new HashMap<>();
 
     @JsonProperty("nullable_values")
-    private Map<String, Duration> nullableValues = new HashMap<>();
+    private Map<String, String> nullableValues = new HashMap<>();
 
     @JsonProperty("of_arrays")
     private Map<String, List<OfArraysItem>> ofArrays = new HashMap<>();
@@ -71,11 +70,11 @@ public class Root {
         this.byNumber = byNumber;
     }
 
-    public Map<String, Duration> getNullableValues() {
+    public Map<String, String> getNullableValues() {
         return nullableValues;
     }
 
-    public void setNullableValues(Map<String, Duration> nullableValues) {
+    public void setNullableValues(Map<String, String> nullableValues) {
         this.nullableValues = nullableValues;
     }
 

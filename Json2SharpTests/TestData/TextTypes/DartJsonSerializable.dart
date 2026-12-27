@@ -31,6 +31,24 @@ class Root {
   @JsonKey(name: 'date_time_offset_nullable_array')
   final List<DateTime?> dateTimeOffsetNullableArray;
 
+  @JsonKey(name: 'local_date')
+  final DateTime localDate;
+
+  @JsonKey(name: 'local_dates')
+  final List<DateTime?> localDates;
+
+  @JsonKey(name: 'local_date_time')
+  final DateTime localDateTime;
+
+  @JsonKey(name: 'local_date_times')
+  final List<DateTime?> localDateTimes;
+
+  @JsonKey(name: 'iso_duration')
+  final String isoDuration;
+
+  @JsonKey(name: 'iso_durations')
+  final List<String?> isoDurations;
+
   @JsonKey(name: 'id')
   final String id;
 
@@ -50,6 +68,12 @@ class Root {
     required this.dateTimeOffset,
     required this.dateTimeOffsetArray,
     required this.dateTimeOffsetNullableArray,
+    required this.localDate,
+    required this.localDates,
+    required this.localDateTime,
+    required this.localDateTimes,
+    required this.isoDuration,
+    required this.isoDurations,
     required this.id,
     required this.ids,
     required this.nullableIds,

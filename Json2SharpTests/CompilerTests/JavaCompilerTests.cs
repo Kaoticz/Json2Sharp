@@ -1,6 +1,8 @@
+using Json2SharpLib;
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models.LanguageOptions;
 using Json2SharpTests.CompilerTests.Infrastructure;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Json2SharpTests.CompilerTests;
@@ -19,6 +21,8 @@ public sealed partial class JavaCompilerTests : ExternalCompilerTests
         new("org.jspecify", "jspecify", "1.0.0", "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"),
         new("org.jetbrains", "annotations", "26.0.2", "2037be378980d3ba9333e97955f3b2cde392aa124d04ca73ce2eee6657199297")
     ];
+
+    private static readonly JsonDocumentOptions _documentOptions = new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip };
 
     [Fact]
     internal Task CompilationTest()
@@ -40,6 +44,50 @@ public sealed partial class JavaCompilerTests : ExternalCompilerTests
         return AssertCompilesAsync(
             GeneratedCode.Generate(variants, static (x, handler) => new() { TargetLanguage = Language.Java, JavaOptions = x with { TypeNameHandler = handler } })
         );
+    }
+
+    /// <summary>
+    /// Parses all dates and durations in the test data with the types that were inferred from them.
+    /// </summary>
+    [Fact]
+    internal async Task DateAndDurationParsingTestAsync()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var texts = GeneratedCode.SharedCases
+            .SelectMany(x => GetTexts(JsonElement.Parse(x.Input, _documentOptions)))
+            .Concat(JvmTextSamples.Data.Select(x => x.Data.Item1))
+            .Distinct(StringComparer.Ordinal)
+            .SelectMany(_ => new[] { Language.Java, Language.Kotlin }, (text, language) => (Text: text, Type: GetTimeType(text, language)))
+            .Where(x => x.Type is not null)
+            .Distinct()
+            .ToArray();
+
+        // Make sure all types are tested.
+        Assert.Equal(["Duration", "LocalDate", "LocalDateTime", "OffsetDateTime"], texts.Select(x => x.Type).Distinct().Order(StringComparer.Ordinal));
+
+        var folder = Directory.CreateTempSubdirectory("json2sharp-");
+
+        try
+        {
+            // Java 11 and later can run source files.
+            var java = await Tool.FindAsync(["java"], "-version", @"version ""(\d+(?:\.\d+)?)", new(16, 0), cancellationToken);
+            var statements = texts.Select(x => $"        java.time.{x.Type}.parse({JsonSerializer.Serialize(x.Text)});");
+            var source = WriteFile(
+                $"public class Main {{\n    public static void main(String[] args) {{\n{string.Join('\n', statements)}\n    }}\n}}",
+                folder.FullName, "Main.java"
+            );
+
+            var (exitCode, log) = await ToolProcess.RunAsync(java.Path, [source], folder.FullName, CompilerTimeout, cancellationToken);
+            Assert.True(exitCode is 0, log);
+        }
+        catch (CompilerUnavailableException exception)
+        {
+            CompilerRequirement.SkipOrFail(exception, Environment.GetEnvironmentVariable(CompilerRequirement.VariableName));
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
     }
 
     /// <inheritdoc />
@@ -90,6 +138,37 @@ public sealed partial class JavaCompilerTests : ExternalCompilerTests
             );
         }
     }
+
+    /// <summary>
+    /// Gets all text values in the JSON data.
+    /// </summary>
+    /// <param name="element">The JSON data.</param>
+    /// <returns>The values.</returns>
+    private static IEnumerable<string> GetTexts(JsonElement element)
+    {
+        return element.ValueKind switch
+        {
+            JsonValueKind.Object => element.EnumerateObject().SelectMany(x => GetTexts(x.Value)),
+            JsonValueKind.Array => element.EnumerateArray().SelectMany(GetTexts),
+            JsonValueKind.String => [element.GetString()!],
+            _ => []
+        };
+    }
+
+    /// <summary>
+    /// Gets the type of <c>java.time</c> inferred from a text.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="language">The language of the generated code.</param>
+    /// <returns>The name of the type or <see langword="null"/> if the text has another type.</returns>
+    private static string? GetTimeType(string text, Language language)
+    {
+        var code = Json2Sharp.Parse($$"""{"v":{{JsonSerializer.Serialize(text)}}}""", language);
+        return (TimeImportRegex().Match(code) is { Success: true } match) ? match.Groups[1].Value : null;
+    }
+
+    [GeneratedRegex(@"^import java\.time\.(\w+)", RegexOptions.Multiline)]
+    private static partial Regex TimeImportRegex();
 
     /// <summary>
     /// Matches the start of a type declaration, including its annotations.

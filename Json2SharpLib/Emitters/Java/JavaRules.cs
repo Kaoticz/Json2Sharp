@@ -15,7 +15,7 @@ namespace Json2SharpLib.Emitters.Java;
 /// <param name="hasNullabilityAnnotations">Whether the nullability of the members is part of the generated code.</param>
 /// <param name="reservedMemberNames">The member names that are not keywords, but would break the generated code.</param>
 internal sealed class JavaRules(Json2SharpJavaOptions options, bool hasNullabilityAnnotations, FrozenSet<string> reservedMemberNames)
-    : AliasedLanguageRules(Language.Java, options, options.DetectDurations)
+    : JvmLanguageRules(Language.Java, options, options.DetectDurations)
 {
     private readonly bool _hasNullabilityAnnotations = hasNullabilityAnnotations;
     private readonly FrozenSet<string> _reservedMemberNames = reservedMemberNames;
@@ -27,7 +27,7 @@ internal sealed class JavaRules(Json2SharpJavaOptions options, bool hasNullabili
     private static readonly FrozenSet<string> _reservedTypeNames = new[]
     {
         "String", "Integer", "Long", "Float", "Double", "Boolean", "Object",
-        "BigInteger", "UUID", "Duration", "OffsetDateTime", "List", "ArrayList", "Map", "HashMap",
+        "BigInteger", "UUID", "Duration", "LocalDate", "LocalDateTime", "OffsetDateTime", "List", "ArrayList", "Map", "HashMap",
         "JsonProperty", "SerializedName", "Json", "Nullable", "NotNull", "NonNull", "Nonnull", "lombok",
         "var", "yield", "record", "sealed", "permits", "_"
     }.ToFrozenSet();

@@ -1,4 +1,5 @@
 using Json2SharpLib.Enums;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Json2SharpTests.KotlinTests;
@@ -36,9 +37,18 @@ public sealed partial class KotlinInferenceTests
     [InlineData("String", "\"5551234\"")]
     [InlineData("String", "\"-5\"")]
     [InlineData("String", "\"1.2\"")]
-    [InlineData("Duration", "\"12:30\"")]
-    [InlineData("Duration", "\"00:00:01\"")]
-    [InlineData("Duration", "\"1.02:03:04.5\"")]
+    [InlineData("List<LocalDate?>", "[null,\"2024-05-19\"]")]
+    [InlineData("List<LocalDateTime>", "[\"2024-05-19T01:23\",\"2024-05-19T01:23:10.5\"]")]
+    [InlineData("List<Duration>", "[\"PT1H\",\"P1D\"]")]
+    // Different kinds of dates and durations
+    [InlineData("List<String>", "[\"2024-05-19\",\"2024-05-19T01:23:10\"]")]
+    [InlineData("List<String>", $"[\"2024-05-19T01:23:10\",{_date}]")]
+    [InlineData("List<String>", $"[\"2024-05-19\",{_date}]")]
+    [InlineData("List<String?>", "[\"PT1H\",\"01:30:00\",null]")]
+    [InlineData("List<String>", "[\"PT1H\",\"text\"]")]
+    // Dictionaries
+    [InlineData("Map<String, LocalDate?>", """{"1":"2024-05-19","2":null}""")]
+    [InlineData("Map<String, Duration>", """{"1":"PT1H"}""")]
     // Different kinds
     [InlineData("List<Any?>", """[1,"a",null]""")]
     // Empty objects
@@ -46,6 +56,17 @@ public sealed partial class KotlinInferenceTests
     [InlineData("List<VItem>", """[{},{"a":1}]""")]
     internal void TypeTest(string expectedType, string value)
         => Assert.Contains($"Root{{v:{expectedType}}}", Summarize(Parse($$"""{"v":{{value}}}""")));
+
+    [Theory]
+    [MemberData(nameof(JvmTextSamples.Data), MemberType = typeof(JvmTextSamples))]
+    internal void SpecialTextTest(string text, string expectedType)
+    {
+        var input = $$"""{"v":{{JsonSerializer.Serialize(text)}}}""";
+        var output = Parse(input);
+
+        Assert.Equal($"Root{{v:{expectedType}}}", Summarize(output));
+        Assert.Equal(expectedType is not "String", output.StartsWith($"import java.time.{expectedType}\n\ndata", StringComparison.Ordinal));
+    }
 
     [Theory]
     // Nullable, but always present
@@ -69,6 +90,10 @@ public sealed partial class KotlinInferenceTests
     // Root and reserved names
     [InlineData("""{"string":{"x":1},"root":{"z":1}}""", "Root{string:RootString,root:RootRoot} RootString{x:Int} RootRoot{z:Int}")]
     [InlineData("""{"any":{"x":1},"serial_name":{"x":1}}""", "Root{any:RootAny,serialName:RootSerialName} RootAny{x:Int} RootSerialName{x:Int}")]
+    [InlineData(
+        """{"local_date":{"x":1},"local_date_time":{"x":1},"duration":{"x":1}}""",
+        "Root{localDate:RootLocalDate,localDateTime:RootLocalDateTime,duration:RootDuration} RootLocalDate{x:Int} RootLocalDateTime{x:Int} RootDuration{x:Int}"
+    )]
     // Similar keys
     [InlineData("""{"fooBar":1,"foo_bar":2,"foo_bar2":3}""", "Root{fooBar:Int,fooBar3:Int,fooBar2:Int}")]
     [InlineData("""{"class":1,"Class":2}""", "Root{`class`:Int,class2:Int}")]
@@ -95,7 +120,9 @@ public sealed partial class KotlinInferenceTests
     [Theory]
     [InlineData($$"""{"v":[{{_date}}]}""", "java.time.OffsetDateTime")]
     [InlineData($$"""{"v":[{{_guid}},null]}""", "java.util.UUID")]
-    [InlineData("""{"v":[["00:00:01"]]}""", "java.time.Duration")]
+    [InlineData("""{"v":[["2024-05-19"]]}""", "java.time.LocalDate")]
+    [InlineData("""{"v":[["2024-05-19T01:23:10"]]}""", "java.time.LocalDateTime")]
+    [InlineData("""{"v":[["PT1S"]]}""", "java.time.Duration")]
     [InlineData("""{"v":[18446744073709551616]}""", "java.math.BigInteger")]
     [InlineData("""{"v":[{},{"a":[[9223372036854775808]]}]}""", "java.math.BigInteger")]
     internal void ArrayImportTest(string input, string expectedImport)
@@ -104,7 +131,9 @@ public sealed partial class KotlinInferenceTests
     [Theory]
     [InlineData(_guid, "UUID", "java.util.UUID", "Uuid", "kotlin.uuid.Uuid")]
     [InlineData(_date, "OffsetDateTime", "java.time.OffsetDateTime", "String", null)]
-    [InlineData("\"00:00:01\"", "Duration", "java.time.Duration", "String", null)]
+    [InlineData("\"2024-05-19\"", "LocalDate", "java.time.LocalDate", "String", null)]
+    [InlineData("\"2024-05-19T01:23:10\"", "LocalDateTime", "java.time.LocalDateTime", "String", null)]
+    [InlineData("\"PT1S\"", "Duration", "java.time.Duration", "String", null)]
     [InlineData("18446744073709551616", "BigInteger", "java.math.BigInteger", "JsonPrimitive", "kotlinx.serialization.json.JsonPrimitive")]
     [InlineData("{}", "Any", null, "JsonElement", "kotlinx.serialization.json.JsonElement")]
     [InlineData("[1,\"a\"]", "List<Any>", null, "List<JsonElement>", "kotlinx.serialization.json.JsonElement")]
@@ -166,7 +195,7 @@ public sealed partial class KotlinInferenceTests
     [InlineData(KotlinSerializationAnnotation.Moshi)]
     internal void KotlinxTypeHandlingIsIgnoredTest(KotlinSerializationAnnotation annotation)
     {
-        const string input = $$"""{"a":{{_guid}},"b":[{{_date}}],"c":"00:00:01","d":18446744073709551616,"e":null,"uuid":{"x":1},"contextual":{"x":1} }""";
+        const string input = $$"""{"a":{{_guid}},"b":[{{_date}}],"c":"PT1S","d":18446744073709551616,"e":null,"uuid":{"x":1},"contextual":{"x":1} }""";
         var output = Parse(input, annotation);
 
         Assert.Equal(output, Parse(input, annotation, KotlinxTypeHandling.BuiltIn));
@@ -210,6 +239,6 @@ public sealed partial class KotlinInferenceTests
     [GeneratedRegex(@"data class (\w+)\(\n(.*?)^\)", RegexOptions.Singleline | RegexOptions.Multiline)]
     private static partial Regex TypeRegex();
 
-    [GeneratedRegex(@"^    val (\S+): ([^,\n]+),?$", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^    val (\S+): ((?:Map<String, )?[^,\n]+),?$", RegexOptions.Multiline)]
     private static partial Regex MemberRegex();
 }

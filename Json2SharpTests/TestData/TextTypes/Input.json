@@ -8,6 +8,12 @@
     "date_time_offset": "2024-05-19T01:23:10.000Z",
     "date_time_offset_array": [ "2024-05-19T01:23:10.000Z" ],
     "date_time_offset_nullable_array": [ "2024-05-19T01:23:10.000Z", null ],
+    "local_date": "2024-05-19",
+    "local_dates": [ "2024-05-19", null ],
+    "local_date_time": "2024-05-19T01:23:10",
+    "local_date_times": [ "2024-05-19T01:23:10.5", null ],
+    "iso_duration": "PT1H30M",
+    "iso_durations": [ "PT1H30M", null ],
     "id": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df",
     "ids": [ "6c33ac26-953b-46bf-8a5d-a34e1b99e5df" ],
     "nullable_ids": [ "6c33ac26-953b-46bf-8a5d-a34e1b99e5df", null ]

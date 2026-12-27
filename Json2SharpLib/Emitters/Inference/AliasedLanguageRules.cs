@@ -48,10 +48,10 @@ internal abstract class AliasedLanguageRules(Language language, BaseLanguageOpti
     /// <inheritdoc />
     public override string GetTextType(JsonElement jsonElement)
     {
-        var type = jsonElement.ToBclType();
+        var type = GetTextBclType(jsonElement);
 
         var isTextType = (type == typeof(Guid)) ? !DetectGuids
-            : (type == typeof(DateTimeOffset) || type == typeof(DateTime)) ? !DetectDates
+            : (type == typeof(DateTimeOffset) || type == typeof(DateTime) || type == typeof(DateOnly)) ? !DetectDates
             : type == typeof(TimeSpan) && !_detectDurations;
 
         return (isTextType) ? TextType : J2SUtils.GetAliasName(type, _language);
@@ -66,4 +66,12 @@ internal abstract class AliasedLanguageRules(Language language, BaseLanguageOpti
 
         return J2SUtils.GetAliasName(type, _language);
     }
+
+    /// <summary>
+    /// Gets the BCL type whose alias represents the specified JSON string, regardless of which kinds of text should be detected.
+    /// </summary>
+    /// <param name="jsonElement">The JSON string.</param>
+    /// <returns>The BCL type.</returns>
+    protected virtual Type GetTextBclType(JsonElement jsonElement)
+        => jsonElement.ToBclType();
 }

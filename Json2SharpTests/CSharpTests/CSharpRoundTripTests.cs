@@ -28,6 +28,7 @@ public sealed class CSharpRoundTripTests
         ["Values"] = """{"negative":-18446744073709551616,"huge":123456789012345678901234567890123456789012,"duration":"-1.02:03:04.5000000","text":"a\"b\\c\n\u00e9","small":1E-7}""",
         ["Fractions"] = """{"a":123456.789,"b":1234567.89,"c":-122.41941550,"d":0.12345678901234567890,"e":[9007199254740993,0.5],"f":1.5e-7}""",
         ["DigitTexts"] = """{"zip":"12345","phone":"5551234","negative":"-5","version":"1.2","time":"12:30:00","long":"1.02:03:04.5000000"}""",
+        ["Durations"] = """{"min":"-10675199.02:48:05.4775808","max":"10675199.02:48:05.4775807","tick":"00:00:00.0000001","day":"23:59:59.9999999","zero":"00:00:00","days":["1.00:00:00",null],"clock":"10:30","ratio":"16:9","long":"24:00:00","iso":"PT1H30M"}""",
         ["Dictionaries"] = """{"a":{"2024-05-19":{"x":1,"y":null},"2024-05-20T10:00:00+02:00":{"x":2}},"b":[{"1":[1,null]},null,{"-2":[]}],"c":{"1":{"2":{"3":"2024-05-19T01:23:10Z"}},"2":null},"d":[{"e":{"1":1.5}},{"e":null},{}]}""",
         ["EscapedNames"] = """{"a\"b":1,"c\\d":{"e\nf":2},"\u00e9":3,"":4}"""
     };
@@ -69,6 +70,27 @@ public sealed class CSharpRoundTripTests
         var differences = JsonComparison.GetDifferences(expected.RootElement, actual.RootElement, GetKeys(expected.RootElement).ToHashSet(), "$").ToArray();
 
         Assert.True(differences.Length is 0, $"{string.Join('\n', differences)}\n\n{output}\n\n{code}");
+    }
+
+    [Theory]
+    // These are not written back with the same text
+    [InlineData("01:30:00.5")]
+    [InlineData("0.01:30:00")]
+    [InlineData("00000001.01:30:00.123456")]
+    [InlineData("-00:00:00")]
+    internal void DurationTest(string text)
+    {
+        var input = $$"""{"v":"{{text}}"}""";
+        var expected = TimeSpan.Parse(text, CultureInfo.InvariantCulture);
+
+        Assert.Equal(expected, Read(CSharpSerializationAttribute.SystemTextJson, x => System.Text.Json.JsonSerializer.Deserialize(input, x)));
+        Assert.Equal(expected, Read(CSharpSerializationAttribute.NewtonsoftJson, x => JsonConvert.DeserializeObject(input, x)));
+
+        object? Read(CSharpSerializationAttribute attribute, Func<Type, object?> deserialize)
+        {
+            var type = Load(CSharpTestUtils.Parse(input, new() { SerializationAttribute = attribute })).GetType("Root", true)!;
+            return type.GetProperty("V")!.GetValue(deserialize(type));
+        }
     }
 
     [Theory]

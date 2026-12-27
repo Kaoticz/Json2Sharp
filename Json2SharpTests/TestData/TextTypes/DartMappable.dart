@@ -31,6 +31,24 @@ class Root with RootMappable {
   @MappableField(key: 'date_time_offset_nullable_array')
   final List<DateTime?> dateTimeOffsetNullableArray;
 
+  @MappableField(key: 'local_date')
+  final DateTime localDate;
+
+  @MappableField(key: 'local_dates')
+  final List<DateTime?> localDates;
+
+  @MappableField(key: 'local_date_time')
+  final DateTime localDateTime;
+
+  @MappableField(key: 'local_date_times')
+  final List<DateTime?> localDateTimes;
+
+  @MappableField(key: 'iso_duration')
+  final String isoDuration;
+
+  @MappableField(key: 'iso_durations')
+  final List<String?> isoDurations;
+
   @MappableField(key: 'id')
   final String id;
 
@@ -50,6 +68,12 @@ class Root with RootMappable {
     required this.dateTimeOffset,
     required this.dateTimeOffsetArray,
     required this.dateTimeOffsetNullableArray,
+    required this.localDate,
+    required this.localDates,
+    required this.localDateTime,
+    required this.localDateTimes,
+    required this.isoDuration,
+    required this.isoDurations,
     required this.id,
     required this.ids,
     required this.nullableIds,

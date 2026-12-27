@@ -29,6 +29,24 @@ public sealed class Root
     [JsonPropertyName("date_time_offset_nullable_array")]
     public required DateTimeOffset?[] DateTimeOffsetNullableArray { get; init; }
 
+    [JsonPropertyName("local_date")]
+    public required DateTimeOffset LocalDate { get; init; }
+
+    [JsonPropertyName("local_dates")]
+    public required DateTimeOffset?[] LocalDates { get; init; }
+
+    [JsonPropertyName("local_date_time")]
+    public required DateTimeOffset LocalDateTime { get; init; }
+
+    [JsonPropertyName("local_date_times")]
+    public required DateTimeOffset?[] LocalDateTimes { get; init; }
+
+    [JsonPropertyName("iso_duration")]
+    public required string IsoDuration { get; init; }
+
+    [JsonPropertyName("iso_durations")]
+    public required string?[] IsoDurations { get; init; }
+
     [JsonPropertyName("id")]
     public required Guid Id { get; init; }
 

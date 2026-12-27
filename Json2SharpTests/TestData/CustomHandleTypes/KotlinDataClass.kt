@@ -1,4 +1,3 @@
-import java.time.Duration
 import java.time.OffsetDateTime
 import java.util.UUID
 import kotlinx.serialization.Contextual
@@ -9,7 +8,7 @@ import kotlinx.serialization.SerialName
 data class custom_handle_types(
     @SerialName("id") val id: @Contextual UUID,
     @SerialName("date") val date: @Contextual OffsetDateTime,
-    @SerialName("duration") val duration: @Contextual Duration,
+    @SerialName("duration") val duration: String,
     @SerialName("null_thing") val nullThing: @Contextual Any?,
     @SerialName("empty_thing") val emptyThing: @Contextual Any,
     @SerialName("thing") val thing: List<thing>

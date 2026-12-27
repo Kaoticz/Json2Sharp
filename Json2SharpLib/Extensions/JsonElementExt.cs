@@ -1,13 +1,14 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Json2SharpLib.Extensions;
 
 /// <summary>
 /// Defines extension methods for <see cref="JsonElement"/>.
 /// </summary>
-internal static class JsonElementExt
+internal static partial class JsonElementExt
 {
     /// <summary>
     /// Gets the C# BCL type that represents the value stored in this <paramref name="jsonElement"/>.
@@ -123,9 +124,11 @@ internal static class JsonElementExt
     /// </summary>
     /// <param name="text">The text to be checked.</param>
     /// <returns><see langword="true"/> if the text is a duration, <see langword="false"/> otherwise.</returns>
-    /// <remarks>Whole numbers are valid durations for <see cref="TimeSpan"/>, but they are usually codes or identifiers.</remarks>
+    /// <remarks>
+    /// <see cref="TimeSpan"/> accepts text that usually has another meaning, such as "12345", "10:30" and "16:9", and reads "24:00:00" as 24 days.
+    /// </remarks>
     private static bool IsDuration(string text)
-        => text.Contains(':') && TimeSpan.TryParse(text, CultureInfo.InvariantCulture, out _);
+        => DurationRegex().IsMatch(text) && TimeSpan.TryParse(text, CultureInfo.InvariantCulture, out _);
 
     /// <summary>
     /// Checks if two numbers have the same value, regardless of how they are written.
@@ -159,4 +162,11 @@ internal static class JsonElementExt
             ? (false, string.Empty, BigInteger.Zero)
             : (isNegative, significantDigits, exponent - fractionLength + digits.Length - significantDigits.Length);
     }
+
+    /// <summary>
+    /// Matches the constant format of <see cref="TimeSpan"/>: hours, minutes and seconds, with an optional sign, days and fraction. <br />
+    /// The amount of days has to be checked separately.
+    /// </summary>
+    [GeneratedRegex(@"\A-?(?:[0-9]{1,8}\.)?(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,7})?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex DurationRegex();
 }

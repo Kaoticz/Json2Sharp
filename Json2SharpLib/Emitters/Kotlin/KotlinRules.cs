@@ -16,7 +16,7 @@ namespace Json2SharpLib.Emitters.Kotlin;
 /// How to handle the types kotlinx.serialization does not support or <see langword="null"/> if the generated code does not use it.
 /// </param>
 internal sealed class KotlinRules(Json2SharpKotlinOptions options, KotlinxTypeHandling? kotlinxTypeHandling)
-    : AliasedLanguageRules(Language.Kotlin, options, options.DetectDurations)
+    : JvmLanguageRules(Language.Kotlin, options, options.DetectDurations)
 {
     /// <summary>
     /// The types kotlinx.serialization has no serializer for and the types that can replace them.
@@ -24,6 +24,8 @@ internal sealed class KotlinRules(Json2SharpKotlinOptions options, KotlinxTypeHa
     private static readonly FrozenDictionary<string, string> _kotlinxBuiltInTypes = new Dictionary<string, string>()
     {
         ["UUID"] = "Uuid",
+        ["LocalDate"] = "String",
+        ["LocalDateTime"] = "String",
         ["OffsetDateTime"] = "String",
         ["Duration"] = "String",
         ["BigInteger"] = "JsonPrimitive",
@@ -36,7 +38,7 @@ internal sealed class KotlinRules(Json2SharpKotlinOptions options, KotlinxTypeHa
     private static readonly FrozenSet<string> _reservedTypeNames = new[]
     {
         "String", "Int", "Long", "Float", "Double", "Boolean", "Any",
-        "BigInteger", "UUID", "Duration", "OffsetDateTime", "List", "Map",
+        "BigInteger", "UUID", "Duration", "LocalDate", "LocalDateTime", "OffsetDateTime", "List", "Map",
         "SerialName", "Serializable", "JsonProperty", "SerializedName", "Json", "JsonClass"
     }.ToFrozenSet();
 

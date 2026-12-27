@@ -1,5 +1,7 @@
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,13 +18,13 @@ public class Root {
     private Object nullableText;
 
     @JsonProperty("timespan")
-    private Duration timespan;
+    private String timespan;
 
     @JsonProperty("timespans")
-    private List<Duration> timespans = new ArrayList<>();
+    private List<String> timespans = new ArrayList<>();
 
     @JsonProperty("nullable_timespans")
-    private List<Duration> nullableTimespans = new ArrayList<>();
+    private List<String> nullableTimespans = new ArrayList<>();
 
     @JsonProperty("date_time_offset")
     private OffsetDateTime dateTimeOffset;
@@ -32,6 +34,24 @@ public class Root {
 
     @JsonProperty("date_time_offset_nullable_array")
     private List<OffsetDateTime> dateTimeOffsetNullableArray = new ArrayList<>();
+
+    @JsonProperty("local_date")
+    private LocalDate localDate;
+
+    @JsonProperty("local_dates")
+    private List<LocalDate> localDates = new ArrayList<>();
+
+    @JsonProperty("local_date_time")
+    private LocalDateTime localDateTime;
+
+    @JsonProperty("local_date_times")
+    private List<LocalDateTime> localDateTimes = new ArrayList<>();
+
+    @JsonProperty("iso_duration")
+    private Duration isoDuration;
+
+    @JsonProperty("iso_durations")
+    private List<Duration> isoDurations = new ArrayList<>();
 
     @JsonProperty("id")
     private UUID id;
@@ -66,27 +86,27 @@ public class Root {
         this.nullableText = nullableText;
     }
 
-    public Duration getTimespan() {
+    public String getTimespan() {
         return timespan;
     }
 
-    public void setTimespan(Duration timespan) {
+    public void setTimespan(String timespan) {
         this.timespan = timespan;
     }
 
-    public List<Duration> getTimespans() {
+    public List<String> getTimespans() {
         return timespans;
     }
 
-    public void setTimespans(List<Duration> timespans) {
+    public void setTimespans(List<String> timespans) {
         this.timespans = timespans;
     }
 
-    public List<Duration> getNullableTimespans() {
+    public List<String> getNullableTimespans() {
         return nullableTimespans;
     }
 
-    public void setNullableTimespans(List<Duration> nullableTimespans) {
+    public void setNullableTimespans(List<String> nullableTimespans) {
         this.nullableTimespans = nullableTimespans;
     }
 
@@ -112,6 +132,54 @@ public class Root {
 
     public void setDateTimeOffsetNullableArray(List<OffsetDateTime> dateTimeOffsetNullableArray) {
         this.dateTimeOffsetNullableArray = dateTimeOffsetNullableArray;
+    }
+
+    public LocalDate getLocalDate() {
+        return localDate;
+    }
+
+    public void setLocalDate(LocalDate localDate) {
+        this.localDate = localDate;
+    }
+
+    public List<LocalDate> getLocalDates() {
+        return localDates;
+    }
+
+    public void setLocalDates(List<LocalDate> localDates) {
+        this.localDates = localDates;
+    }
+
+    public LocalDateTime getLocalDateTime() {
+        return localDateTime;
+    }
+
+    public void setLocalDateTime(LocalDateTime localDateTime) {
+        this.localDateTime = localDateTime;
+    }
+
+    public List<LocalDateTime> getLocalDateTimes() {
+        return localDateTimes;
+    }
+
+    public void setLocalDateTimes(List<LocalDateTime> localDateTimes) {
+        this.localDateTimes = localDateTimes;
+    }
+
+    public Duration getIsoDuration() {
+        return isoDuration;
+    }
+
+    public void setIsoDuration(Duration isoDuration) {
+        this.isoDuration = isoDuration;
+    }
+
+    public List<Duration> getIsoDurations() {
+        return isoDurations;
+    }
+
+    public void setIsoDurations(List<Duration> isoDurations) {
+        this.isoDurations = isoDurations;
     }
 
     public UUID getId() {

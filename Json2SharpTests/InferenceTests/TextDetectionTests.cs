@@ -16,9 +16,11 @@ public sealed class TextDetectionTests
             "instant": "2024-05-19T01:23:10Z",
             "guid": "6c33ac26-953b-46bf-8a5d-a34e1b99e5df",
             "duration": "01:23:10",
+            "period": "PT1H30M",
             "days": [ [ "2024-05-19" ] ],
             "guids": [ [ "6c33ac26-953b-46bf-8a5d-a34e1b99e5df" ] ],
             "durations": [ [ "01:23:10" ] ],
+            "periods": [ [ "PT1H30M" ] ],
             "text": "a"
         }
         """;
@@ -46,23 +48,23 @@ public sealed class TextDetectionTests
         ),
         ["Java record"] = (
             static (x, y, z) => CreateJavaOptions(true, x, y, z),
-            ["import java.time.OffsetDateTime;", "OffsetDateTime day,", "OffsetDateTime instant,", "List<List<OffsetDateTime>> days"],
+            ["import java.time.OffsetDateTime;", "import java.time.LocalDate;", "import java.time.LocalDateTime;", "LocalDate day,", "LocalDateTime local,", "OffsetDateTime instant,", "List<List<LocalDate>> days"],
             ["import java.util.UUID;", "UUID guid,", "List<List<UUID>> guids"],
-            ["import java.time.Duration;", "Duration duration,", "List<List<Duration>> durations"],
+            ["import java.time.Duration;", "Duration period,", "List<List<Duration>> periods"],
             "String {0},"
         ),
         ["Java class"] = (
             static (x, y, z) => CreateJavaOptions(false, x, y, z),
-            ["import java.time.OffsetDateTime;", "OffsetDateTime day;", "OffsetDateTime instant;", "List<List<OffsetDateTime>> days"],
+            ["import java.time.OffsetDateTime;", "import java.time.LocalDate;", "import java.time.LocalDateTime;", "LocalDate day;", "LocalDateTime local;", "OffsetDateTime instant;", "List<List<LocalDate>> days"],
             ["import java.util.UUID;", "UUID guid;", "List<List<UUID>> guids"],
-            ["import java.time.Duration;", "Duration duration;", "List<List<Duration>> durations"],
+            ["import java.time.Duration;", "Duration period;", "List<List<Duration>> periods"],
             "String {0};"
         ),
         ["Kotlin"] = (
             static (x, y, z) => CreateKotlinOptions(KotlinxTypeHandling.Contextual, x, y, z),
-            ["import java.time.OffsetDateTime", "day: @Contextual OffsetDateTime", "days: List<List<@Contextual OffsetDateTime>>"],
+            ["import java.time.OffsetDateTime", "import java.time.LocalDate\n", "import java.time.LocalDateTime\n", "day: @Contextual LocalDate,", "local: @Contextual LocalDateTime,", "instant: @Contextual OffsetDateTime,", "days: List<List<@Contextual LocalDate>>"],
             ["import java.util.UUID", "guid: @Contextual UUID", "guids: List<List<@Contextual UUID>>"],
-            ["import java.time.Duration", "duration: @Contextual Duration", "durations: List<List<@Contextual Duration>>"],
+            ["import java.time.Duration", "period: @Contextual Duration", "periods: List<List<@Contextual Duration>>"],
             "{0}: String,"
         ),
         // Dates and durations are already text
@@ -190,7 +192,7 @@ public sealed class TextDetectionTests
 
         AssertDetection(dates, detectDates, "day", "local", "instant");
         AssertDetection(guids, detectGuids, "guid");
-        AssertDetection(durations, detectDurations, "duration");
+        AssertDetection(durations, detectDurations, "duration", "period");
         AssertDetection([], false, "text");
 
         void AssertDetection(string[] snippets, bool isDetected, params string[] members)

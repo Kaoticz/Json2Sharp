@@ -1,5 +1,4 @@
 import java.math.BigInteger
-import java.time.Duration
 import java.time.OffsetDateTime
 import java.util.UUID
 import kotlinx.serialization.Contextual
@@ -12,7 +11,7 @@ data class Root(
     @SerialName("by_instant") val byInstant: Map<String, Double>,
     @SerialName("by_guid") val byGuid: Map<String, @Contextual OffsetDateTime>,
     @SerialName("by_number") val byNumber: Map<String, @Contextual UUID>,
-    @SerialName("nullable_values") val nullableValues: Map<String, @Contextual Duration?>,
+    @SerialName("nullable_values") val nullableValues: Map<String, String?>,
     @SerialName("of_arrays") val ofArrays: Map<String, List<OfArraysItem>>,
     @SerialName("in_array") val inArray: List<Map<String, InArrayItem>?>,
     @SerialName("nested") val nested: Map<String, Map<String, Map<String, List<List<@Contextual BigInteger>>>>>,

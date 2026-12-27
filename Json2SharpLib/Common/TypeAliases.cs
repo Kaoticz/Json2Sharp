@@ -65,7 +65,8 @@ internal static class TypeAliases
         [typeof(bool)] = "Boolean",
         [typeof(Guid)] = "UUID",
         [typeof(TimeSpan)] = "Duration",
-        [typeof(DateTime)] = "OffsetDateTime",
+        [typeof(DateOnly)] = "LocalDate",
+        [typeof(DateTime)] = "LocalDateTime",
         [typeof(DateTimeOffset)] = "OffsetDateTime",
         [typeof(BigInteger)] = "BigInteger",
     }.ToFrozenDictionary();
@@ -86,7 +87,8 @@ internal static class TypeAliases
         [typeof(bool)] = "Boolean",
         [typeof(Guid)] = "UUID",
         [typeof(TimeSpan)] = "Duration",
-        [typeof(DateTime)] = "OffsetDateTime",
+        [typeof(DateOnly)] = "LocalDate",
+        [typeof(DateTime)] = "LocalDateTime",
         [typeof(DateTimeOffset)] = "OffsetDateTime",
         [typeof(BigInteger)] = "BigInteger",
     }.ToFrozenDictionary();

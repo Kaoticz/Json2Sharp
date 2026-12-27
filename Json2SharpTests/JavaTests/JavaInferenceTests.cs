@@ -1,5 +1,6 @@
 using Json2SharpLib.Enums;
 using Json2SharpLib.Models.LanguageOptions;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Json2SharpTests.JavaTests;
@@ -37,9 +38,18 @@ public sealed partial class JavaInferenceTests
     [InlineData("String", "\"5551234\"")]
     [InlineData("String", "\"-5\"")]
     [InlineData("String", "\"1.2\"")]
-    [InlineData("Duration", "\"12:30\"")]
-    [InlineData("Duration", "\"00:00:01\"")]
-    [InlineData("Duration", "\"1.02:03:04.5\"")]
+    [InlineData("List<LocalDate>", "[null,\"2024-05-19\"]")]
+    [InlineData("List<LocalDateTime>", "[\"2024-05-19T01:23\",\"2024-05-19T01:23:10.5\"]")]
+    [InlineData("List<Duration>", "[\"PT1H\",\"P1D\"]")]
+    // Different kinds of dates and durations
+    [InlineData("List<String>", "[\"2024-05-19\",\"2024-05-19T01:23:10\"]")]
+    [InlineData("List<String>", $"[\"2024-05-19T01:23:10\",{_date}]")]
+    [InlineData("List<String>", $"[\"2024-05-19\",{_date}]")]
+    [InlineData("List<String>", "[\"PT1H\",\"01:30:00\",null]")]
+    [InlineData("List<String>", "[\"PT1H\",\"text\"]")]
+    // Dictionaries
+    [InlineData("Map<String, LocalDate>", """{"1":"2024-05-19","2":null}""")]
+    [InlineData("Map<String, Duration>", """{"1":"PT1H"}""")]
     // Different kinds
     [InlineData("List<Object>", """[1,"a"]""")]
     // Empty objects
@@ -49,6 +59,21 @@ public sealed partial class JavaInferenceTests
     {
         foreach (var useRecord in _boolValues)
             Assert.Contains($"{expectedType} v", Summarize(Parse($$"""{"v":{{value}}}""", useRecord)));
+    }
+
+    [Theory]
+    [MemberData(nameof(JvmTextSamples.Data), MemberType = typeof(JvmTextSamples))]
+    internal void SpecialTextTest(string text, string expectedType)
+    {
+        var input = $$"""{"v":{{JsonSerializer.Serialize(text)}}}""";
+
+        foreach (var useRecord in _boolValues)
+        {
+            var output = Parse(input, useRecord);
+
+            Assert.Equal($"Root{{{expectedType} v}}", Summarize(output));
+            Assert.Equal(expectedType is not "String", output.StartsWith($"import java.time.{expectedType};\n\npublic", StringComparison.Ordinal));
+        }
     }
 
     [Theory]
@@ -90,6 +115,10 @@ public sealed partial class JavaInferenceTests
     [InlineData(
         """{"list":{"x":1},"json_property":{"x":1},"data":{"x":1}}""",
         "Root{RootList list,RootJsonProperty jsonProperty,Data data} RootList{Integer x} RootJsonProperty{Integer x} Data{Integer x}"
+    )]
+    [InlineData(
+        """{"local_date":{"x":1},"local_date_time":{"x":1},"duration":{"x":1}}""",
+        "Root{RootLocalDate localDate,RootLocalDateTime localDateTime,RootDuration duration} RootLocalDate{Integer x} RootLocalDateTime{Integer x} RootDuration{Integer x}"
     )]
     // Similar keys
     [InlineData("""{"fooBar":1,"foo_bar":2,"foo_bar2":3}""", "Root{Integer fooBar,Integer fooBar3,Integer fooBar2}")]
@@ -169,7 +198,9 @@ public sealed partial class JavaInferenceTests
     [Theory]
     [InlineData("""{"v":[[18446744073709551616]]}""", "java.math.BigInteger")]
     [InlineData($$"""{"v":[{{_date}}]}""", "java.time.OffsetDateTime")]
-    [InlineData("""{"v":[["00:00:01"]]}""", "java.time.Duration")]
+    [InlineData("""{"v":[["2024-05-19"]]}""", "java.time.LocalDate")]
+    [InlineData("""{"v":[["2024-05-19T01:23:10"]]}""", "java.time.LocalDateTime")]
+    [InlineData("""{"v":[["PT1S"]]}""", "java.time.Duration")]
     [InlineData($$"""{"v":[{},{"a":[[{{_guid}}]]}]}""", "java.util.UUID")]
     internal void ArrayImportTest(string input, string expectedImport)
     {
@@ -215,6 +246,6 @@ public sealed partial class JavaInferenceTests
     [GeneratedRegex(@"(?:record|class) (\w+) ?[({]\n(.*?)^[)}]", RegexOptions.Singleline | RegexOptions.Multiline)]
     private static partial Regex TypeRegex();
 
-    [GeneratedRegex(@"^    (?:private )?(\S+ \w+)(?:,$|$|;$| = new)", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^    (?:private )?((?:Map<String, \S+|\S+) \w+)(?:,$|$|;$| = new)", RegexOptions.Multiline)]
     private static partial Regex MemberRegex();
 }
