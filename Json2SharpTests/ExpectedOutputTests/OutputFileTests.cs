@@ -13,7 +13,7 @@ public sealed class OutputFileTests
     /// The name of the files that contain the expected outputs and the options used to generate them.
     /// They are the default options of each language, except for the structure.
     /// </summary>
-    private static readonly Dictionary<string, Func<Func<TypeNameContext, string>, Json2SharpOptions>> _targets = new()
+    public static IReadOnlyDictionary<string, Func<Func<TypeNameContext, string>, Json2SharpOptions>> TargetOptions { get; } = new Dictionary<string, Func<Func<TypeNameContext, string>, Json2SharpOptions>>()
     {
         ["CSharpRecord.cs"] = static x => new() { CSharpOptions = new() { TypeNameHandler = x, TargetType = CSharpObjectType.Record } },
         ["CSharpClass.cs"] = static x => new() { CSharpOptions = new() { TypeNameHandler = x, TargetType = CSharpObjectType.Class } },
@@ -43,14 +43,14 @@ public sealed class OutputFileTests
     /// The combinations of test cases and expected files.
     /// </summary>
     public static MatrixTheoryData<string, string> Targets
-        => new(Directory.EnumerateDirectories(TestCase.RootFolder).Select(x => Path.GetFileName(x)!).Order(StringComparer.Ordinal), _targets.Keys);
+        => new(Directory.EnumerateDirectories(TestCase.RootFolder).Select(x => Path.GetFileName(x)!).Order(StringComparer.Ordinal), TargetOptions.Keys);
 
     [Theory]
     [MemberData(nameof(Targets))]
     internal void OutputTest(string testCaseName, string fileName)
     {
         var testCase = TestCase.Read(testCaseName);
-        var output = Json2Sharp.Parse(testCase.ObjectName, testCase.Input, _targets[fileName](testCase.TypeNameHandler));
+        var output = Json2Sharp.Parse(testCase.ObjectName, testCase.Input, TargetOptions[fileName](testCase.TypeNameHandler));
 
         ExpectedOutput.Verify(Path.Combine(testCase.Folder, fileName), output, TestEnvironment.IsUpdatingExpected, TestEnvironment.IsContinuousIntegration);
     }
@@ -59,7 +59,7 @@ public sealed class OutputFileTests
     internal void UnusedFileTest()
     {
         var usedFiles = Directory.EnumerateDirectories(TestCase.RootFolder)
-            .SelectMany(_ => _targets.Keys.Append(TestCase.InputFileName), Path.Combine);
+            .SelectMany(_ => TargetOptions.Keys.Append(TestCase.InputFileName), Path.Combine);
 
         Assert.Empty(Directory.EnumerateFiles(TestCase.RootFolder, "*", SearchOption.AllDirectories).Except(usedFiles, StringComparer.Ordinal));
     }

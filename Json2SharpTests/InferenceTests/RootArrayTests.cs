@@ -150,7 +150,7 @@ public sealed class RootArrayTests
         foreach (var input in new[] { "1", "null", "[]", "[1,2]", "[null]", """[{"id":1},null]""", """[null,{"id":1}]""", """[{"id":1},1]""", """[{"id":1},[{"id":1}]]""" })
         {
             var exception = Assert.Throws<InvalidOperationException>(() => Parse(input, target));
-            Assert.Equal("Input must contain a JSON object or a single-type JSON array.", exception.Message);
+            Assert.Equal("The root of the input must be a JSON object, an array of objects, or several objects. Otherwise, there is nothing to create a type from.", exception.Message);
         }
     }
 

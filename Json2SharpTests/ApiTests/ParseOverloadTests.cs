@@ -41,6 +41,46 @@ public sealed class ParseOverloadTests
 
     [Theory]
     [MemberData(nameof(Overloads))]
+    internal void SeveralRootsTest(string signature)
+    {
+        const string first = """{ "a": 1, "é": null }""";
+        const string second = """{ "a": 3000000000 }""";
+
+        var overload = _overloads[signature];
+        var expectedOutput = Invoke(overload, static x => new(x), $"[{first},{second}]");
+
+        foreach (var input in new[] { $"{first}\n{second}", $"{first}\r\n{second}\r\n", $"{first} {second}", first + second })
+        {
+            Assert.Equal(expectedOutput, Invoke(overload, static x => new(x), input));
+            Assert.Equal(expectedOutput, Invoke(overload, CreateSegments, input));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Overloads))]
+    internal void InputSettingsTest(string signature)
+    {
+        var overload = _overloads[signature];
+        var hasOptions = signature.Contains(nameof(Json2SharpOptions), StringComparison.Ordinal);
+        var options = new Json2SharpOptions() { MaxDepth = 65, MergeRootObjects = false };
+        var deepInput = $"{{\"a\":{new string('[', 64)}{new string(']', 64)}}}";
+
+        AssertAccepted(hasOptions, deepInput);
+        AssertAccepted(!hasOptions, """{"a":1}{"a":1}""");
+        AssertAccepted(false, $"{{\"a\":{new string('[', 65)}{new string(']', 65)}}}");
+
+        // The other overloads use the default settings.
+        void AssertAccepted(bool isAccepted, string input)
+        {
+            if (isAccepted)
+                Assert.NotEmpty(Invoke(overload, static x => new(x), input, options: options));
+            else
+                Assert.IsType<JsonException>(Assert.Throws<TargetInvocationException>(() => Invoke(overload, static x => new(x), input, options: options)).InnerException, false);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Overloads))]
     internal void InvalidInputTest(string signature)
     {
         var overload = _overloads[signature];
@@ -48,7 +88,7 @@ public sealed class ParseOverloadTests
         Assert.IsType<JsonException>(GetException("""{"a":"""), false);
         Assert.IsType<InvalidOperationException>(GetException("[1]"));
 
-        foreach (var input in new[] { "{}", "[{}]", "[{},{}]" })
+        foreach (var input in new[] { "{}", "[{}]", "[{},{}]", "{}{}" })
             Assert.Contains("nothing to infer", Assert.IsType<InvalidOperationException>(GetException(input)).Message);
 
         Exception? GetException(string input)

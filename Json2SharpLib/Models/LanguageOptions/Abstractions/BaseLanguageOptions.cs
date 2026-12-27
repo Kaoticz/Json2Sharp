@@ -1,3 +1,4 @@
+using Json2SharpLib.Emitters.Abstractions;
 using Json2SharpLib.Enums;
 
 namespace Json2SharpLib.Models.LanguageOptions.Abstractions;
@@ -26,6 +27,17 @@ public abstract record BaseLanguageOptions
     /// The handler is never called for the root type, whose name is used exactly as it was provided.
     /// </remarks>
     public Func<TypeNameContext, string> TypeNameHandler { get; init; } = static context => context.DefaultName;
+
+    /// <summary>
+    /// Defines an emitter that replaces the built-in one when this is the target language or <see langword="null"/> to use the built-in emitter. <br />
+    /// Default is <see langword="null"/>.
+    /// </summary>
+    /// <remarks>
+    /// The emitter receives the JSON data read with the settings of <see cref="Json2SharpOptions"/>. The other language options have no effect,
+    /// unless the emitter was created with them. <br />
+    /// Implement <see cref="IMultiSampleCodeEmitter"/> to receive all objects when the JSON data has more than one.
+    /// </remarks>
+    public ICodeEmitter? CustomEmitter { get; init; }
 
     /// <summary>
     /// Defines whether text that represents a date, with or without time and offset, should have a date type. Otherwise, it is plain text. <br />

@@ -1,3 +1,4 @@
+using Json2SharpLib.Models.LanguageOptions.Abstractions;
 using System.Text.Json;
 
 namespace Json2SharpLib.Emitters.Abstractions;
@@ -5,13 +6,16 @@ namespace Json2SharpLib.Emitters.Abstractions;
 /// <summary>
 /// Represents an object that converts JSON data into a language type definition.
 /// </summary>
-/// <remarks>Implement <see cref="IMultiSampleCodeEmitter"/> to receive all elements of a root array.</remarks>
+/// <remarks>
+/// Implement <see cref="IMultiSampleCodeEmitter"/> to receive all objects when the JSON data has more than one. <br />
+/// To replace the emitter of a supported language, use <see cref="BaseLanguageOptions.CustomEmitter"/>.
+/// </remarks>
 public interface ICodeEmitter
 {
     /// <summary>
     /// Parse JSON data into a type definition. <br />
-    /// It is called when the root of the JSON data is an object. If the root is an array, it is only called for emitters
-    /// that don't implement <see cref="IMultiSampleCodeEmitter"/>, with the first element.
+    /// It is called when the root of the JSON data is a single object. If there is a root array or several root objects, it is only called for
+    /// emitters that don't implement <see cref="IMultiSampleCodeEmitter"/>, with the first object.
     /// </summary>
     /// <param name="objectName">The name of the type.</param>
     /// <param name="jsonElement">The JSON element to be processed.</param>
