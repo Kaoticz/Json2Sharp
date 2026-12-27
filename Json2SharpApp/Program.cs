@@ -1,6 +1,7 @@
 using Json2SharpApp.Common;
 using Json2SharpApp.Enums;
 using Json2SharpApp.Handlers;
+using Json2SharpLib.Models;
 using System.CommandLine;
 using System.CommandLine.Parsing;
 
@@ -23,13 +24,17 @@ internal sealed class Program
         var nameOption = new Option<string?>("--name", "-n") { Description = "The name of the root object." };
         var jsonOption = new Option<string?>("--json", "-j") { Description = "The JSON object to convert." };
         var configOption = new Option<string?>("--config", "-c") { Description = "The conversion options." };
+        var maxDepthOption = new Option<string?>("--max-depth") { Description = $"The maximum depth of the JSON data, from 1 to {Json2SharpOptions.HighestMaxDepth}. Each object and array adds one level. [default: {Json2SharpOptions.DefaultMaxDepth}]", HelpName = "depth" };
+        var singleOption = new Option<bool>("--single") { Description = "Reject input with more than one root value. By default, several root objects, such as in JSON Lines, are converted to one type.", Arity = ArgumentArity.Zero };
         var rootCommand = new RootCommand("Convert a JSON object to a language type definition.")
         {
             inputOption,
             outputOption,
             nameOption,
             jsonOption,
-            configOption
+            configOption,
+            maxDepthOption,
+            singleOption
         };
 
         rootCommand.SetAction(async (parseResult, cancellationToken) =>
@@ -39,7 +44,9 @@ internal sealed class Program
             var name = parseResult.GetValue(nameOption);
             var json = parseResult.GetValue(jsonOption);
             var config = parseResult.GetValue(configOption);
-            await RootHandlerAsync(rootCommand, inputFile, outputPath, name, json, config);
+            var maxDepth = parseResult.GetValue(maxDepthOption);
+            var isSingle = parseResult.GetValue(singleOption);
+            await RootHandlerAsync(rootCommand, inputFile, outputPath, name, json, config, maxDepth, isSingle);
         });
 
         return await rootCommand.Parse(args).InvokeAsync();
@@ -57,13 +64,15 @@ internal sealed class Program
     /// <param name="rootObjectName">The name of the root object or <see langword="null"/> if it was not provided.</param>
     /// <param name="jsonString">The raw JSON data or <see langword="null"/> if it was not provided.</param>
     /// <param name="configOptions">The command-line configuration options.</param>
-    private static async Task RootHandlerAsync(RootCommand rootCommand, FileInfo? inputFile, string? outputPath, string? rootObjectName, string? jsonString, string? configOptions)
+    /// <param name="maxDepth">The maximum depth of the JSON data, as it was typed, or <see langword="null"/> if it was not provided.</param>
+    /// <param name="isSingle">Whether JSON data with more than one root value should be rejected.</param>
+    private static async Task RootHandlerAsync(RootCommand rootCommand, FileInfo? inputFile, string? outputPath, string? rootObjectName, string? jsonString, string? configOptions, string? maxDepth, bool isSingle)
     {
         var rawOptions = configOptions?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];
 
         var isLanguageKnown = SharedStatics.Languages.TryGetValue(rawOptions, out var language);
         var rules = (isLanguageKnown) ? ConfigHandler.GetLanguageRules(rawOptions, language) : null;
-        var flagErrors = FlagHandler.GetErrors(inputFile, outputPath, rootObjectName, jsonString, configOptions, (isLanguageKnown) ? language : null, rules);
+        var flagErrors = FlagHandler.GetErrors(inputFile, outputPath, rootObjectName, jsonString, configOptions, maxDepth, (isLanguageKnown) ? language : null, rules);
 
         // All problems must be reported together, before any input is read.
         if (!ConfigHandler.Handle(rawOptions, out var options, out var optionErrors) || flagErrors.Count is not 0)
@@ -74,7 +83,12 @@ internal sealed class Program
 
         // The language is always known if there are no errors.
         var rootName = NameHandler.GetRootName(rootObjectName, outputPath, inputFile, language, rules!);
-        options = options with { DartOptions = options.DartOptions with { FileName = OutputHandler.GetFileName(outputPath, language) } };
+        options = options with
+        {
+            MaxDepth = (FlagHandler.TryParseMaxDepth(maxDepth, out var depth)) ? depth : options.MaxDepth,
+            MergeRootObjects = !isSingle,
+            DartOptions = options.DartOptions with { FileName = OutputHandler.GetFileName(outputPath, language) }
+        };
 
         var inputSuccessful = InputHandler.Handle(inputFile, rootName, jsonString, options, out var typeDefinition);
 

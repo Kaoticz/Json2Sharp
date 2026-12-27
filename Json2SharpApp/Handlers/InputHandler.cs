@@ -1,6 +1,7 @@
 using Json2SharpLib;
 using Json2SharpLib.Models;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 
 namespace Json2SharpApp.Handlers;
 
@@ -71,6 +72,12 @@ internal static class InputHandler
         {
             typeDeclarationOrExceptionMessage = Json2Sharp.Parse(objectName, rawJson, options);
             return true;
+        }
+        catch (JsonException ex) when (options.MaxDepth < Json2SharpOptions.HighestMaxDepth && ex.Message.Contains($"maximum configured depth of {options.MaxDepth} ", StringComparison.Ordinal))
+        {
+            // The exception has no other information about its cause.
+            typeDeclarationOrExceptionMessage = $"{ex.Message} Use \"--max-depth\" to change the limit, up to {Json2SharpOptions.HighestMaxDepth}.";
+            return false;
         }
         catch (Exception ex)
         {

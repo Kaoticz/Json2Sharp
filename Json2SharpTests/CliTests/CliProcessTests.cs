@@ -277,6 +277,8 @@ public sealed class CliProcessTests : IDisposable
     [InlineData("--output", " ")]
     [InlineData("--config", "")]
     [InlineData("--config", "  ")]
+    [InlineData("--max-depth", "")]
+    [InlineData("--max-depth", " ")]
     internal async Task BlankFlagTestAsync(string flag, string value)
     {
         string[] input = (flag is "--json") ? [] : ["-j", """{"a":1}"""];
@@ -484,6 +486,118 @@ public sealed class CliProcessTests : IDisposable
         AssertError(1, $"Error: no permission to read the input file \"{inputFile}\".", await RunAsync(null, "-i", inputFile));
         AssertError(2, $"Error: no permission to write to the output path \"{newFolderFile}\".", await RunAsync(string.Empty, "-j", """{"a":1}""", "-o", newFolderFile));
         AssertError(2, "No permission to write to output directory.", await RunAsync(string.Empty, "-j", """{"a":1}""", "-o", Path.Combine(lockedFolder, "Thing")));
+    }
+
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    [InlineData("")]
+    internal async Task SeveralRootsTestAsync(string separator)
+    {
+        var input = string.Join(separator, """{"a":1}""", """{"a":null,"b":"x"}""", string.Empty);
+        var inputFile = await CreateInputFileAsync(input);
+
+        foreach (var arguments in new string[][] { [], ["-j", input], ["-i", inputFile] })
+        {
+            var stdin = (arguments.Length is 0) ? input : null;
+            var (exitCode, stdout, stderr) = await RunAsync(stdin, [.. arguments, "-n", "Thing"]);
+            var single = await RunAsync(stdin, [.. arguments, "-o", Path.Combine(_directory, "folder", "Thing"), "--single"]);
+
+            Assert.Equal((0, string.Empty), (exitCode, stderr));
+            Assert.Contains("record Thing(", stdout);
+            Assert.Contains("int? A", stdout);
+            Assert.Contains("string? B", stdout);
+
+            Assert.Equal((1, string.Empty), (single.ExitCode, single.Stdout));
+            Assert.NotEmpty(single.Stderr);
+            Assert.DoesNotContain("--max-depth", single.Stderr);
+            Assert.Equal([inputFile], Directory.EnumerateFileSystemEntries(_directory));
+        }
+    }
+
+    [Theory]
+    [InlineData("""{"a":1}""")]
+    [InlineData("""[{"a":1},{"a":2}]""")]
+    internal async Task SingleRootTestAsync(string json)
+    {
+        var expected = await RunAsync(null, "-j", json);
+
+        Assert.Equal(0, expected.ExitCode);
+        Assert.Equal(expected, await RunAsync(null, "-j", json, "--single"));
+    }
+
+    [Theory]
+    // The deepest input that is accepted runs in the main thread, whose stack depends on the system
+    [InlineData(512, "512", true)]
+    [InlineData(513, "512", false)]
+    [InlineData(64, null, true)]
+    [InlineData(65, null, false)]
+    [InlineData(65, "65", true)]
+    [InlineData(2, "1", false)]
+    internal async Task MaxDepthTestAsync(int depth, string? maxDepth, bool isAccepted)
+    {
+        var inputs = new[]
+        {
+            string.Concat(Enumerable.Repeat("{\"a\":", depth)) + "1" + new string('}', depth),
+            $"{{\"a\":{new string('[', depth - 1)}{new string(']', depth - 1)}}}"
+        };
+
+        foreach (var input in inputs)
+        {
+            var inputFile = await CreateInputFileAsync(input);
+            string[] depthArguments = (maxDepth is null) ? [] : ["--max-depth", maxDepth];
+
+            foreach (var arguments in new string[][] { [], ["-j", input], ["-i", inputFile] })
+            {
+                var stdin = (arguments.Length is 0) ? input : null;
+                string[] outputArguments = (isAccepted) ? [] : ["-o", Path.Combine(_directory, "folder", "Thing")];
+                var (exitCode, stdout, stderr) = await RunAsync(stdin, [.. arguments, .. depthArguments, .. outputArguments]);
+
+                if (isAccepted)
+                {
+                    Assert.Equal((0, string.Empty), (exitCode, stderr));
+                    Assert.NotEmpty(stdout);
+                    continue;
+                }
+
+                Assert.Equal((1, string.Empty), (exitCode, stdout));
+                Assert.Contains($"maximum configured depth of {maxDepth ?? "64"}", stderr);
+                Assert.Equal(maxDepth is not "512", stderr.Contains("Use \"--max-depth\" to change the limit, up to 512.", StringComparison.Ordinal));
+                Assert.Equal([inputFile], Directory.EnumerateFileSystemEntries(_directory));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("513")]
+    [InlineData("-1")]
+    [InlineData("+5")]
+    [InlineData("1.5")]
+    [InlineData("abc")]
+    [InlineData("99999999999")]
+    internal async Task InvalidMaxDepthTestAsync(string maxDepth)
+    {
+        // The input is not valid, but the flags must be checked first.
+        AssertError(
+            3,
+            $"Error: invalid maximum depth \"{maxDepth}\". It must be a whole number from 1 to 512.",
+            await RunAsync(null, "-j", "{bad", "--max-depth", maxDepth)
+        );
+    }
+
+    [Fact]
+    internal async Task InvalidMaxDepthIsReportedWithOtherProblemsTestAsync()
+    {
+        var (exitCode, stdout, stderr) = await RunAsync(null, "--max-depth", "x", "-c", "class struct ind:x");
+
+        Assert.Equal((3, string.Empty), (exitCode, stdout));
+        Assert.Collection(
+            stderr.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries),
+            x => Assert.Contains("maximum depth \"x\"", x),
+            x => Assert.Contains("\"ind:x\"", x),
+            x => Assert.Contains("\"class\", \"struct\"", x)
+        );
     }
 
     /// <summary>
