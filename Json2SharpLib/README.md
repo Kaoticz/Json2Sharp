@@ -1,8 +1,12 @@
+![Json2Sharp](https://raw.githubusercontent.com/Kaoticz/Json2Sharp/main/Json2SharpLib/Assets/json2sharp-logo-adaptive.svg)
 
+*Life is too short to map data by hand*
+
+[![NuGet Downloads][Nuget-Downloads]][Nuget-Url]
 [![NuGet Badge][Nuget-Badge]][Nuget-Url]
 [![NuGet Nightly Badge][Nuget-Nightly-Badge]][Nuget-Url]
 
-# Json2Sharp
+---
 
 Json2Sharp is a library that converts a JSON object to a class definition (or an equivalent for the target language).
 
@@ -51,5 +55,6 @@ string code = Json2Sharp.Parse(className, rawJson, options);
 ```
 
 [Nuget-Badge]: https://img.shields.io/nuget/v/Json2Sharp.svg?label=NuGet
+[Nuget-Downloads]: https://img.shields.io/nuget/dt/Json2Sharp
 [Nuget-Nightly-Badge]: https://img.shields.io/nuget/vpre/Json2Sharp?color=00007f&label=NuGet%20Nightly
 [Nuget-Url]: https://www.nuget.org/packages/Json2Sharp

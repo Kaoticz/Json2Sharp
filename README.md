@@ -1,3 +1,18 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Json2SharpLib/Assets/json2sharp-logo-dark.svg">
+    <img alt="Json2Sharp" src="Json2SharpLib/Assets/json2sharp-logo.svg">
+  </picture>
+</p>
+
+<div align="center">
+
+*Life is too short to map data by hand*
+
+</div>
+
+<div align="center">
+
 [![.NET Unit Tests][.NET-Badge]][.NET-Url]
 [![CodeQL][CodeQL-Badge]][CodeQL-Url]
 [![CodeFactor][CodeFactor-Badge]][CodeFactor-Url]
@@ -5,9 +20,9 @@
 [![NuGet Badge][Nuget-Badge]][Nuget-Url]
 [![NuGet Nightly Badge][Nuget-Nightly-Badge]][Nuget-Url]
 
-# Json2Sharp
+</div>
 
-> *Because life is too short to map data by hand.*
+---
 
 Json2Sharp is a CLI application that converts a JSON object to a class definition (or an equivalent for the target language).
 

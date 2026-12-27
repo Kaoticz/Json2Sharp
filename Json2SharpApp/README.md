@@ -1,4 +1,11 @@
-# Json2SharpApp
+![Json2Sharp](https://raw.githubusercontent.com/Kaoticz/Json2Sharp/main/Json2SharpApp/Assets/json2sharp-cli-logo-adaptive.svg)
+
+*Life is too short to map data by hand*
+
+[![NuGet Downloads][Nuget-Downloads]][Nuget-Url]
+[![NuGet Badge][Nuget-Badge]][Nuget-Url]
+
+---
 
 Json2Sharp is a CLI application that converts a JSON object to a class definition (or an equivalent for the target language).
 
@@ -54,3 +61,7 @@ public sealed record IsEven(
 ```
 
 For additional options, please visit the [wiki](https://github.com/Kaoticz/Json2Sharp/wiki).
+
+[Nuget-Badge]: https://img.shields.io/nuget/v/json2sharp-cli.svg?label=NuGet
+[Nuget-Downloads]: https://img.shields.io/nuget/dt/json2sharp-cli
+[Nuget-Url]: https://www.nuget.org/packages/json2sharp-cli

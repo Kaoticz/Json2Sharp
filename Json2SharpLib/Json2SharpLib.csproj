@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>Parse JSON data into class definitions.</Description>
+    <PackageIcon>json2sharp-icon.png</PackageIcon>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
   </PropertyGroup>
   <ItemGroup>
@@ -9,6 +10,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md" Pack="True" PackagePath="\" />
+    <None Include="Assets\json2sharp-icon.png" Pack="True" PackagePath="\" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Kotz.Extensions" Version="3.0.0">

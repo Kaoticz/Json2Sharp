@@ -7,9 +7,11 @@
     <PublishSingleFile>true</PublishSingleFile>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <PublishTrimmed>true</PublishTrimmed>
+    <ApplicationIcon>Assets\json2sharp-cli-icon.ico</ApplicationIcon>
 
     <!-- NuGet Packaging -->
     <PackageId>json2sharp-cli</PackageId>
+    <PackageIcon>json2sharp-cli-icon.png</PackageIcon>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>json2sharp</ToolCommandName>
     <PackageTags>console cli tool json csharp dart go java javascript kotlin python rust typescript</PackageTags>
@@ -20,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Json2SharpLib\Json2SharpLib.csproj" />
     <None Include="README.md" Pack="True" PackagePath="\" />
+    <None Include="Assets\json2sharp-cli-icon.png" Pack="True" PackagePath="\" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.CommandLine" Version="2.0.3" />
